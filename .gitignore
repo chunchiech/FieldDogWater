@@ -1,0 +1,8 @@
+# Xcode
+.DS_Store
+build/
+build_output/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+DerivedData/

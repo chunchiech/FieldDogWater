@@ -1,0 +1,388 @@
+//
+//  HydrationViewModel.swift
+//  FieldDogWater
+//
+//  Created by Chan Chun Chieh on 2026/8/14.
+//
+
+import SwiftUI
+import SwiftData
+import Combine
+
+@MainActor
+public final class HydrationViewModel: ObservableObject {
+    @Published public var userProfile: UserProfile?
+    @Published public var todayRecords: [WaterRecord] = []
+    @Published public var allRecords: [WaterRecord] = []
+    @Published public var customDrinks: [CustomDrink] = []
+    @Published public var unlockedAchievements: [UserAchievement] = []
+    @Published public var challengeProgressList: [UserChallengeProgress] = []
+    
+    @Published public var showAddSuccessAnimation: Bool = false
+    @Published public var lastAddedAmount: Double = 0.0
+    @Published public var showCelebrationModal: Bool = false
+    @Published public var showPaywallSheet: Bool = false
+    
+    public var modelContext: ModelContext?
+    
+    private var cancellables = Set<AnyCancellable>()
+    
+    public init(modelContext: ModelContext? = nil) {
+        self.modelContext = modelContext
+        if let context = modelContext {
+            fetchOrCreateUserProfile(context: context)
+            fetchAllData(context: context)
+        }
+        
+        // Listen to Watch water additions
+        WatchConnectivityManager.shared.onWaterAddedFromWatch = { [weak self] amount, drinkTypeID in
+            Task { @MainActor in
+                let drink = DrinkCatalog.drink(for: drinkTypeID)
+                self?.addWater(amountML: amount, drinkType: drink)
+            }
+        }
+    }
+    
+    public func setModelContext(_ context: ModelContext) {
+        self.modelContext = context
+        fetchOrCreateUserProfile(context: context)
+        fetchAllData(context: context)
+    }
+    
+    public func fetchOrCreateUserProfile(context: ModelContext) {
+        let descriptor = FetchDescriptor<UserProfile>()
+        do {
+            let profiles = try context.fetch(descriptor)
+            if let existing = profiles.first {
+                self.userProfile = existing
+            } else {
+                let newProfile = UserProfile(
+                    dailyGoalML: 2000.0,
+                    dogID: DogCatalog.defaultYellowDog.id,
+                    fieldID: FieldCatalog.defaultField.id,
+                    onboardingCompleted: true
+                )
+                context.insert(newProfile)
+                try? context.save()
+                self.userProfile = newProfile
+            }
+        } catch {
+            print("Failed to fetch UserProfile: \(error)")
+        }
+    }
+    
+    public func fetchAllData(context: ModelContext) {
+        // Fetch all water records sorted by timestamp descending
+        let recordDescriptor = FetchDescriptor<WaterRecord>(
+            sortBy: [SortDescriptor(\.timestamp, order: .reverse)]
+        )
+        do {
+            let records = try context.fetch(recordDescriptor)
+            self.allRecords = records
+            filterTodayRecords(records: records)
+            refreshStreaks()
+        } catch {
+            print("Failed to fetch WaterRecords: \(error)")
+        }
+        
+        // Fetch custom drinks
+        let drinkDescriptor = FetchDescriptor<CustomDrink>(
+            sortBy: [SortDescriptor(\.createdAt, order: .forward)]
+        )
+        do {
+            self.customDrinks = try context.fetch(drinkDescriptor)
+        } catch {
+            print("Failed to fetch CustomDrinks: \(error)")
+        }
+        
+        // Fetch achievements
+        let achDescriptor = FetchDescriptor<UserAchievement>()
+        do {
+            self.unlockedAchievements = try context.fetch(achDescriptor)
+        } catch {
+            print("Failed to fetch UserAchievements: \(error)")
+        }
+        
+        // Fetch challenge progresses
+        let chalDescriptor = FetchDescriptor<UserChallengeProgress>()
+        do {
+            self.challengeProgressList = try context.fetch(chalDescriptor)
+        } catch {
+            print("Failed to fetch UserChallengeProgress: \(error)")
+        }
+        
+        syncWithWatch()
+    }
+    
+    public func filterTodayRecords(records: [WaterRecord]) {
+        let calendar = Calendar.current
+        let today = Date()
+        self.todayRecords = records.filter {
+            calendar.isDate($0.timestamp, inSameDayAs: today)
+        }
+    }
+    
+    // MARK: - Computed Properties
+    
+    public var dailyGoalML: Double {
+        userProfile?.dailyGoalML ?? 2000.0
+    }
+    
+    public var todayTotalIntakeML: Double {
+        todayRecords.reduce(0.0) { $0 + $1.amountML }
+    }
+    
+    public var todayEffectiveHydrationML: Double {
+        todayRecords.reduce(0.0) { $0 + $1.hydrationAmountML }
+    }
+    
+    public var progress: Double {
+        guard dailyGoalML > 0 else { return 0.0 }
+        return todayEffectiveHydrationML / dailyGoalML
+    }
+    
+    public var progressPercentageInt: Int {
+        Int((progress * 100).rounded())
+    }
+    
+    public var currentDog: Dog {
+        DogCatalog.dog(for: userProfile?.dogID)
+    }
+    
+    public var currentDogMood: DogMood {
+        DogMood.from(progress: progress)
+    }
+    
+    public var currentField: FieldScene {
+        FieldCatalog.field(for: userProfile?.fieldID)
+    }
+    
+    public var currentFieldStage: FieldStage {
+        FieldStage.from(progress: progress)
+    }
+    
+    public var currentStreak: Int {
+        userProfile?.currentStreak ?? 0
+    }
+    
+    public var longestStreak: Int {
+        userProfile?.longestStreak ?? 0
+    }
+    
+    // MARK: - Hydration Actions
+    
+    public func addWater(
+        amountML: Double,
+        drinkType: DrinkType? = nil,
+        note: String? = nil,
+        timestamp: Date = Date()
+    ) {
+        guard let context = modelContext, amountML > 0 else { return }
+        
+        let drink = drinkType ?? DrinkCatalog.defaultWater
+        let effectiveML = amountML * drink.hydrationCoefficient
+        
+        let record = WaterRecord(
+            amountML: amountML,
+            timestamp: timestamp,
+            drinkTypeID: drink.id,
+            hydrationAmountML: effectiveML,
+            note: note
+        )
+        
+        context.insert(record)
+        try? context.save()
+        
+        // Haptics & UI Animation
+        AppHaptics.waterPoured()
+        lastAddedAmount = amountML
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+            showAddSuccessAnimation = true
+        }
+        
+        // Hide animation after delay
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            withAnimation {
+                self.showAddSuccessAnimation = false
+            }
+        }
+        
+        // HealthKit integration
+        if userProfile?.healthKitEnabled == true {
+            Task {
+                _ = await HealthKitManager.shared.saveWater(amountML: amountML, date: timestamp)
+            }
+        }
+        
+        // Refresh state
+        fetchAllData(context: context)
+        
+        // Check goal completion celebration
+        if progress >= 1.0 && (todayEffectiveHydrationML - effectiveML) < dailyGoalML {
+            AppHaptics.goalReached()
+            withAnimation(.spring()) {
+                showCelebrationModal = true
+            }
+        }
+        
+        // Check and award achievements
+        checkAchievements()
+    }
+    
+    public func deleteRecord(_ record: WaterRecord) {
+        guard let context = modelContext else { return }
+        context.delete(record)
+        try? context.save()
+        fetchAllData(context: context)
+    }
+    
+    public func updateRecord(
+        record: WaterRecord,
+        newAmount: Double,
+        newTimestamp: Date,
+        newDrinkTypeID: String?,
+        newNote: String?
+    ) {
+        guard let context = modelContext else { return }
+        let drink = DrinkCatalog.drink(for: newDrinkTypeID)
+        record.amountML = newAmount
+        record.timestamp = newTimestamp
+        record.drinkTypeID = newDrinkTypeID
+        record.hydrationAmountML = newAmount * drink.hydrationCoefficient
+        record.note = newNote
+        try? context.save()
+        fetchAllData(context: context)
+    }
+    
+    public func updateDailyGoal(_ newGoal: Double) {
+        guard let context = modelContext, let profile = userProfile else { return }
+        profile.dailyGoalML = max(1000.0, min(5000.0, newGoal))
+        try? context.save()
+        fetchAllData(context: context)
+    }
+    
+    public func selectDog(_ dogID: String) {
+        guard let context = modelContext, let profile = userProfile else { return }
+        profile.dogID = dogID
+        try? context.save()
+        self.userProfile = profile
+        syncWithWatch()
+    }
+    
+    public func selectField(_ fieldID: String) {
+        guard let context = modelContext, let profile = userProfile else { return }
+        profile.fieldID = fieldID
+        try? context.save()
+        self.userProfile = profile
+    }
+    
+    public func completeOnboarding() {
+        guard let context = modelContext, let profile = userProfile else { return }
+        profile.onboardingCompleted = true
+        try? context.save()
+        self.userProfile = profile
+    }
+    
+    public func setHealthKitEnabled(_ enabled: Bool) {
+        guard let context = modelContext, let profile = userProfile else { return }
+        profile.healthKitEnabled = enabled
+        try? context.save()
+        self.userProfile = profile
+    }
+    
+    public func setNotificationsEnabled(_ enabled: Bool) {
+        guard let context = modelContext, let profile = userProfile else { return }
+        profile.notificationsEnabled = enabled
+        try? context.save()
+        self.userProfile = profile
+    }
+    
+    // MARK: - Streaks Calculation
+    
+    public func refreshStreaks() {
+        guard let profile = userProfile else { return }
+        let streakResult = StreakManager.calculateStreak(
+            records: allRecords,
+            dailyGoalML: profile.dailyGoalML
+        )
+        
+        profile.currentStreak = streakResult.currentStreak
+        profile.longestStreak = max(profile.longestStreak, streakResult.longestStreak)
+        try? modelContext?.save()
+    }
+    
+    // MARK: - Achievements Trigger
+    
+    public func checkAchievements() {
+        guard let context = modelContext else { return }
+        let totalLiters = allRecords.reduce(0.0) { $0 + $1.hydrationAmountML } / 1000.0
+        let currentStreak = userProfile?.currentStreak ?? 0
+        let unlockedIDs = Set(unlockedAchievements.map { $0.achievementID })
+        
+        for ach in AchievementCatalog.allAchievements {
+            guard !unlockedIDs.contains(ach.id) else { continue }
+            var shouldUnlock = false
+            
+            switch ach.metricType {
+            case .firstDrink:
+                shouldUnlock = !allRecords.isEmpty
+            case .firstGoalReached:
+                shouldUnlock = progress >= 1.0 || (userProfile?.longestStreak ?? 0) >= 1
+            case .streakDays:
+                shouldUnlock = currentStreak >= Int(ach.requiredValue)
+            case .totalVolumeLiters:
+                shouldUnlock = totalLiters >= ach.requiredValue
+            case .customDrinksCreated:
+                shouldUnlock = !customDrinks.isEmpty
+            case .challengesCompleted, .dogsCollected, .fieldsUnlocked:
+                break
+            }
+            
+            if shouldUnlock {
+                let userAch = UserAchievement(achievementID: ach.id, unlockedAt: Date())
+                context.insert(userAch)
+                try? context.save()
+                self.unlockedAchievements.append(userAch)
+            }
+        }
+    }
+    
+    // MARK: - Custom Drink Management
+    
+    public func addCustomDrink(name: String, icon: String, category: String, coefficient: Double) {
+        guard let context = modelContext else { return }
+        let custom = CustomDrink(
+            name: name,
+            icon: icon,
+            category: category,
+            hydrationCoefficient: coefficient
+        )
+        context.insert(custom)
+        try? context.save()
+        self.customDrinks.append(custom)
+        checkAchievements()
+    }
+    
+    public func deleteCustomDrink(_ drink: CustomDrink) {
+        guard let context = modelContext else { return }
+        context.delete(drink)
+        try? context.save()
+        if let idx = customDrinks.firstIndex(where: { $0.id == drink.id }) {
+            customDrinks.remove(at: idx)
+        }
+    }
+    
+    // MARK: - Watch Sync
+    
+    private func syncWithWatch() {
+        let watchData = WatchHydrationData(
+            todayAmountML: todayEffectiveHydrationML,
+            dailyGoalML: dailyGoalML,
+            progress: progress,
+            dogName: currentDog.name,
+            dogMoodText: currentDogMood.dialogue,
+            lastUpdated: Date()
+        )
+        WatchConnectivityManager.shared.sendHydrationUpdate(data: watchData)
+    }
+}

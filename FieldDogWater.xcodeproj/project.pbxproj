@@ -400,6 +400,9 @@
 				DEVELOPMENT_TEAM = 2P8SRV3VG2;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "田野犬喝水需要讀取飲水數據以同步您的日常水分攝取。";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "田野犬喝水會將您的飲水紀錄寫入 Apple 健康，保持健康數據同步。";
+				INFOPLIST_KEY_NSUserNotificationsUsageDescription = "田野犬喝水會發送溫暖的狗狗喝水提醒，陪伴您養成規律補水好習慣。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -432,6 +435,9 @@
 				DEVELOPMENT_TEAM = 2P8SRV3VG2;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "田野犬喝水需要讀取飲水數據以同步您的日常水分攝取。";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "田野犬喝水會將您的飲水紀錄寫入 Apple 健康，保持健康數據同步。";
+				INFOPLIST_KEY_NSUserNotificationsUsageDescription = "田野犬喝水會發送溫暖的狗狗喝水提醒，陪伴您養成規律補水好習慣。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

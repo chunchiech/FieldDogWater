@@ -6,14 +6,296 @@
 //
 
 import Testing
+import Foundation
+import SwiftData
 @testable import FieldDogWater
 
+@MainActor
 struct FieldDogWaterTests {
 
-    @Test func example() async throws {
-        // Write your test here and use APIs like `#expect(...)` to check expected conditions.
-        // Swift Testing Documentation
-        // https://developer.apple.com/documentation/testing
+    // MARK: - 1. Hydration & Coefficient Tests
+    
+    @Test func testHydrationCoefficients() async throws {
+        let water = DrinkCatalog.defaultWater
+        #expect(water.hydrationCoefficient == 1.0)
+        
+        let coffee = DrinkCatalog.blackCoffee
+        #expect(coffee.hydrationCoefficient == 0.85)
+        
+        let tea = DrinkCatalog.greenTea
+        #expect(tea.hydrationCoefficient == 0.95)
+        
+        // 500ml Coffee effective intake = 425ml
+        let effectiveCoffee = 500.0 * coffee.hydrationCoefficient
+        #expect(effectiveCoffee == 425.0)
     }
-
+    
+    // MARK: - 2. Daily Hydration Total & Progress Tests
+    
+    @Test func testDailyHydrationTotalAndProgress() async throws {
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: WaterRecord.self, UserProfile.self, configurations: config)
+        let context = container.mainContext
+        
+        let vm = HydrationViewModel(modelContext: context)
+        vm.updateDailyGoal(2000.0)
+        
+        // Add 250ml water (coefficient 1.0)
+        vm.addWater(amountML: 250, drinkType: DrinkCatalog.defaultWater)
+        
+        // Add 500ml tea (coefficient 0.95 -> 475ml)
+        vm.addWater(amountML: 500, drinkType: DrinkCatalog.greenTea)
+        
+        let totalIntake = vm.todayTotalIntakeML
+        let effectiveHydration = vm.todayEffectiveHydrationML
+        let progress = vm.progress
+        
+        #expect(totalIntake == 750.0)
+        #expect(effectiveHydration == 725.0) // 250 + 475
+        #expect(abs(progress - (725.0 / 2000.0)) < 0.001)
+    }
+    
+    // MARK: - 3. Main Hydration Interactions (+250, +350, +500, Custom)
+    
+    @Test func testMainHydrationInteractions() async throws {
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: WaterRecord.self, UserProfile.self, configurations: config)
+        let context = container.mainContext
+        
+        let vm = HydrationViewModel(modelContext: context)
+        vm.updateDailyGoal(2000.0)
+        
+        // 1. +250 ml
+        vm.addWater(amountML: 250, drinkType: DrinkCatalog.defaultWater)
+        #expect(vm.todayTotalIntakeML == 250.0)
+        #expect(vm.progress == 0.125)
+        #expect(vm.currentDogMood == .veryThirsty)
+        #expect(vm.currentFieldStage == .wasteland)
+        
+        // 2. +350 ml (Total: 600 ml -> 30%)
+        vm.addWater(amountML: 350, drinkType: DrinkCatalog.defaultWater)
+        #expect(vm.todayTotalIntakeML == 600.0)
+        #expect(vm.progress == 0.30)
+        #expect(vm.currentDogMood == .wakingUp)
+        #expect(vm.currentFieldStage == .tinySprouts)
+        
+        // 3. +500 ml (Total: 1100 ml -> 55%)
+        vm.addWater(amountML: 500, drinkType: DrinkCatalog.defaultWater)
+        #expect(vm.todayTotalIntakeML == 1100.0)
+        #expect(vm.progress == 0.55)
+        #expect(vm.currentDogMood == .energizing)
+        #expect(vm.currentFieldStage == .growingPlants)
+        
+        // 4. Custom amount +400 ml (Total: 1500 ml -> 75%)
+        vm.addWater(amountML: 400, drinkType: DrinkCatalog.defaultWater)
+        #expect(vm.todayTotalIntakeML == 1500.0)
+        #expect(vm.progress == 0.75)
+        #expect(vm.currentDogMood == .cheerful)
+        #expect(vm.currentFieldStage == .ricePaddy)
+        
+        // 5. Custom amount +300 ml (Total: 1800 ml -> 90%)
+        vm.addWater(amountML: 300, drinkType: DrinkCatalog.defaultWater)
+        #expect(vm.todayTotalIntakeML == 1800.0)
+        #expect(vm.progress == 0.90)
+        #expect(vm.currentDogMood == .excited)
+        #expect(vm.currentFieldStage == .nearComplete)
+        
+        // 6. Custom amount +250 ml (Total: 2050 ml -> 102.5%)
+        vm.addWater(amountML: 250, drinkType: DrinkCatalog.defaultWater)
+        #expect(vm.todayTotalIntakeML == 2050.0)
+        #expect(vm.progress >= 1.0)
+        #expect(vm.currentDogMood == .fullyHydrated)
+        #expect(vm.currentFieldStage == .lushParadise)
+    }
+    
+    // MARK: - 4. Goal Completion & Mood Progression Tests
+    
+    @Test func testGoalCompletionAndDogMood() async throws {
+        #expect(DogMood.from(progress: 0.10) == .veryThirsty)
+        #expect(DogMood.from(progress: 0.30) == .wakingUp)
+        #expect(DogMood.from(progress: 0.50) == .energizing)
+        #expect(DogMood.from(progress: 0.70) == .cheerful)
+        #expect(DogMood.from(progress: 0.90) == .excited)
+        #expect(DogMood.from(progress: 1.05) == .fullyHydrated)
+    }
+    
+    // MARK: - 5. Field Stage Progression Tests
+    
+    @Test func testFieldStageProgression() async throws {
+        #expect(FieldStage.from(progress: 0.15) == .wasteland)
+        #expect(FieldStage.from(progress: 0.35) == .tinySprouts)
+        #expect(FieldStage.from(progress: 0.55) == .growingPlants)
+        #expect(FieldStage.from(progress: 0.75) == .ricePaddy)
+        #expect(FieldStage.from(progress: 0.95) == .nearComplete)
+        #expect(FieldStage.from(progress: 1.00) == .lushParadise)
+    }
+    
+    // MARK: - 6. Data Persistence Across Relaunch Tests
+    
+    @Test func testDataPersistenceAcrossRelaunch() async throws {
+        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        
+        let storeURL = tempDir.appendingPathComponent("FieldDogWaterTest.store")
+        let config = ModelConfiguration(url: storeURL)
+        
+        // 1. First launch: create profile & add 2 records
+        do {
+            let container1 = try ModelContainer(for: WaterRecord.self, UserProfile.self, configurations: config)
+            let context1 = container1.mainContext
+            let vm1 = HydrationViewModel(modelContext: context1)
+            vm1.updateDailyGoal(2200.0)
+            vm1.selectDog(DogCatalog.littleBlackDog.id)
+            vm1.addWater(amountML: 350, drinkType: DrinkCatalog.defaultWater, note: "第一杯")
+            vm1.addWater(amountML: 450, drinkType: DrinkCatalog.greenTea, note: "第二杯")
+        }
+        
+        // 2. Second launch (simulating app relaunch with new container pointing to same store):
+        do {
+            let container2 = try ModelContainer(for: WaterRecord.self, UserProfile.self, configurations: config)
+            let context2 = container2.mainContext
+            let vm2 = HydrationViewModel(modelContext: context2)
+            
+            #expect(vm2.dailyGoalML == 2200.0)
+            #expect(vm2.currentDog.id == DogCatalog.littleBlackDog.id)
+            #expect(vm2.todayRecords.count == 2)
+            #expect(vm2.todayTotalIntakeML == 800.0) // 350 + 450
+            #expect(vm2.todayRecords.first?.note != nil)
+        }
+        
+        // Clean up
+        try? FileManager.default.removeItem(at: tempDir)
+    }
+    
+    // MARK: - 7. Statistics Screen Calculations Tests
+    
+    @Test func testStatisticsCalculationsAndDistribution() async throws {
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: WaterRecord.self, UserProfile.self, configurations: config)
+        let context = container.mainContext
+        
+        let vm = HydrationViewModel(modelContext: context)
+        vm.updateDailyGoal(2000.0)
+        
+        vm.addWater(amountML: 1000, drinkType: DrinkCatalog.defaultWater)
+        vm.addWater(amountML: 500, drinkType: DrinkCatalog.greenTea)
+        vm.addWater(amountML: 500, drinkType: DrinkCatalog.blackCoffee)
+        
+        let statsVM = StatisticsViewModel()
+        let distribution = statsVM.drinkDistribution(records: vm.allRecords, range: .today)
+        
+        #expect(distribution.count >= 3)
+        let totalML = distribution.reduce(0.0) { $0 + $1.totalML }
+        #expect(totalML == 2000.0)
+        
+        let chartData = statsVM.chartData(records: vm.allRecords, dailyGoalML: 2000, range: .sevenDays)
+        #expect(chartData.count == 7)
+    }
+    
+    // MARK: - 8. Streak Calculation Tests
+    
+    @Test func testStreakManagerCalculations() async throws {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: today),
+              let twoDaysAgo = calendar.date(byAdding: .day, value: -2, to: today) else {
+            return
+        }
+        
+        // 3 consecutive days of 2000ml
+        let r1 = WaterRecord(amountML: 2000, timestamp: twoDaysAgo, drinkTypeID: "water")
+        let r2 = WaterRecord(amountML: 2000, timestamp: yesterday, drinkTypeID: "water")
+        let r3 = WaterRecord(amountML: 2000, timestamp: today, drinkTypeID: "water")
+        
+        let result = StreakManager.calculateStreak(
+            records: [r1, r2, r3],
+            dailyGoalML: 2000.0,
+            today: today,
+            calendar: calendar
+        )
+        
+        #expect(result.currentStreak == 3)
+        #expect(result.longestStreak == 3)
+        #expect(result.completedDaysCount == 3)
+    }
+    
+    // MARK: - 9. Custom Drink Creation Tests
+    
+    @Test func testCustomDrinkCreation() async throws {
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: CustomDrink.self, configurations: config)
+        let context = container.mainContext
+        
+        let customDrink = CustomDrink(
+            name: "阿里山金萱茶",
+            icon: "leaf.fill",
+            category: "茶飲",
+            hydrationCoefficient: 0.96
+        )
+        
+        context.insert(customDrink)
+        try context.save()
+        
+        let descriptor = FetchDescriptor<CustomDrink>()
+        let fetched = try context.fetch(descriptor)
+        
+        #expect(fetched.count == 1)
+        #expect(fetched.first?.name == "阿里山金萱茶")
+        #expect(fetched.first?.hydrationCoefficient == 0.96)
+    }
+    
+    // MARK: - 10. Hydration Goal Calculator Tests
+    
+    @Test func testHydrationGoalEstimator() async throws {
+        // 60 kg moderate = 60 * 33 + 350 = 1980 + 350 = 2330 -> rounded to 2350
+        let goal = HydrationCalculator.estimateDailyGoal(weightKg: 60.0, activity: .moderate)
+        #expect(goal == 2350.0)
+        
+        // 70 kg sedentary = 70 * 33 + 0 = 2310 -> rounded to 2300
+        let sedentaryGoal = HydrationCalculator.estimateDailyGoal(weightKg: 70.0, activity: .sedentary)
+        #expect(sedentaryGoal == 2300.0)
+    }
+    
+    // MARK: - 11. History Record Update & Delete Tests
+    
+    @Test func testHistoryRecordUpdateAndDelete() async throws {
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: WaterRecord.self, UserProfile.self, configurations: config)
+        let context = container.mainContext
+        
+        let vm = HydrationViewModel(modelContext: context)
+        vm.addWater(amountML: 300, drinkType: DrinkCatalog.defaultWater)
+        
+        var records = vm.todayRecords
+        #expect(records.count == 1)
+        
+        if let record = records.first {
+            // Update to 500ml
+            vm.updateRecord(
+                record: record,
+                newAmount: 500,
+                newTimestamp: record.timestamp,
+                newDrinkTypeID: "tea",
+                newNote: "測試筆記"
+            )
+            
+            records = vm.todayRecords
+            #expect(records.first?.amountML == 500.0)
+            #expect(records.first?.note == "測試筆記")
+            
+            // Delete record
+            vm.deleteRecord(record)
+            records = vm.todayRecords
+            #expect(records.isEmpty)
+        }
+    }
+    
+    // MARK: - 12. StoreKit Premium Paywall Logic Tests
+    
+    @Test func testPremiumPaywallProductDefinitions() async throws {
+        #expect(StoreKitManager.monthlyID == "com.fielddogwater.premium.monthly")
+        #expect(StoreKitManager.yearlyID == "com.fielddogwater.premium.yearly")
+        #expect(StoreKitManager.lifetimeID == "com.fielddogwater.premium.lifetime")
+        #expect(StoreKitManager.allProductIDs.count == 3)
+    }
 }

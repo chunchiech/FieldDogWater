@@ -12,7 +12,11 @@ import SwiftData
 struct FieldDogWaterApp: App {
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            Item.self,
+            WaterRecord.self,
+            UserProfile.self,
+            CustomDrink.self,
+            UserAchievement.self,
+            UserChallengeProgress.self
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
@@ -25,7 +29,7 @@ struct FieldDogWaterApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            MainTabView()
         }
         .modelContainer(sharedModelContainer)
     }

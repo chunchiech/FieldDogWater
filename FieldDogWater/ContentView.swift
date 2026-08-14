@@ -9,53 +9,62 @@ import SwiftUI
 import SwiftData
 
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
-
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
-                }
-                .onDelete(perform: deleteItems)
-            }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
-            }
-        } detail: {
-            Text("Select an item")
-        }
-    }
-
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
-        }
-    }
-
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
-            }
-        }
+        MainTabView()
     }
 }
 
-#Preview {
-    ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
+// MARK: - Previews
+
+#Preview("Main Tab View") {
+    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+    let container = try! ModelContainer(for: WaterRecord.self, UserProfile.self, CustomDrink.self, UserAchievement.self, UserChallengeProgress.self, configurations: config)
+    
+    let profile = UserProfile(dailyGoalML: 2000, onboardingCompleted: true)
+    container.mainContext.insert(profile)
+    container.mainContext.insert(WaterRecord(amountML: 350, drinkTypeID: "water"))
+    container.mainContext.insert(WaterRecord(amountML: 500, drinkTypeID: "tea"))
+    
+    return MainTabView()
+        .modelContainer(container)
+}
+
+#Preview("Home View") {
+    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+    let container = try! ModelContainer(for: WaterRecord.self, UserProfile.self, CustomDrink.self, UserAchievement.self, UserChallengeProgress.self, configurations: config)
+    let vm = HydrationViewModel(modelContext: container.mainContext)
+    
+    return HomeView(viewModel: vm)
+        .modelContainer(container)
+}
+
+#Preview("Field View") {
+    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+    let container = try! ModelContainer(for: WaterRecord.self, UserProfile.self, CustomDrink.self, UserAchievement.self, UserChallengeProgress.self, configurations: config)
+    let vm = HydrationViewModel(modelContext: container.mainContext)
+    
+    return FieldView(viewModel: vm)
+        .modelContainer(container)
+}
+
+#Preview("Dog Gallery View") {
+    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+    let container = try! ModelContainer(for: WaterRecord.self, UserProfile.self, CustomDrink.self, UserAchievement.self, UserChallengeProgress.self, configurations: config)
+    let vm = HydrationViewModel(modelContext: container.mainContext)
+    
+    return DogGalleryView(viewModel: vm)
+        .modelContainer(container)
+}
+
+#Preview("Statistics View") {
+    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+    let container = try! ModelContainer(for: WaterRecord.self, UserProfile.self, CustomDrink.self, UserAchievement.self, UserChallengeProgress.self, configurations: config)
+    let vm = HydrationViewModel(modelContext: container.mainContext)
+    
+    return StatisticsView(viewModel: vm)
+        .modelContainer(container)
+}
+
+#Preview("Premium Paywall View") {
+    PremiumPaywallView()
 }

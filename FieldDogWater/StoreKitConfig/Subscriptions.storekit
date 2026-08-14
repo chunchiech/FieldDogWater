@@ -1,0 +1,153 @@
+{
+  "identifier" : "FieldDogWater_StoreKit_Config",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "1690",
+      "familyShareable" : true,
+      "internalID" : "FDW_LIFETIME_001",
+      "localizations" : [
+        {
+          "description" : "永久解鎖所有田野犬與自然田野",
+          "displayName" : "田野犬 PRO 終身買斷",
+          "locale" : "zh_TW"
+        },
+        {
+          "description" : "Unlock all dogs and fields forever",
+          "displayName" : "FieldDog PRO Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.fielddogwater.premium.lifetime",
+      "referenceName" : "FieldDog PRO Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Store Sync"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Subscription Status"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Transaction"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Manage Subscriptions Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Refund Request Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Offer Code Redeem Sheet"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "FDW_SUB_GROUP",
+      "localizations" : [
+
+      ],
+      "name" : "FieldDog PRO Subscriptions",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "90",
+          "familyShareable" : true,
+          "groupNumber" : 2,
+          "internalID" : "FDW_MONTHLY_001",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "每月暢享田野犬 PRO",
+              "displayName" : "田野犬 PRO 月費",
+              "locale" : "zh_TW"
+            },
+            {
+              "description" : "Monthly access to FieldDog PRO",
+              "displayName" : "FieldDog PRO Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.fielddogwater.premium.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "FieldDog PRO Monthly",
+          "subscriptionGroupID" : "FDW_SUB_GROUP",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "690",
+          "familyShareable" : true,
+          "groupNumber" : 1,
+          "internalID" : "FDW_YEARLY_001",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "年度暢享田野犬 PRO (最划算)",
+              "displayName" : "田野犬 PRO 年費",
+              "locale" : "zh_TW"
+            },
+            {
+              "description" : "Yearly access to FieldDog PRO",
+              "displayName" : "FieldDog PRO Yearly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.fielddogwater.premium.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "FieldDog PRO Yearly",
+          "subscriptionGroupID" : "FDW_SUB_GROUP",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}
