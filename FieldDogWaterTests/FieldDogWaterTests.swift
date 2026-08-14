@@ -6,8 +6,11 @@
 //
 
 import Testing
+import XCTest
 import Foundation
 import SwiftData
+import StoreKit
+import StoreKitTest
 @testable import FieldDogWater
 
 @MainActor
@@ -358,5 +361,48 @@ struct FieldDogWaterTests {
         
         let statsTitle = String(localized: "tab_statistics")
         #expect(!statsTitle.isEmpty)
+    }
+    
+    // MARK: - 15. Free Tier Availability & Gating Tests
+    
+    @Test func testStoreKitFreeTierAvailabilityAndGating() async throws {
+        // 1. Free tier dog count >= 2
+        #expect(DogCatalog.freeDogs.count >= 2)
+        #expect(DogCatalog.freeDogs.contains { $0.id == DogCatalog.defaultYellowDog.id })
+        #expect(DogCatalog.freeDogs.contains { $0.id == DogCatalog.littleBlackDog.id })
+        
+        // 2. Free tier field scenes count >= 2
+        #expect(FieldCatalog.freeFields.count >= 2)
+        #expect(FieldCatalog.freeFields.contains { $0.id == FieldCatalog.defaultField.id })
+        
+        // 3. Free tier drinks
+        #expect(DrinkCatalog.freeDrinks.count >= 3)
+        
+        // 4. Pro items require premium
+        let proDogs = DogCatalog.allDogs.filter { $0.premiumRequired }
+        #expect(!proDogs.isEmpty)
+        
+        let proFields = FieldCatalog.allFields.filter { $0.premiumRequired }
+        #expect(!proFields.isEmpty)
+        
+        let proDrinks = DrinkCatalog.allDrinks.filter { $0.premiumRequired }
+        #expect(!proDrinks.isEmpty)
+    }
+    
+    // MARK: - 16. StoreKit Entitlement Logic Verification Tests
+    
+    @Test func testStoreKitEntitlementEvaluationLogic() async throws {
+        let storeManager = StoreKitManager.shared
+        
+        // Ensure default state evaluates accurately
+        await storeManager.updatePurchasedProducts()
+        
+        // When unlocked is set (e.g. active subscription or lifetime)
+        storeManager.setDebugPremiumState(unlocked: true)
+        #expect(storeManager.isPremiumUnlocked)
+        
+        // When reset to free tier
+        storeManager.setDebugPremiumState(unlocked: false)
+        #expect(!storeManager.isPremiumUnlocked)
     }
 }

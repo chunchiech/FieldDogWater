@@ -20,15 +20,15 @@ public enum StoreError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .failedVerification:
-            return "無法驗證交易憑證，請稍後重試。"
+            return String(localized: "store_err_failed_verification", defaultValue: "無法驗證交易憑證，請稍後重試。")
         case .productNotFound:
-            return "找不到對應的訂閱商品。"
+            return String(localized: "store_err_product_not_found", defaultValue: "找不到對應的訂閱商品。")
         case .userCancelled:
-            return "購買已取消。"
+            return String(localized: "store_err_user_cancelled", defaultValue: "購買已取消。")
         case .pending:
-            return "購買正在等待授權處理中。"
+            return String(localized: "store_err_pending", defaultValue: "購買正在等待授權處理中。")
         case .unknown:
-            return "發生未知錯誤，請重試。"
+            return String(localized: "store_err_unknown", defaultValue: "發生未知錯誤，請重試。")
         }
     }
 }
@@ -91,7 +91,7 @@ public final class StoreKitManager: ObservableObject {
         errorMessage = nil
         do {
             let loadedProducts = try await Product.products(for: Self.allProductIDs)
-            // Sort by monthly, yearly, lifetime
+            // Sort by yearly, monthly, lifetime
             self.products = loadedProducts.sorted { p1, p2 in
                 if p1.id == Self.yearlyID { return true }
                 if p2.id == Self.yearlyID { return false }
@@ -100,7 +100,7 @@ public final class StoreKitManager: ObservableObject {
             }
             isLoading = false
         } catch {
-            self.errorMessage = "載入商品失敗：\(error.localizedDescription)"
+            self.errorMessage = "\(String(localized: "store_err_product_not_found", defaultValue: "載入商品失敗"))：\(error.localizedDescription)"
             self.isLoading = false
         }
     }
@@ -149,7 +149,7 @@ public final class StoreKitManager: ObservableObject {
             await updatePurchasedProducts()
             isLoading = false
         } catch {
-            self.errorMessage = "恢復購買失敗：\(error.localizedDescription)"
+            self.errorMessage = "\(String(localized: "store_err_failed_verification", defaultValue: "恢復購買失敗"))：\(error.localizedDescription)"
             self.isLoading = false
         }
     }
@@ -164,7 +164,7 @@ public final class StoreKitManager: ObservableObject {
         }
     }
     
-    /// Refresh current entitlements from StoreKit 2
+    /// Refresh current entitlements directly from StoreKit 2 Transaction.currentEntitlements
     public func updatePurchasedProducts() async {
         var premiumActive = false
         var activeID: String? = nil
@@ -173,15 +173,19 @@ public final class StoreKitManager: ObservableObject {
             do {
                 let transaction = try checkVerified(result)
                 
+                // If the transaction has been revoked or refunded, skip it
+                if transaction.revocationDate != nil {
+                    continue
+                }
+                
                 if Self.allProductIDs.contains(transaction.productID) {
-                    // Check expiration if applicable
                     if let expirationDate = transaction.expirationDate {
                         if expirationDate > Date() {
                             premiumActive = true
                             activeID = transaction.productID
                         }
                     } else {
-                        // Non-consumable (Lifetime) or active subscription without expiration date
+                        // Non-consumable Lifetime or active non-expiring product
                         premiumActive = true
                         activeID = transaction.productID
                     }
