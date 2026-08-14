@@ -59,7 +59,9 @@ public struct SettingsView: View {
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.secondary)
                         }
+                        .padding(.vertical, 4)
                     }
+                    .accessibilityIdentifier("settings_upgrade_pro_button")
                 }
                 
                 // Section 2: Daily Hydration Goal

@@ -44,6 +44,17 @@
                ReferencedContainer = "container:FieldDogWater.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "A1E8A24C302EBDE800DAB73A"
+               BuildableName = "FieldDogWaterUITests.xctest"
+               BlueprintName = "FieldDogWaterUITests"
+               ReferencedContainer = "container:FieldDogWater.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

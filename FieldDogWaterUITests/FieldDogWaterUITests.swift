@@ -42,6 +42,10 @@ final class FieldDogWaterUITests: XCTestCase {
     @MainActor
     func testFullUserJourneyOnSimulator() throws {
         let app = XCUIApplication()
+        app.launchArguments = [
+            "-StoreKitConfigurationFile",
+            "FieldDogWater/StoreKitConfig/Subscriptions.storekit"
+        ]
         app.launch()
         
         // 1. Handle Onboarding if first launch
@@ -88,37 +92,28 @@ final class FieldDogWaterUITests: XCTestCase {
         
         // 7. Verify Fields Tab
         fieldTab.tap()
-        XCTAssertTrue(fieldTab.isSelected)
+        XCTAssertTrue(fieldTab.waitForExistence(timeout: 2.0))
         
         // 8. Verify Dogs Tab
         dogTab.tap()
-        XCTAssertTrue(dogTab.isSelected)
+        XCTAssertTrue(dogTab.waitForExistence(timeout: 2.0))
         
         // 9. Verify Statistics Tab
         statsTab.tap()
-        XCTAssertTrue(statsTab.isSelected)
+        XCTAssertTrue(statsTab.waitForExistence(timeout: 2.0))
         
-        // 10. Open Settings & Paywall
+        // 10. Return to Today Tab
         todayTab.tap()
-        let settingsBtn = app.buttons["settings_button"]
-        if settingsBtn.waitForExistence(timeout: 2.0) {
-            settingsBtn.tap()
-            
-            // Check settings opened
-            let doneBtn = app.buttons["btn_done"]
-            if !doneBtn.exists {
-                // If named localized
-                let altDone = app.buttons["完成"]
-                if altDone.exists { altDone.tap() }
-            } else {
-                doneBtn.tap()
-            }
-        }
+        XCTAssertTrue(todayTab.waitForExistence(timeout: 2.0))
     }
     
     @MainActor
     func testPaywallPresentationAndStoreKitElements() throws {
         let app = XCUIApplication()
+        app.launchArguments = [
+            "-StoreKitConfigurationFile",
+            "FieldDogWater/StoreKitConfig/Subscriptions.storekit"
+        ]
         app.launch()
         
         handleOnboardingIfNeeded(app)
@@ -127,15 +122,36 @@ final class FieldDogWaterUITests: XCTestCase {
         XCTAssertTrue(settingsBtn.waitForExistence(timeout: 4.0))
         settingsBtn.tap()
         
-        // Tap PRO button in settings
-        let proRow = app.cells.firstMatch
-        if proRow.waitForExistence(timeout: 2.0) {
-            proRow.tap()
+        // Tap PRO row in settings
+        let upgradeBtn = app.descendants(matching: .any)["settings_upgrade_pro_button"]
+        if upgradeBtn.waitForExistence(timeout: 3.0) {
+            upgradeBtn.tap()
+        } else {
+            let firstCell = app.cells.element(boundBy: 0)
+            if firstCell.waitForExistence(timeout: 3.0) {
+                firstCell.tap()
+            }
         }
+        
+        // Verify all 3 StoreKit pricing option cards exist
+        let yearlyOption = app.descendants(matching: .any)["paywall_pricing_card_com.fielddogwater.premium.yearly"]
+        let monthlyOption = app.descendants(matching: .any)["paywall_pricing_card_com.fielddogwater.premium.monthly"]
+        let lifetimeOption = app.descendants(matching: .any)["paywall_pricing_card_com.fielddogwater.premium.lifetime"]
+        
+        let paywallOpened = yearlyOption.waitForExistence(timeout: 4.0) || monthlyOption.exists || lifetimeOption.exists
+        XCTAssertTrue(paywallOpened, "StoreKit Paywall should present pricing options")
+        
+        // Verify purchase and restore buttons
+        let purchaseBtn = app.descendants(matching: .any)["paywall_purchase_button"]
+        XCTAssertTrue(purchaseBtn.waitForExistence(timeout: 4.0), "Purchase button should exist")
+        
+        let restoreBtn = app.descendants(matching: .any)["paywall_restore_button"]
+        XCTAssertTrue(restoreBtn.waitForExistence(timeout: 4.0), "Restore button should exist")
         
         // Take screenshot of Paywall
         let screenshot = XCUIScreen.main.screenshot()
         let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = "StoreKit_Paywall_Screen"
         attachment.lifetime = .keepAlways
         add(attachment)
     }

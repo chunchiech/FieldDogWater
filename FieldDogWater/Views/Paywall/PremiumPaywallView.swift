@@ -109,6 +109,7 @@ public struct PremiumPaywallView: View {
                                 .shadow(color: Color.orange.opacity(0.35), radius: 8, y: 4)
                         )
                     }
+                    .accessibilityIdentifier("paywall_purchase_button")
                     .disabled(storeManager.isLoading)
                     
                     // MARK: - Restore Purchases & Legal Links
@@ -128,6 +129,7 @@ public struct PremiumPaywallView: View {
                         } label: {
                             Text(LocalizedStringKey("paywall_restore_button"))
                         }
+                        .accessibilityIdentifier("paywall_restore_button")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         
@@ -239,6 +241,7 @@ public struct PremiumPaywallView: View {
             )
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("paywall_pricing_card_\(id)")
     }
     
     private func handlePurchase() {
