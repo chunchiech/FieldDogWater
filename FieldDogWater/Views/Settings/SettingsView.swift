@@ -39,7 +39,7 @@ public struct SettingsView: View {
                             
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack {
-                                    Text(storeManager.isPremiumUnlocked ? "田野犬 PRO 已啟用" : "升級 田野犬 PRO")
+                                    Text(storeManager.isPremiumUnlocked ? LocalizedStringKey("settings_pro_active") : LocalizedStringKey("settings_pro_upgrade"))
                                         .font(.headline.weight(.bold))
                                         .foregroundStyle(.primary)
                                     
@@ -48,7 +48,7 @@ public struct SettingsView: View {
                                     }
                                 }
                                 
-                                Text(storeManager.isPremiumUnlocked ? "享受 100+ 狗狗與 20+ 田野全部特權" : "解鎖所有狗狗、田野、自訂飲品與進階統計")
+                                Text(LocalizedStringKey("settings_pro_desc"))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -63,11 +63,11 @@ public struct SettingsView: View {
                 }
                 
                 // Section 2: Daily Hydration Goal
-                Section(header: Text("飲水目標")) {
+                Section(header: Text(LocalizedStringKey("settings_section_goal"))) {
                     HStack {
-                        Text("每日目標")
+                        Text(LocalizedStringKey("settings_daily_goal_label"))
                         Spacer()
-                        Text("\(Int(viewModel.dailyGoalML)) ml")
+                        Text("\(Int(viewModel.dailyGoalML)) \(String(localized: "unit_ml"))")
                             .font(.headline.weight(.bold))
                             .foregroundStyle(AppTheme.waterBlue)
                     }
@@ -79,7 +79,7 @@ public struct SettingsView: View {
                         HStack {
                             Image(systemName: "scalemass.fill")
                                 .foregroundStyle(AppTheme.paddyGreen)
-                            Text("計算個人建議目標 (體重/活動量)")
+                            Text(LocalizedStringKey("settings_calculator_button"))
                                 .foregroundStyle(.primary)
                             Spacer()
                             Image(systemName: "chevron.right")
@@ -90,8 +90,8 @@ public struct SettingsView: View {
                 }
                 
                 // Section 3: Reminders & Notifications
-                Section(header: Text("提醒通知")) {
-                    Toggle("開啟每日定時飲水提醒", isOn: Binding(
+                Section(header: Text(LocalizedStringKey("settings_section_notifications"))) {
+                    Toggle(LocalizedStringKey("settings_enable_notifications"), isOn: Binding(
                         get: { viewModel.userProfile?.notificationsEnabled ?? true },
                         set: { newVal in
                             viewModel.setNotificationsEnabled(newVal)
@@ -129,8 +129,8 @@ public struct SettingsView: View {
                 }
                 
                 // Section 4: Apple Health Integration
-                Section(header: Text("Apple 健康 (HealthKit)")) {
-                    Toggle("同步至 Apple 健康", isOn: Binding(
+                Section(header: Text(LocalizedStringKey("settings_section_health"))) {
+                    Toggle(LocalizedStringKey("settings_enable_healthkit"), isOn: Binding(
                         get: { viewModel.userProfile?.healthKitEnabled ?? false },
                         set: { newVal in
                             if newVal {
@@ -143,16 +143,12 @@ public struct SettingsView: View {
                             }
                         }
                     ))
-                    
-                    Text("自動將飲水紀錄寫入 Apple 健康 App，完全在裝置端處理，保護個人隱私。")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
                 }
                 
                 // Section 5: Custom Drinks
-                Section(header: Text("自訂飲品清單")) {
+                Section(header: Text(LocalizedStringKey("settings_section_customization"))) {
                     if viewModel.customDrinks.isEmpty {
-                        Text("尚未建立自訂飲品")
+                        Text(LocalizedStringKey("custom_drink_empty_list"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else {
@@ -162,7 +158,7 @@ public struct SettingsView: View {
                                     .foregroundStyle(AppTheme.waterBlue)
                                 Text(drink.name)
                                 Spacer()
-                                Text("\(Int(drink.hydrationCoefficient * 100))% 補水")
+                                Text("\(Int(drink.hydrationCoefficient * 100))%")
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                             }
@@ -185,7 +181,7 @@ public struct SettingsView: View {
                         HStack {
                             Image(systemName: "plus.circle.fill")
                                 .foregroundStyle(AppTheme.paddyGreen)
-                            Text("新增自訂飲品")
+                            Text(LocalizedStringKey("custom_drink_add_title"))
                                 .foregroundStyle(.primary)
                             if !storeManager.isPremiumUnlocked {
                                 Spacer()
@@ -196,31 +192,23 @@ public struct SettingsView: View {
                 }
                 
                 // Section 6: About & Privacy
-                Section(header: Text("關於與隱私")) {
+                Section(header: Text(LocalizedStringKey("settings_section_about"))) {
                     HStack {
-                        Text("版本")
+                        Text(LocalizedStringKey("settings_version_label"))
                         Spacer()
                         Text("1.0.0 (Build 1)")
                             .foregroundStyle(.secondary)
                     }
                     
-                    HStack {
-                        Text("隱私保護")
-                        Spacer()
-                        Text("100% 離線本地運作，無第三方追蹤")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-                    
-                    Link("服務條款", destination: URL(string: "https://fielddogwater.app/terms")!)
-                    Link("隱私權條款", destination: URL(string: "https://fielddogwater.app/privacy")!)
+                    Link(String(localized: "settings_terms_of_service"), destination: URL(string: "https://fielddogwater.app/terms")!)
+                    Link(String(localized: "settings_privacy_policy"), destination: URL(string: "https://fielddogwater.app/privacy")!)
                 }
             }
-            .navigationTitle("設定")
+            .navigationTitle(LocalizedStringKey("settings_nav_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") { dismiss() }
+                    Button(LocalizedStringKey("btn_done")) { dismiss() }
                 }
             }
             .sheet(isPresented: $showGoalCalculator) {

@@ -28,23 +28,23 @@ public enum FieldStage: CaseIterable {
     
     public var stageName: String {
         switch self {
-        case .wasteland: return "荒地"
-        case .tinySprouts: return "小草初萌"
-        case .growingPlants: return "綠苗漸茂"
-        case .ricePaddy: return "青青稻田"
-        case .nearComplete: return "豐盈在望"
-        case .lushParadise: return "豐收田野"
+        case .wasteland: return String(localized: "field_stage_wasteland")
+        case .tinySprouts: return String(localized: "field_stage_tiny_sprouts")
+        case .growingPlants: return String(localized: "field_stage_growing_plants")
+        case .ricePaddy: return String(localized: "field_stage_rice_paddy")
+        case .nearComplete: return String(localized: "field_stage_near_complete")
+        case .lushParadise: return String(localized: "field_stage_lush_paradise")
         }
     }
     
     public var description: String {
         switch self {
-        case .wasteland: return "土地乾涸，期待甘霖滋潤……"
-        case .tinySprouts: return "嫩芽破土而出，散發清新氣息！"
-        case .growingPlants: return "綠草如茵，田野充滿生機！"
-        case .ricePaddy: return "水波蕩漾，稻穗隨風搖擺！"
-        case .nearComplete: return "陽光灑落，即將迎來大豐收！"
-        case .lushParadise: return "田野豐盈，花草盛開，今天的大圓滿！"
+        case .wasteland: return String(localized: "field_stage_wasteland")
+        case .tinySprouts: return String(localized: "field_stage_tiny_sprouts")
+        case .growingPlants: return String(localized: "field_stage_growing_plants")
+        case .ricePaddy: return String(localized: "field_stage_rice_paddy")
+        case .nearComplete: return String(localized: "field_stage_near_complete")
+        case .lushParadise: return String(localized: "field_stage_lush_paradise")
         }
     }
 }
@@ -91,5 +91,16 @@ public struct FieldScene: Identifiable, Hashable, Codable {
         self.groundColorHex = groundColorHex
         self.premiumRequired = premiumRequired
         self.unlockedByDefault = unlockedByDefault
+    }
+    
+    public var displayName: String {
+        let key = "field_name_\(id)"
+        let fallback = Locale.current.language.languageCode?.identifier == "en" ? englishName : name
+        return NSLocalizedString(key, value: fallback, comment: "")
+    }
+    
+    public var displayDescription: String {
+        let key = "field_desc_\(id)"
+        return NSLocalizedString(key, value: description, comment: "")
     }
 }

@@ -15,6 +15,15 @@ public enum ActivityLevel: String, CaseIterable, Identifiable {
     
     public var id: String { rawValue }
     
+    public var title: String {
+        switch self {
+        case .sedentary: return String(localized: "activity_sedentary")
+        case .moderate: return String(localized: "activity_moderate")
+        case .active: return String(localized: "activity_active")
+        case .veryActive: return String(localized: "activity_very_active")
+        }
+    }
+    
     public var extraML: Double {
         switch self {
         case .sedentary: return 0.0
@@ -26,7 +35,9 @@ public enum ActivityLevel: String, CaseIterable, Identifiable {
 }
 
 public struct HydrationCalculator {
-    public static let medicalDisclaimer = "本建議量僅供日常健康生活參考，並非醫療診斷或個別處方。如有腎臟疾病、心臟疾病或水腫等特殊身體狀況，請遵循專業醫師之指示。"
+    public static var medicalDisclaimer: String {
+        String(localized: "calculator_disclaimer")
+    }
     
     /// Calculate general recommended daily hydration in mL
     /// - Parameters:

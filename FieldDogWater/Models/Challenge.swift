@@ -42,6 +42,17 @@ public struct Challenge: Identifiable, Hashable, Codable {
         self.rewardDogID = rewardDogID
         self.premiumRequired = premiumRequired
     }
+    
+    public var displayName: String {
+        let key = "chal_name_\(id)"
+        let fallback = Locale.current.language.languageCode?.identifier == "en" ? englishName : name
+        return NSLocalizedString(key, value: fallback, comment: "")
+    }
+    
+    public var displayDescription: String {
+        let key = "chal_desc_\(id)"
+        return NSLocalizedString(key, value: description, comment: "")
+    }
 }
 
 public struct ChallengeCatalog {

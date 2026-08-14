@@ -33,12 +33,12 @@ public struct PremiumPaywallView: View {
                         }
                         .padding(.top, 10)
                         
-                        Text("讓你的田野犬開始冒險")
+                        Text(LocalizedStringKey("paywall_headline"))
                             .font(.title.weight(.black))
                             .foregroundStyle(.primary)
                             .multilineTextAlignment(.center)
                         
-                        Text("解鎖更多狗狗、田野與喝水挑戰")
+                        Text(LocalizedStringKey("paywall_subheadline"))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -46,12 +46,10 @@ public struct PremiumPaywallView: View {
                     
                     // MARK: - Feature Highlights
                     VStack(spacing: 14) {
-                        featureRow(icon: "dog.fill", title: "100+ 隻中華田園犬", desc: "解鎖所有忠誠活潑的鄉村小狗與傳奇名犬")
-                        featureRow(icon: "leaf.fill", title: "20+ 四季田野風光", desc: "梯田、花海、茶園、溪畔等豐富自然景緻")
-                        featureRow(icon: "cup.and.saucer.fill", title: "150+ 飲品庫與自訂飲品", desc: "精確計算補水係數，打造專屬飲品配方")
-                        featureRow(icon: "flag.checkered", title: "10+ 習慣養成挑戰", desc: "無糖週、低咖啡因、早鳥飲水與限定徽章")
-                        featureRow(icon: "chart.xyaxis.line", title: "進階統計與歷史編輯", desc: "30天與全歷史趨勢、飲水紀錄修改與刪除")
-                        featureRow(icon: "applewatch", title: "小組件與手錶進階連動", desc: "桌面 Widget 與 Apple Watch 即時打卡")
+                        featureRow(icon: "dog.fill", title: String(localized: "paywall_feature_dogs"), desc: String(localized: "paywall_feature_dogs_desc"))
+                        featureRow(icon: "leaf.fill", title: String(localized: "paywall_feature_fields"), desc: String(localized: "paywall_feature_fields_desc"))
+                        featureRow(icon: "cup.and.saucer.fill", title: String(localized: "paywall_feature_drinks"), desc: String(localized: "paywall_feature_drinks_desc"))
+                        featureRow(icon: "chart.xyaxis.line", title: String(localized: "paywall_feature_stats"), desc: String(localized: "paywall_feature_stats_desc"))
                     }
                     .padding(18)
                     .background(
@@ -64,28 +62,28 @@ public struct PremiumPaywallView: View {
                         // Yearly Option (Recommended / Best Value)
                         pricingCard(
                             id: StoreKitManager.yearlyID,
-                            title: "年費訂閱",
-                            badge: "最划算 (推薦)",
+                            title: String(localized: "paywall_plan_yearly"),
+                            badge: String(localized: "paywall_best_value_badge"),
                             priceFallback: "NT$ 690 / 年",
-                            subText: "平均每月僅約 NT$ 58"
+                            subText: String(localized: "paywall_best_value_badge")
                         )
                         
                         // Monthly Option
                         pricingCard(
                             id: StoreKitManager.monthlyID,
-                            title: "月費訂閱",
+                            title: String(localized: "paywall_plan_monthly"),
                             badge: nil,
                             priceFallback: "NT$ 90 / 月",
-                            subText: "按月自動續訂，隨時可取消"
+                            subText: String(localized: "paywall_terms_note")
                         )
                         
                         // Lifetime Option
                         pricingCard(
                             id: StoreKitManager.lifetimeID,
-                            title: "終生買斷",
-                            badge: "一次買斷",
+                            title: String(localized: "paywall_plan_lifetime"),
+                            badge: String(localized: "paywall_lifetime_badge"),
                             priceFallback: "NT$ 1,690",
-                            subText: "永久享受所有目前與未來更新"
+                            subText: String(localized: "paywall_lifetime_badge")
                         )
                     }
                     
@@ -98,7 +96,7 @@ public struct PremiumPaywallView: View {
                                 ProgressView()
                                     .tint(.white)
                             } else {
-                                Text("立即升級 田野犬 PRO")
+                                Text(LocalizedStringKey("paywall_subscribe_button"))
                                     .font(.headline.weight(.bold))
                             }
                         }
@@ -115,26 +113,28 @@ public struct PremiumPaywallView: View {
                     
                     // MARK: - Restore Purchases & Legal Links
                     VStack(spacing: 8) {
-                        Button("恢復已購買的項目") {
+                        Button {
                             Task {
                                 await storeManager.restorePurchases()
                                 if storeManager.isPremiumUnlocked {
-                                    alertMessage = "已成功恢復您的 PRO 權限！"
+                                    alertMessage = "PRO Unlocked"
                                     showingAlert = true
                                     dismiss()
                                 } else {
-                                    alertMessage = "未找到有效的購買紀錄。"
+                                    alertMessage = "No purchase found"
                                     showingAlert = true
                                 }
                             }
+                        } label: {
+                            Text(LocalizedStringKey("paywall_restore_button"))
                         }
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         
                         HStack(spacing: 16) {
-                            Link("服務條款 (Terms)", destination: URL(string: "https://fielddogwater.app/terms")!)
+                            Link("Terms of Service", destination: URL(string: "https://fielddogwater.app/terms")!)
                             Text("·")
-                            Link("隱私權政策 (Privacy)", destination: URL(string: "https://fielddogwater.app/privacy")!)
+                            Link("Privacy Policy", destination: URL(string: "https://fielddogwater.app/privacy")!)
                         }
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
@@ -157,8 +157,8 @@ public struct PremiumPaywallView: View {
                     }
                 }
             }
-            .alert("訂閱提示", isPresented: $showingAlert) {
-                Button("確定", role: .cancel) { }
+            .alert(LocalizedStringKey("settings_section_pro"), isPresented: $showingAlert) {
+                Button(LocalizedStringKey("btn_confirm"), role: .cancel) { }
             } message: {
                 Text(alertMessage)
             }
@@ -243,16 +243,15 @@ public struct PremiumPaywallView: View {
     
     private func handlePurchase() {
         guard let product = storeManager.products.first(where: { $0.id == selectedProductID }) else {
-            // If in Xcode simulator without loaded storekit product, handle gracefully
             #if DEBUG
             storeManager.setDebugPremiumState(unlocked: true)
-            alertMessage = "模擬器環境已啟用 PRO 測試！"
+            alertMessage = "PRO Unlocked (Debug)"
             showingAlert = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                 dismiss()
             }
             #else
-            alertMessage = "正在連線 App Store，請稍後重試。"
+            alertMessage = "Connecting to App Store..."
             showingAlert = true
             #endif
             return

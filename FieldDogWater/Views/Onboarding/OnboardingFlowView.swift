@@ -33,7 +33,7 @@ public struct OnboardingFlowView: View {
                         }
                     }
                     
-                    Button("略過") {
+                    Button(LocalizedStringKey("btn_skip")) {
                         finishOnboarding()
                     }
                     .font(.subheadline.weight(.medium))
@@ -59,7 +59,7 @@ public struct OnboardingFlowView: View {
                 // Bottom Button
                 HStack {
                     if currentStep > 0 {
-                        Button("上一步") {
+                        Button(LocalizedStringKey("btn_back")) {
                             withAnimation {
                                 currentStep -= 1
                             }
@@ -74,7 +74,7 @@ public struct OnboardingFlowView: View {
                     Button {
                         handleNextStep()
                     } label: {
-                        Text(currentStep == 4 ? "開始我的田野飲水之旅" : "下一步")
+                        Text(currentStep == 4 ? LocalizedStringKey("onboarding_start_button") : LocalizedStringKey("btn_next"))
                             .font(.headline.weight(.bold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 28)
@@ -103,19 +103,19 @@ public struct OnboardingFlowView: View {
             )
             
             VStack(spacing: 8) {
-                Text("歡迎來到 田野犬喝水")
+                Text(LocalizedStringKey("onboarding_welcome_title"))
                     .font(.title.weight(.black))
                     .foregroundStyle(.primary)
                 
-                Text("喝下一杯水 · 狗狗更開心 · 田野更豐收")
+                Text(LocalizedStringKey("onboarding_welcome_subtitle"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.paddyGreen)
             }
             
             VStack(alignment: .leading, spacing: 12) {
-                onboardingFeatureRow(icon: "drop.fill", color: AppTheme.waterBlue, title: "輕鬆打卡", desc: "簡單一按記錄飲水，建立每日喝水好習慣")
-                onboardingFeatureRow(icon: "dog.fill", color: AppTheme.dogYellow, title: "可愛陪伴", desc: "100+ 原創中華田園犬，隨喝水進度變換心情")
-                onboardingFeatureRow(icon: "leaf.fill", color: AppTheme.freshSprout, title: "田野成長", desc: "荒地變青田，四季豐收等你解鎖")
+                onboardingFeatureRow(icon: "drop.fill", color: AppTheme.waterBlue, title: String(localized: "onboarding_feature_track_title"), desc: String(localized: "onboarding_feature_track_desc"))
+                onboardingFeatureRow(icon: "dog.fill", color: AppTheme.dogYellow, title: String(localized: "onboarding_feature_dog_title"), desc: String(localized: "onboarding_feature_dog_desc"))
+                onboardingFeatureRow(icon: "leaf.fill", color: AppTheme.freshSprout, title: String(localized: "onboarding_feature_field_title"), desc: String(localized: "onboarding_feature_field_desc"))
             }
             .padding(18)
             .background(
@@ -135,18 +135,18 @@ public struct OnboardingFlowView: View {
                 .foregroundStyle(AppTheme.paddyGreen)
             
             VStack(spacing: 4) {
-                Text("設定你的每日飲水目標")
+                Text(LocalizedStringKey("onboarding_goal_title"))
                     .font(.title2.weight(.black))
-                Text("根據體重與活動量為你量身估算")
+                Text(LocalizedStringKey("onboarding_goal_subtitle"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             
             VStack(spacing: 16) {
                 HStack {
-                    Text("體重")
+                    Text(LocalizedStringKey("onboarding_weight_label"))
                     Spacer()
-                    Text("\(Int(weightKg)) kg")
+                    Text("\(Int(weightKg)) \(String(localized: "unit_kg"))")
                         .font(.headline.weight(.bold))
                         .foregroundStyle(AppTheme.waterBlue)
                 }
@@ -155,13 +155,13 @@ public struct OnboardingFlowView: View {
                     .tint(AppTheme.waterBlue)
                 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("日常活動程度")
+                    Text(LocalizedStringKey("onboarding_activity_label"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     
-                    Picker("活動量", selection: $selectedActivity) {
+                    Picker(LocalizedStringKey("onboarding_activity_label"), selection: $selectedActivity) {
                         ForEach(ActivityLevel.allCases) { level in
-                            Text(level.rawValue).tag(level)
+                            Text(level.title).tag(level)
                         }
                     }
                     .pickerStyle(.menu)
@@ -172,10 +172,10 @@ public struct OnboardingFlowView: View {
                 Divider()
                 
                 HStack {
-                    Text("推薦每日飲水目標")
+                    Text(LocalizedStringKey("onboarding_recommended_goal"))
                         .font(.subheadline.weight(.medium))
                     Spacer()
-                    Text("\(Int(target)) ml")
+                    Text("\(Int(target)) \(String(localized: "unit_ml"))")
                         .font(.title2.weight(.black))
                         .foregroundStyle(AppTheme.paddyGreen)
                 }
@@ -204,17 +204,17 @@ public struct OnboardingFlowView: View {
                 .foregroundStyle(AppTheme.riceGold)
             
             VStack(spacing: 4) {
-                Text("貼心的田園小狗提醒")
+                Text(LocalizedStringKey("onboarding_reminder_title"))
                     .font(.title2.weight(.black))
-                Text("在適當時間送上溫暖打卡提醒，絕不打擾")
+                Text(LocalizedStringKey("onboarding_reminder_subtitle"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             
             VStack(alignment: .leading, spacing: 14) {
-                reminderSampleCard(time: "08:30", text: "🐾 汪～早安！喝杯溫開水喚醒身體吧！")
-                reminderSampleCard(time: "14:00", text: "🌾 主人，工作辛苦了，喝口水休息一下～")
-                reminderSampleCard(time: "19:00", text: "🐕 汪！今天目標快達成囉，快來田裡走走！")
+                reminderSampleCard(time: "08:30", text: String(localized: "notif_morning_body"))
+                reminderSampleCard(time: "14:00", text: String(localized: "notif_afternoon_body"))
+                reminderSampleCard(time: "19:00", text: String(localized: "notif_evening_body"))
             }
             .padding(18)
             .background(
@@ -234,6 +234,7 @@ public struct OnboardingFlowView: View {
             Text(text)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .lineLimit(2)
             
             Spacer()
         }
@@ -248,18 +249,18 @@ public struct OnboardingFlowView: View {
                 .foregroundStyle(Color.pink)
             
             VStack(spacing: 4) {
-                Text("與 Apple 健康同步")
+                Text(LocalizedStringKey("onboarding_health_title"))
                     .font(.title2.weight(.black))
-                Text("將每次飲水記錄自動同步到健康 App")
+                Text(LocalizedStringKey("onboarding_health_subtitle"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             
             VStack(alignment: .leading, spacing: 12) {
-                onboardingFeatureRow(icon: "lock.shield.fill", color: AppTheme.freshSprout, title: "100% 隱私安全", desc: "所有健康數據完全保存在本機，絕不上傳任何伺服器")
-                onboardingFeatureRow(icon: "arrow.triangle.2.circlepath", color: AppTheme.waterBlue, title: "雙向整合", desc: "自動匯入水分攝取，完整掌握個人身體代謝")
+                onboardingFeatureRow(icon: "lock.shield.fill", color: AppTheme.freshSprout, title: "100% Privacy", desc: "All data stays on device")
+                onboardingFeatureRow(icon: "arrow.triangle.2.circlepath", color: AppTheme.waterBlue, title: "Sync", desc: "Keep Apple Health in sync")
                 
-                Toggle("啟用 Apple 健康整合", isOn: $enableHealthKit)
+                Toggle(LocalizedStringKey("onboarding_health_enable"), isOn: $enableHealthKit)
                     .padding(.top, 8)
             }
             .padding(20)
@@ -276,9 +277,9 @@ public struct OnboardingFlowView: View {
     private var dogSelectStep: some View {
         VStack(spacing: 16) {
             VStack(spacing: 4) {
-                Text("選擇你的第一隻田園小狗")
+                Text(LocalizedStringKey("onboarding_dog_title"))
                     .font(.title2.weight(.black))
-                Text("它將每天守護你的飲水目標")
+                Text(LocalizedStringKey("onboarding_dog_subtitle"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -299,7 +300,7 @@ public struct OnboardingFlowView: View {
                                     isAnimated: false
                                 )
                                 
-                                Text(dog.name)
+                                Text(dog.displayName)
                                     .font(.subheadline.weight(.bold))
                                     .foregroundStyle(.primary)
                                 

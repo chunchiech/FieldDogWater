@@ -18,11 +18,11 @@ public struct ChallengesView: View {
             VStack(spacing: 18) {
                 // Header overview
                 CountrysideHeaderCard(
-                    title: "飲水習慣挑戰",
-                    subtitle: "解鎖限定狗狗與徽章",
+                    title: String(localized: "challenges_nav_title"),
+                    subtitle: String(localized: "app_tagline"),
                     icon: "flag.checkered"
                 ) {
-                    Text("參與飲水打卡挑戰，堅持規律補水，不僅能讓身體充滿活力，還能解鎖稀有田野犬與專屬成就徽章！")
+                    Text(LocalizedStringKey("app_tagline"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -46,7 +46,7 @@ public struct ChallengesView: View {
                             
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack {
-                                    Text(challenge.name)
+                                    Text(challenge.displayName)
                                         .font(.headline.weight(.bold))
                                     
                                     if isLocked {
@@ -54,7 +54,7 @@ public struct ChallengesView: View {
                                     }
                                 }
                                 
-                                Text("\(challenge.durationDays) 天挑戰 · \(challenge.rewardBadge)")
+                                Text("\(challenge.durationDays) Days · \(challenge.rewardBadge)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -62,7 +62,7 @@ public struct ChallengesView: View {
                             Spacer()
                         }
                         
-                        Text(challenge.description)
+                        Text(challenge.displayDescription)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         
@@ -82,14 +82,14 @@ public struct ChallengesView: View {
                             .frame(height: 8)
                             
                             HStack {
-                                Text("進度：\(Int(progress * Double(challenge.durationDays))) / \(challenge.durationDays) 天")
+                                Text(String.localizedStringWithFormat(String(localized: "unit_challenge_days_format"), Int(progress * Double(challenge.durationDays)), challenge.durationDays))
                                     .font(.caption2.weight(.medium))
                                     .foregroundStyle(.secondary)
                                 
                                 Spacer()
                                 
                                 if progress >= 1.0 {
-                                    Text("✓ 已達成")
+                                    Text(LocalizedStringKey("challenge_completed"))
                                         .font(.caption2.weight(.bold))
                                         .foregroundStyle(AppTheme.paddyGreen)
                                 }
@@ -114,7 +114,7 @@ public struct ChallengesView: View {
             .padding(.vertical, 16)
         }
         .background(AppTheme.background.ignoresSafeArea())
-        .navigationTitle("飲水挑戰")
+        .navigationTitle(LocalizedStringKey("challenges_nav_title"))
     }
     
     private func progressForChallenge(_ challenge: Challenge) -> Double {

@@ -32,8 +32,8 @@ public struct DogGalleryView: View {
                 .padding(.bottom, 32)
             }
             .background(AppTheme.background.ignoresSafeArea())
-            .navigationTitle("狗狗大家庭")
-            .searchable(text: $searchText, prompt: "搜尋狗狗名字或品種")
+            .navigationTitle(LocalizedStringKey("dog_gallery_nav_title"))
+            .searchable(text: $searchText, prompt: "Search...")
             .sheet(item: $selectedDogForDetail) { dog in
                 DogDetailSheet(
                     dog: dog,
@@ -48,8 +48,8 @@ public struct DogGalleryView: View {
     
     private var currentCompanionCard: some View {
         CountrysideHeaderCard(
-            title: "當前同行夥伴",
-            subtitle: "\(viewModel.currentDog.rarity.rawValue) 品種",
+            title: String(localized: "dog_current_partner"),
+            subtitle: "\(viewModel.currentDog.rarity.title)",
             icon: "pawprint.fill"
         ) {
             HStack(spacing: 16) {
@@ -61,13 +61,13 @@ public struct DogGalleryView: View {
                 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
-                        Text(viewModel.currentDog.name)
+                        Text(viewModel.currentDog.displayName)
                             .font(.headline.weight(.black))
                         
                         RarityTagView(rarity: viewModel.currentDog.rarity)
                     }
                     
-                    Text(viewModel.currentDog.description)
+                    Text(viewModel.currentDog.displayDescription)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
@@ -77,7 +77,7 @@ public struct DogGalleryView: View {
                             .font(.caption2)
                             .foregroundStyle(.pink)
                         
-                        Text("當前心情：\(viewModel.currentDogMood.dialogue)")
+                        Text(viewModel.currentDogMood.dialogue)
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(AppTheme.paddyGreen)
                             .lineLimit(1)
@@ -96,7 +96,7 @@ public struct DogGalleryView: View {
                     AppHaptics.tap()
                     selectedRarityFilter = nil
                 } label: {
-                    Text("全部 (\(DogCatalog.allDogs.count))")
+                    Text("\(String(localized: "dog_filter_all")) (\(DogCatalog.allDogs.count))")
                         .font(.caption.weight(.bold))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
@@ -117,7 +117,7 @@ public struct DogGalleryView: View {
                         HStack(spacing: 4) {
                             Image(systemName: rarity.icon)
                                 .font(.system(size: 8))
-                            Text("\(rarity.rawValue) (\(count))")
+                            Text("\(rarity.title) (\(count))")
                         }
                         .font(.caption.weight(.bold))
                         .padding(.horizontal, 12)
@@ -180,7 +180,7 @@ public struct DogGalleryView: View {
                         .padding(.top, 10)
                         
                         VStack(spacing: 3) {
-                            Text(dog.name)
+                            Text(dog.displayName)
                                 .font(.subheadline.weight(.bold))
                                 .foregroundStyle(.primary)
                                 .lineLimit(1)
@@ -241,17 +241,13 @@ public struct DogDetailSheet: View {
                     
                     VStack(spacing: 14) {
                         HStack(spacing: 8) {
-                            Text(dog.name)
+                            Text(dog.displayName)
                                 .font(.title2.weight(.black))
                             
                             RarityTagView(rarity: dog.rarity)
                         }
                         
-                        Text(dog.englishName)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        
-                        Text(dog.description)
+                        Text(dog.displayDescription)
                             .font(.body)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -262,9 +258,9 @@ public struct DogDetailSheet: View {
                         
                         // Dog Traits
                         HStack(spacing: 12) {
-                            traitPill(title: "毛色", value: dog.coatColor.rawValue)
-                            traitPill(title: "耳型", value: dog.earType.rawValue)
-                            traitPill(title: "個性", value: "忠誠活潑")
+                            traitPill(title: "Coat", value: dog.coatColor.rawValue)
+                            traitPill(title: "Ears", value: dog.earType.rawValue)
+                            traitPill(title: "Loyalty", value: "100%")
                         }
                         .padding(.horizontal)
                     }
@@ -275,7 +271,7 @@ public struct DogDetailSheet: View {
                     let isLocked = dog.premiumRequired && !storeManager.isPremiumUnlocked
                     
                     if isCurrent {
-                        Text("✓ 目前正在陪伴你喝水")
+                        Text(LocalizedStringKey("dog_in_use_status"))
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(AppTheme.paddyGreen)
                     } else if isLocked {
@@ -285,7 +281,7 @@ public struct DogDetailSheet: View {
                         } label: {
                             HStack {
                                 Image(systemName: "crown.fill")
-                                Text("解鎖此狗狗 (PRO)")
+                                Text(LocalizedStringKey("paywall_subscribe_button"))
                             }
                             .font(.headline.weight(.bold))
                             .foregroundStyle(.white)
@@ -303,7 +299,7 @@ public struct DogDetailSheet: View {
                             viewModel.selectDog(dog.id)
                             dismiss()
                         } label: {
-                            Text("選擇為同行夥伴")
+                            Text(LocalizedStringKey("dog_select_partner"))
                                 .font(.headline.weight(.bold))
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
@@ -318,11 +314,11 @@ public struct DogDetailSheet: View {
                 }
                 .padding(.bottom, 24)
             }
-            .navigationTitle("狗狗檔案")
+            .navigationTitle(dog.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("關閉") { dismiss() }
+                    Button(LocalizedStringKey("btn_close")) { dismiss() }
                 }
             }
         }

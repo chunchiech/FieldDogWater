@@ -24,14 +24,14 @@ public struct QuickAddSheet: View {
         NavigationStack {
             Form {
                 // Section 1: Amount Selection
-                Section(header: Text("飲水量 (毫升)")) {
+                Section(header: Text(LocalizedStringKey("record_amount_label"))) {
                     HStack {
-                        TextField("輸入毫升數", text: $customAmountText)
+                        TextField("250", text: $customAmountText)
                             .keyboardType(.numberPad)
                             .font(.title2.weight(.bold))
                             .foregroundStyle(AppTheme.waterBlue)
                         
-                        Text("ml")
+                        Text(LocalizedStringKey("unit_ml"))
                             .font(.headline)
                             .foregroundStyle(.secondary)
                     }
@@ -43,7 +43,7 @@ public struct QuickAddSheet: View {
                                     AppHaptics.tap()
                                     customAmountText = String(Int(preset))
                                 } label: {
-                                    Text("\(Int(preset)) ml")
+                                    Text("\(Int(preset)) \(String(localized: "unit_ml"))")
                                         .font(.subheadline.weight(.medium))
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 6)
@@ -61,7 +61,7 @@ public struct QuickAddSheet: View {
                 }
                 
                 // Section 2: Drink Selection
-                Section(header: Text("飲品類別")) {
+                Section(header: Text(LocalizedStringKey("record_drink_type"))) {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(DrinkCategory.allCases) { cat in
@@ -71,7 +71,7 @@ public struct QuickAddSheet: View {
                                 } label: {
                                     HStack(spacing: 4) {
                                         Image(systemName: cat.icon)
-                                        Text(cat.rawValue)
+                                        Text(cat.title)
                                     }
                                     .font(.caption.weight(.semibold))
                                     .padding(.horizontal, 10)
@@ -110,7 +110,7 @@ public struct QuickAddSheet: View {
                                 
                                 VStack(alignment: .leading, spacing: 2) {
                                     HStack {
-                                        Text(drink.name)
+                                        Text(drink.displayName)
                                             .font(.body.weight(isSelected ? .bold : .regular))
                                             .foregroundStyle(.primary)
                                         
@@ -119,7 +119,7 @@ public struct QuickAddSheet: View {
                                         }
                                     }
                                     
-                                    Text("補水係數 \(String(format: "%.2f", drink.hydrationCoefficient)) · \(drink.description)")
+                                    Text(String.localizedStringWithFormat(String(localized: "quick_add_coefficient_format"), drink.hydrationCoefficient, drink.displayDescription))
                                         .font(.caption2)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
@@ -138,23 +138,23 @@ public struct QuickAddSheet: View {
                 }
                 
                 // Section 3: Time & Note
-                Section(header: Text("記錄時間與備註")) {
-                    DatePicker("飲水時間", selection: $recordDate, displayedComponents: [.hourAndMinute, .date])
+                Section(header: Text(LocalizedStringKey("record_time_label"))) {
+                    DatePicker(LocalizedStringKey("record_time_label"), selection: $recordDate, displayedComponents: [.hourAndMinute, .date])
                     
-                    TextField("備註（例如：運動後補水、晨起溫水）", text: $customNote)
+                    TextField(LocalizedStringKey("record_note_placeholder"), text: $customNote)
                 }
             }
-            .navigationTitle("記錄飲水")
+            .navigationTitle(LocalizedStringKey("quick_add_sheet_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button(LocalizedStringKey("btn_cancel")) {
                         dismiss()
                     }
                 }
                 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("確認加入") {
+                    Button(LocalizedStringKey("quick_add_confirm_button")) {
                         saveRecord()
                     }
                     .font(.headline)

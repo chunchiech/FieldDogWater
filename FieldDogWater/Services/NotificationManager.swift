@@ -42,13 +42,15 @@ public final class NotificationManager: ObservableObject {
         ReminderSlot(hour: 21, minute: 0)
     ]
     
-    private let dogMessages: [(title: String, body: String)] = [
-        ("🐾 汪～喝水時間到囉！", "主人，給身體補點水，田野裡的小苗也精神起來了！"),
-        ("🌾 主人，田野有點渴了。", "喝下一杯甘露，陪我一起去田埂邊散步吧！"),
-        ("🐕 汪！活力補給站", "工作學習辛苦了，喝杯水休息一分鐘，汪汪！"),
-        ("💧 咕嚕咕嚕喝水啦", "喝一杯水，滋潤喉嚨與心靈，田園小狗為你加油！"),
-        ("✨ 達標小幫手提醒", "距離今天的飲水目標又近了一步，來喝一口吧！")
-    ]
+    private var localizedMessages: [(title: String, body: String)] {
+        [
+            (String(localized: "notif_morning_title"), String(localized: "notif_morning_body")),
+            (String(localized: "notif_midday_title"), String(localized: "notif_midday_body")),
+            (String(localized: "notif_afternoon_title"), String(localized: "notif_afternoon_body")),
+            (String(localized: "notif_evening_title"), String(localized: "notif_evening_body")),
+            (String(localized: "notif_night_title"), String(localized: "notif_night_body"))
+        ]
+    }
     
     public init() {
         checkAuthorization()
@@ -82,10 +84,11 @@ public final class NotificationManager: ObservableObject {
         
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
+        let msgs = localizedMessages
         
         for (index, slot) in reminderSlots.enumerated() where slot.isEnabled {
             let content = UNMutableNotificationContent()
-            let msg = dogMessages[index % dogMessages.count]
+            let msg = msgs[index % msgs.count]
             content.title = msg.title
             content.body = msg.body
             content.sound = .default

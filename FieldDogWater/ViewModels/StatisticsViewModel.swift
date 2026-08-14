@@ -17,6 +17,15 @@ public enum StatsTimeRange: String, CaseIterable, Identifiable {
     
     public var id: String { rawValue }
     
+    public var title: String {
+        switch self {
+        case .today: return String(localized: "stats_range_today")
+        case .sevenDays: return String(localized: "stats_range_7days")
+        case .thirtyDays: return String(localized: "stats_range_30days")
+        case .lifetime: return String(localized: "stats_range_lifetime")
+        }
+    }
+    
     public var premiumRequired: Bool {
         switch self {
         case .today, .sevenDays: return false
@@ -85,15 +94,12 @@ public final class StatisticsViewModel: ObservableObject {
             map[d, default: 0.0] += r.hydrationAmountML
         }
         
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_Hant")
-        formatter.dateFormat = (range == .today) ? "HH:mm" : "M/d"
-        
         return daysToInclude.map { day in
             let amount = map[day] ?? 0.0
+            let formattedStr = (range == .today) ? day.formatted(.dateTime.hour().minute()) : day.formatted(.dateTime.month().day())
             return DailyHydrationChartItem(
                 date: day,
-                dateFormatted: formatter.string(from: day),
+                dateFormatted: formattedStr,
                 effectiveML: amount,
                 goalML: dailyGoalML,
                 isGoalReached: amount >= dailyGoalML
@@ -110,7 +116,7 @@ public final class StatisticsViewModel: ObservableObject {
         
         for record in filtered {
             let drink = DrinkCatalog.drink(for: record.drinkTypeID)
-            let catName = drink.category.rawValue
+            let catName = drink.category.title
             categoryTotals[catName, default: 0.0] += record.amountML
             grandTotal += record.amountML
         }

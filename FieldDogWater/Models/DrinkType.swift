@@ -21,6 +21,21 @@ public enum DrinkCategory: String, CaseIterable, Identifiable, Codable {
     
     public var id: String { rawValue }
     
+    public var title: String {
+        switch self {
+        case .water: return String(localized: "drink_category_water")
+        case .tea: return String(localized: "drink_category_tea")
+        case .coffee: return String(localized: "drink_category_coffee")
+        case .dairy: return String(localized: "drink_category_dairy")
+        case .juice: return String(localized: "drink_category_juice")
+        case .sparkling: return String(localized: "drink_category_sparkling")
+        case .sports: return String(localized: "drink_category_sports")
+        case .herbal: return String(localized: "drink_category_herbal")
+        case .specialty: return String(localized: "drink_category_specialty")
+        case .custom: return String(localized: "drink_category_custom")
+        }
+    }
+    
     public var icon: String {
         switch self {
         case .water: return "drop.fill"
@@ -72,5 +87,15 @@ public struct DrinkType: Identifiable, Hashable, Codable {
     
     public var effectiveHydrationRatio: Double {
         hydrationCoefficient
+    }
+    
+    public var displayName: String {
+        let key = "drink_name_\(id)"
+        let fallback = Locale.current.language.languageCode?.identifier == "en" ? englishName : name
+        return NSLocalizedString(key, value: fallback, comment: "")
+    }
+    
+    public var displayDescription: String {
+        description
     }
 }

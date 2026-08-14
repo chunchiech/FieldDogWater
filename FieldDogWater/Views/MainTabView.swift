@@ -22,25 +22,25 @@ public struct MainTabView: View {
                 TabView(selection: $selectedTab) {
                     HomeView(viewModel: viewModel)
                         .tabItem {
-                            Label("今日", systemImage: "drop.fill")
+                            Label(LocalizedStringKey("tab_today"), systemImage: "drop.fill")
                         }
                         .tag(0)
                     
                     FieldView(viewModel: viewModel)
                         .tabItem {
-                            Label("田野", systemImage: "leaf.fill")
+                            Label(LocalizedStringKey("tab_field"), systemImage: "leaf.fill")
                         }
                         .tag(1)
                     
                     DogGalleryView(viewModel: viewModel)
                         .tabItem {
-                            Label("狗狗", systemImage: "dog.fill")
+                            Label(LocalizedStringKey("tab_dogs"), systemImage: "dog.fill")
                         }
                         .tag(2)
                     
                     StatisticsView(viewModel: viewModel)
                         .tabItem {
-                            Label("統計", systemImage: "chart.bar.fill")
+                            Label(LocalizedStringKey("tab_statistics"), systemImage: "chart.bar.fill")
                         }
                         .tag(3)
                 }

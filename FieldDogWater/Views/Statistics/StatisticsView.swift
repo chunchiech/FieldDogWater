@@ -40,7 +40,7 @@ public struct StatisticsView: View {
                 .padding(.bottom, 32)
             }
             .background(AppTheme.background.ignoresSafeArea())
-            .navigationTitle("飲水統計")
+            .navigationTitle(LocalizedStringKey("stats_nav_title"))
             .sheet(isPresented: $showHistoryView) {
                 NavigationStack {
                     HistoryListView(viewModel: viewModel, storeManager: storeManager)
@@ -77,7 +77,7 @@ public struct StatisticsView: View {
                     }
                 } label: {
                     HStack(spacing: 3) {
-                        Text(range.rawValue)
+                        Text(range.title)
                             .font(.subheadline.weight(.semibold))
                         
                         if isPro {
@@ -103,15 +103,15 @@ public struct StatisticsView: View {
     
     private var quickNavHub: some View {
         HStack(spacing: 10) {
-            quickNavTile(icon: "list.bullet.clipboard.fill", title: "歷史紀錄", color: AppTheme.waterBlue) {
+            quickNavTile(icon: "list.bullet.clipboard.fill", title: String(localized: "stats_history_title"), color: AppTheme.waterBlue) {
                 showHistoryView = true
             }
             
-            quickNavTile(icon: "flag.checkered", title: "飲水挑戰", color: AppTheme.freshSprout) {
+            quickNavTile(icon: "flag.checkered", title: String(localized: "challenges_nav_title"), color: AppTheme.freshSprout) {
                 showChallengesView = true
             }
             
-            quickNavTile(icon: "medal.fill", title: "成就徽章", color: AppTheme.riceGold) {
+            quickNavTile(icon: "medal.fill", title: String(localized: "achievements_nav_title"), color: AppTheme.riceGold) {
                 showAchievementsView = true
             }
         }
@@ -150,10 +150,10 @@ public struct StatisticsView: View {
         let totalVolume = viewModel.allRecords.reduce(0.0) { $0 + $1.hydrationAmountML }
         
         return LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-            metricCard(title: "日均攝取", value: "\(Int(avgIntake))", unit: "ml", icon: "drop.fill", color: AppTheme.waterBlue)
-            metricCard(title: "達標率", value: "\(Int(compRate.rounded()))", unit: "%", icon: "checkmark.circle.fill", color: AppTheme.freshSprout)
-            metricCard(title: "當前連續", value: "\(viewModel.currentStreak)", unit: "天", icon: "flame.fill", color: Color.orange)
-            metricCard(title: "累計總量", value: String(format: "%.1f", totalVolume / 1000.0), unit: "L", icon: "waterbottle.fill", color: AppTheme.streamCyan)
+            metricCard(title: String(localized: "stats_daily_average"), value: "\(Int(avgIntake))", unit: String(localized: "unit_ml"), icon: "drop.fill", color: AppTheme.waterBlue)
+            metricCard(title: String(localized: "stats_completion_rate"), value: "\(Int(compRate.rounded()))", unit: "%", icon: "checkmark.circle.fill", color: AppTheme.freshSprout)
+            metricCard(title: String(localized: "stats_completed_days"), value: "\(viewModel.currentStreak)", unit: String(localized: "unit_streak_days_format").replacingOccurrences(of: "%lld ", with: ""), icon: "flame.fill", color: Color.orange)
+            metricCard(title: String(localized: "stats_total_intake"), value: String(format: "%.1f", totalVolume / 1000.0), unit: "L", icon: "waterbottle.fill", color: AppTheme.streamCyan)
         }
     }
     
@@ -192,22 +192,22 @@ public struct StatisticsView: View {
         let chartItems = statsVM.chartData(records: viewModel.allRecords, dailyGoalML: viewModel.dailyGoalML, range: statsVM.selectedRange)
         
         return CountrysideHeaderCard(
-            title: "飲水趨勢",
-            subtitle: "目標 \(Int(viewModel.dailyGoalML)) ml",
+            title: String(localized: "stats_chart_trend"),
+            subtitle: "\(String(localized: "stats_target_line")) \(Int(viewModel.dailyGoalML)) \(String(localized: "unit_ml"))",
             icon: "chart.bar.fill"
         ) {
             VStack(alignment: .leading, spacing: 14) {
                 Chart {
                     // Goal Reference Line
-                    RuleMark(y: .value("目標", viewModel.dailyGoalML))
+                    RuleMark(y: .value("Goal", viewModel.dailyGoalML))
                         .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
                         .foregroundStyle(AppTheme.paddyGreen.opacity(0.6))
                     
                     // Daily Hydration Bars
                     ForEach(chartItems) { item in
                         BarMark(
-                            x: .value("日期", item.dateFormatted),
-                            y: .value("飲水量", item.effectiveML)
+                            x: .value("Date", item.dateFormatted),
+                            y: .value("Hydration", item.effectiveML)
                         )
                         .foregroundStyle(
                             item.isGoalReached ?
@@ -232,15 +232,11 @@ public struct StatisticsView: View {
                 HStack(spacing: 16) {
                     HStack(spacing: 4) {
                         Circle().fill(AppTheme.paddyGreen).frame(width: 8, height: 8)
-                        Text("達標天數").font(.caption2).foregroundStyle(.secondary)
+                        Text(LocalizedStringKey("stats_completed_days")).font(.caption2).foregroundStyle(.secondary)
                     }
                     HStack(spacing: 4) {
                         Circle().fill(AppTheme.waterBlue).frame(width: 8, height: 8)
-                        Text("未達標").font(.caption2).foregroundStyle(.secondary)
-                    }
-                    HStack(spacing: 4) {
-                        Rectangle().fill(AppTheme.paddyGreen.opacity(0.6)).frame(width: 12, height: 2)
-                        Text("每日目標線").font(.caption2).foregroundStyle(.secondary)
+                        Text(LocalizedStringKey("stats_target_line")).font(.caption2).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -253,12 +249,12 @@ public struct StatisticsView: View {
         let distributionItems = statsVM.drinkDistribution(records: viewModel.allRecords, range: statsVM.selectedRange)
         
         return CountrysideHeaderCard(
-            title: "飲品攝取佔比",
-            subtitle: "多元健康飲水",
+            title: String(localized: "stats_chart_distribution"),
+            subtitle: String(localized: "app_tagline"),
             icon: "chart.pie.fill"
         ) {
             if distributionItems.isEmpty {
-                Text("此時段內尚無飲水紀錄")
+                Text(LocalizedStringKey("history_empty"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -268,7 +264,7 @@ public struct StatisticsView: View {
                     // Swift Charts Sector (Donut) Chart
                     Chart(distributionItems) { item in
                         SectorMark(
-                            angle: .value("佔比", item.totalML),
+                            angle: .value("Share", item.totalML),
                             innerRadius: .ratio(0.6),
                             angularInset: 1.5
                         )
@@ -290,7 +286,7 @@ public struct StatisticsView: View {
                                 
                                 Spacer()
                                 
-                                Text("\(Int(item.totalML)) ml")
+                                Text("\(Int(item.totalML)) \(String(localized: "unit_ml"))")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 

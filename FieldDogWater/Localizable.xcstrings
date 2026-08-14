@@ -1,0 +1,5361 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "app_name": {
+      "comment": "Application Name",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FieldDog Water"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "田野犬喝水"
+          }
+        }
+      }
+    },
+    "app_tagline": {
+      "comment": "App brand slogan",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drink a cup of water · Happier dog · Flourishing field"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喝下一杯水 · 狗狗更開心 · 田野更豐收"
+          }
+        }
+      }
+    },
+    "tab_today": {
+      "comment": "Tab 1 Title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日"
+          }
+        }
+      }
+    },
+    "tab_field": {
+      "comment": "Tab 2 Title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Field"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "田野"
+          }
+        }
+      }
+    },
+    "tab_dogs": {
+      "comment": "Tab 3 Title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dogs"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "狗狗"
+          }
+        }
+      }
+    },
+    "tab_statistics": {
+      "comment": "Tab 4 Title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistics"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "統計"
+          }
+        }
+      }
+    },
+    "btn_done": {
+      "comment": "Done button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "btn_cancel": {
+      "comment": "Cancel button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        }
+      }
+    },
+    "btn_confirm": {
+      "comment": "Confirm button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確定"
+          }
+        }
+      }
+    },
+    "btn_save": {
+      "comment": "Save button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存"
+          }
+        }
+      }
+    },
+    "btn_edit": {
+      "comment": "Edit button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編輯"
+          }
+        }
+      }
+    },
+    "btn_delete": {
+      "comment": "Delete button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除"
+          }
+        }
+      }
+    },
+    "btn_close": {
+      "comment": "Close button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉"
+          }
+        }
+      }
+    },
+    "btn_skip": {
+      "comment": "Skip button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "略過"
+          }
+        }
+      }
+    },
+    "btn_next": {
+      "comment": "Next button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一步"
+          }
+        }
+      }
+    },
+    "btn_back": {
+      "comment": "Back button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一步"
+          }
+        }
+      }
+    },
+    "btn_apply": {
+      "comment": "Apply button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "套用"
+          }
+        }
+      }
+    },
+    "btn_start": {
+      "comment": "Start button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始"
+          }
+        }
+      }
+    },
+    "unit_ml": {
+      "comment": "Milliliters unit",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ml"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ml"
+          }
+        }
+      }
+    },
+    "unit_kg": {
+      "comment": "Kilograms unit",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kg"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kg"
+          }
+        }
+      }
+    },
+    "unit_streak_days_format": {
+      "comment": "Streak days counter",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Days"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 天"
+          }
+        }
+      }
+    },
+    "unit_logs_count_format": {
+      "comment": "Water logs count",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld logs"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 次飲水"
+          }
+        }
+      }
+    },
+    "unit_unlocked_count_format": {
+      "comment": "Collection unlocked counter",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlocked %lld / %lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已解鎖 %lld / %lld"
+          }
+        }
+      }
+    },
+    "unit_challenge_days_format": {
+      "comment": "Challenge progress day format",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day %lld of %lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 天 / 共 %lld 天"
+          }
+        }
+      }
+    },
+    "unit_unlocked_on_format": {
+      "comment": "Achievement unlocked date",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlocked on %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "於 %@ 解鎖"
+          }
+        }
+      }
+    },
+    "onboarding_welcome_title": {
+      "comment": "Onboarding Welcome Headline",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to FieldDog Water"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歡迎來到 田野犬喝水"
+          }
+        }
+      }
+    },
+    "onboarding_welcome_subtitle": {
+      "comment": "Onboarding Welcome Subtitle",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drink a cup of water · Happier dog · Flourishing field"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喝下一杯水 · 狗狗更開心 · 田野更豐收"
+          }
+        }
+      }
+    },
+    "onboarding_feature_track_title": {
+      "comment": "Feature 1 Title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effortless Tracking"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輕鬆打卡"
+          }
+        }
+      }
+    },
+    "onboarding_feature_track_desc": {
+      "comment": "Feature 1 Desc",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-tap water logging to build a healthy hydration habit"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "簡單一按記錄飲水，建立每日喝水好習慣"
+          }
+        }
+      }
+    },
+    "onboarding_feature_dog_title": {
+      "comment": "Feature 2 Title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adorable Companions"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可愛陪伴"
+          }
+        }
+      }
+    },
+    "onboarding_feature_dog_desc": {
+      "comment": "Feature 2 Desc",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100+ native countryside dogs whose moods flourish as you drink"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100+ 原創中華田園犬，隨喝水進度變換心情"
+          }
+        }
+      }
+    },
+    "onboarding_feature_field_title": {
+      "comment": "Feature 3 Title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Field Growth"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "田野成長"
+          }
+        }
+      }
+    },
+    "onboarding_feature_field_desc": {
+      "comment": "Feature 3 Desc",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From dry wasteland to lush harvest across seasons"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "荒地變青田，四季豐收等你解鎖"
+          }
+        }
+      }
+    },
+    "onboarding_goal_title": {
+      "comment": "Onboarding Goal Step Title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculate Your Daily Goal"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "計算您的每日飲水目標"
+          }
+        }
+      }
+    },
+    "onboarding_goal_subtitle": {
+      "comment": "Onboarding Goal Step Subtitle",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailored to your body weight and daily activity level"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根據體重與活動量為您量身估算"
+          }
+        }
+      }
+    },
+    "onboarding_weight_label": {
+      "comment": "Weight input label",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body Weight (kg)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "體重 (kg)"
+          }
+        }
+      }
+    },
+    "onboarding_activity_label": {
+      "comment": "Activity level label",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily Activity Level"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日常活動量"
+          }
+        }
+      }
+    },
+    "onboarding_recommended_goal": {
+      "comment": "Recommended goal box title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended Daily Goal"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建議每日飲水目標"
+          }
+        }
+      }
+    },
+    "onboarding_reminder_title": {
+      "comment": "Onboarding Reminder Step Title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warm Hydration Reminders"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "溫暖的喝水提醒"
+          }
+        }
+      }
+    },
+    "onboarding_reminder_subtitle": {
+      "comment": "Onboarding Reminder Step Subtitle",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let your rural puppy remind you to hydrate at just the right times"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讓田園小狗在適當的時刻提醒您補充水分"
+          }
+        }
+      }
+    },
+    "onboarding_reminder_enable": {
+      "comment": "Toggle notification",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Puppy Notifications"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟用小狗提醒通知"
+          }
+        }
+      }
+    },
+    "onboarding_health_title": {
+      "comment": "Onboarding Health Step Title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync with Apple Health"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步 Apple 健康"
+          }
+        }
+      }
+    },
+    "onboarding_health_subtitle": {
+      "comment": "Onboarding Health Step Subtitle",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically synchronize your water records with Apple Health"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動將您的飲水數據同步至健康 App"
+          }
+        }
+      }
+    },
+    "onboarding_health_enable": {
+      "comment": "Toggle HealthKit",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Apple Health Sync"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟用 Apple 健康同步"
+          }
+        }
+      }
+    },
+    "onboarding_dog_title": {
+      "comment": "Onboarding Dog Step Title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Your First Companion"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇您的第一隻陪伴犬"
+          }
+        }
+      }
+    },
+    "onboarding_dog_subtitle": {
+      "comment": "Onboarding Dog Step Subtitle",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick an adorable dog to start your hydration journey"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "挑選一位可愛的夥伴，陪您開啟喝水之旅"
+          }
+        }
+      }
+    },
+    "onboarding_start_button": {
+      "comment": "Finish onboarding button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Begin My Hydration Adventure"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始我的田野飲水之旅"
+          }
+        }
+      }
+    },
+    "home_today_activity": {
+      "comment": "Activity card header",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's Field Activity"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日田野動態"
+          }
+        }
+      }
+    },
+    "home_no_records_today": {
+      "comment": "Empty log prompt",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hydration logs yet today. Drink a glass of water now!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天還沒有喝水紀錄，趕快喝一杯吧！"
+          }
+        }
+      }
+    },
+    "home_celebration_title": {
+      "comment": "Goal reached banner title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily Goal Achieved!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日目標達成！"
+          }
+        }
+      }
+    },
+    "home_celebration_desc": {
+      "comment": "Goal reached banner desc",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your puppy is full and the field is in golden bloom!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "狗狗喝飽了，田野金黃豐收！"
+          }
+        }
+      }
+    },
+    "home_btn_custom": {
+      "comment": "Custom add button text",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂"
+          }
+        }
+      }
+    },
+    "home_water_added_toast_format": {
+      "comment": "Quick add toast",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld ml logged"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加入 %lld ml"
+          }
+        }
+      }
+    },
+    "dog_mood_very_thirsty": {
+      "comment": "0-20% dialogue",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woof... I'm so thirsty today..."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "汪……今天好渴……"
+          }
+        }
+      }
+    },
+    "dog_mood_waking_up": {
+      "comment": "20-40% dialogue",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feeling a bit more refreshed!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有精神一點了！"
+          }
+        }
+      }
+    },
+    "dog_mood_energizing": {
+      "comment": "40-60% dialogue",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woof! Keep hydrating!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "汪！繼續喝！"
+          }
+        }
+      }
+    },
+    "dog_mood_cheerful": {
+      "comment": "60-80% dialogue",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Great energy today!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天狀態很好！"
+          }
+        }
+      }
+    },
+    "dog_mood_excited": {
+      "comment": "80-99% dialogue",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almost reached the goal!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快完成啦！"
+          }
+        }
+      }
+    },
+    "dog_mood_fully_hydrated": {
+      "comment": "100%+ dialogue",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woof! Fully hydrated today!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "汪！今天喝飽了！"
+          }
+        }
+      }
+    },
+    "dog_rarity_common": {
+      "comment": "Common rarity",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Common"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "普通"
+          }
+        }
+      }
+    },
+    "dog_rarity_rare": {
+      "comment": "Rare rarity",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rare"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稀有"
+          }
+        }
+      }
+    },
+    "dog_rarity_epic": {
+      "comment": "Epic rarity",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Epic"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "史詩"
+          }
+        }
+      }
+    },
+    "dog_rarity_legendary": {
+      "comment": "Legendary rarity",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legendary"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳奇"
+          }
+        }
+      }
+    },
+    "dog_coat_yellow": {
+      "comment": "Coat color yellow",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golden Yellow"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黃毛"
+          }
+        }
+      }
+    },
+    "dog_coat_black": {
+      "comment": "Coat color black",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midnight Black"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑毛"
+          }
+        }
+      }
+    },
+    "dog_coat_white": {
+      "comment": "Coat color white",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snow White"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白毛"
+          }
+        }
+      }
+    },
+    "dog_coat_spotted": {
+      "comment": "Coat color spotted",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotted Patch"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "花斑"
+          }
+        }
+      }
+    },
+    "dog_coat_yellow_white": {
+      "comment": "Coat color yellow white",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yellow & White"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黃白相間"
+          }
+        }
+      }
+    },
+    "dog_coat_black_back": {
+      "comment": "Coat color black back",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black Back Tan"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑背黃身"
+          }
+        }
+      }
+    },
+    "dog_coat_red_brown": {
+      "comment": "Coat color red brown",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auburn Red"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "赤褐"
+          }
+        }
+      }
+    },
+    "dog_coat_gray_wolf": {
+      "comment": "Coat color gray wolf",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wolf Gray"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灰狼色"
+          }
+        }
+      }
+    },
+    "dog_coat_cream": {
+      "comment": "Coat color cream",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creamy Ivory"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "奶油色"
+          }
+        }
+      }
+    },
+    "dog_coat_tiger_stripe": {
+      "comment": "Coat color tiger stripe",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiger Brindle"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虎斑"
+          }
+        }
+      }
+    },
+    "field_stage_wasteland": {
+      "comment": "0-20% field stage",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wasteland"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "荒地"
+          }
+        }
+      }
+    },
+    "field_stage_tiny_sprouts": {
+      "comment": "20-40% field stage",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiny Sprouts"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小草初萌"
+          }
+        }
+      }
+    },
+    "field_stage_growing_plants": {
+      "comment": "40-60% field stage",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Growing Plants"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "綠苗漸茂"
+          }
+        }
+      }
+    },
+    "field_stage_rice_paddy": {
+      "comment": "60-80% field stage",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rice Paddy"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青青稻田"
+          }
+        }
+      }
+    },
+    "field_stage_near_complete": {
+      "comment": "80-99% field stage",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Near Complete"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "豐盈在望"
+          }
+        }
+      }
+    },
+    "field_stage_lush_paradise": {
+      "comment": "100%+ field stage",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lush Harvest"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "豐收之日"
+          }
+        }
+      }
+    },
+    "field_nav_title": {
+      "comment": "Field navigation title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Field Scenery"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "田野風光"
+          }
+        }
+      }
+    },
+    "field_growth_milestones": {
+      "comment": "Field growth section title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Growth Milestones"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生長進度階段"
+          }
+        }
+      }
+    },
+    "field_current_companion": {
+      "comment": "Active field header",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current Active Field"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當前同行田野"
+          }
+        }
+      }
+    },
+    "field_select_button": {
+      "comment": "Set field button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set as Active Field"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "攜帶此田野同行"
+          }
+        }
+      }
+    },
+    "field_selected_status": {
+      "comment": "Field currently used",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Use"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用中"
+          }
+        }
+      }
+    },
+    "dog_gallery_nav_title": {
+      "comment": "Dogs gallery nav title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dog Family"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "狗狗大家庭"
+          }
+        }
+      }
+    },
+    "dog_current_partner": {
+      "comment": "Active dog header",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current Active Companion"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當前同行夥伴"
+          }
+        }
+      }
+    },
+    "dog_select_partner": {
+      "comment": "Select dog button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set as Companion"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選為同行小狗"
+          }
+        }
+      }
+    },
+    "dog_in_use_status": {
+      "comment": "Dog currently accompanying",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accompanying"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同行中"
+          }
+        }
+      }
+    },
+    "dog_filter_all": {
+      "comment": "Filter all dogs",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部"
+          }
+        }
+      }
+    },
+    "stats_nav_title": {
+      "comment": "Statistics nav title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hydration Statistics"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飲水統計"
+          }
+        }
+      }
+    },
+    "stats_range_today": {
+      "comment": "Stats range Today",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日"
+          }
+        }
+      }
+    },
+    "stats_range_7days": {
+      "comment": "Stats range 7D",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 Days"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7天"
+          }
+        }
+      }
+    },
+    "stats_range_30days": {
+      "comment": "Stats range 30D",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 Days"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30天"
+          }
+        }
+      }
+    },
+    "stats_range_lifetime": {
+      "comment": "Stats range Lifetime",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Time"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部"
+          }
+        }
+      }
+    },
+    "stats_chart_trend": {
+      "comment": "Chart section 1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hydration Trend"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飲水趨勢"
+          }
+        }
+      }
+    },
+    "stats_chart_distribution": {
+      "comment": "Chart section 2",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beverage Breakdown"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飲品攝取佔比"
+          }
+        }
+      }
+    },
+    "stats_daily_average": {
+      "comment": "Metric card 1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily Average"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日均攝取"
+          }
+        }
+      }
+    },
+    "stats_completion_rate": {
+      "comment": "Metric card 2",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completion Rate"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "達標率"
+          }
+        }
+      }
+    },
+    "stats_completed_days": {
+      "comment": "Metric card 3",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal Days"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "達標天數"
+          }
+        }
+      }
+    },
+    "stats_total_intake": {
+      "comment": "Metric card 4",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total Intake"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "總攝取量"
+          }
+        }
+      }
+    },
+    "stats_target_line": {
+      "comment": "Target line label",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標"
+          }
+        }
+      }
+    },
+    "stats_history_title": {
+      "comment": "History section",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History Records"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歷史紀錄"
+          }
+        }
+      }
+    },
+    "stats_view_all_history": {
+      "comment": "View all history button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View All Logs"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看全部明細"
+          }
+        }
+      }
+    },
+    "stats_challenges_hub": {
+      "comment": "Challenges button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habit Challenges"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "習慣養成挑戰"
+          }
+        }
+      }
+    },
+    "stats_achievements_hub": {
+      "comment": "Achievements button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achievement Badges"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "專屬榮譽徽章"
+          }
+        }
+      }
+    },
+    "stats_custom_drinks_hub": {
+      "comment": "Custom drinks button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Custom Drinks"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的自訂飲品"
+          }
+        }
+      }
+    },
+    "history_nav_title": {
+      "comment": "History list nav title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hydration History"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歷史飲水明細"
+          }
+        }
+      }
+    },
+    "history_empty": {
+      "comment": "Empty history",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hydration logs yet"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚無飲水紀錄"
+          }
+        }
+      }
+    },
+    "record_edit_title": {
+      "comment": "Edit record sheet title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Water Log"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編輯飲水紀錄"
+          }
+        }
+      }
+    },
+    "record_amount_label": {
+      "comment": "Amount label",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intake Amount (ml)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飲水量 (ml)"
+          }
+        }
+      }
+    },
+    "record_drink_type": {
+      "comment": "Drink type label",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beverage Type"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飲品種類"
+          }
+        }
+      }
+    },
+    "record_time_label": {
+      "comment": "Timestamp label",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timestamp"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記錄時間"
+          }
+        }
+      }
+    },
+    "record_note_label": {
+      "comment": "Notes label",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes (Optional)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "備註（選填）"
+          }
+        }
+      }
+    },
+    "record_note_placeholder": {
+      "comment": "Note placeholder",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g., Morning warm water, post-workout"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例如：晨起溫水、運動後補充"
+          }
+        }
+      }
+    },
+    "record_delete_confirm": {
+      "comment": "Delete alert",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Are you sure you want to delete this log?"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確定要刪除此筆紀錄嗎？"
+          }
+        }
+      }
+    },
+    "record_delete_button": {
+      "comment": "Delete button text",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete This Log"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除此紀錄"
+          }
+        }
+      }
+    },
+    "quick_add_sheet_title": {
+      "comment": "QuickAddSheet nav title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log Hydration"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記錄飲水"
+          }
+        }
+      }
+    },
+    "quick_add_confirm_button": {
+      "comment": "QuickAddSheet confirm button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm Log"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認加入"
+          }
+        }
+      }
+    },
+    "quick_add_coefficient_format": {
+      "comment": "Coefficient info text",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hydration Coeff. %.2f · %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "補水係數 %.2f · %@"
+          }
+        }
+      }
+    },
+    "challenges_nav_title": {
+      "comment": "Challenges nav title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Habit Challenges"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "習慣挑戰"
+          }
+        }
+      }
+    },
+    "challenge_active": {
+      "comment": "Challenge active status",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Progress"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進行中"
+          }
+        }
+      }
+    },
+    "challenge_completed": {
+      "comment": "Challenge completed status",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completed"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已完成"
+          }
+        }
+      }
+    },
+    "challenge_start_button": {
+      "comment": "Start challenge button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Challenge"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始挑戰"
+          }
+        }
+      }
+    },
+    "achievements_nav_title": {
+      "comment": "Achievements nav title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achievement Badges"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成就徽章"
+          }
+        }
+      }
+    },
+    "achievement_unlocked": {
+      "comment": "Unlocked badge",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlocked"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已解鎖"
+          }
+        }
+      }
+    },
+    "achievement_locked": {
+      "comment": "Locked badge",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未解鎖"
+          }
+        }
+      }
+    },
+    "settings_nav_title": {
+      "comment": "Settings title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
+          }
+        }
+      }
+    },
+    "settings_section_goal": {
+      "comment": "Goal section",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hydration Goal"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飲水目標"
+          }
+        }
+      }
+    },
+    "settings_daily_goal_label": {
+      "comment": "Daily goal row",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily Goal"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日目標"
+          }
+        }
+      }
+    },
+    "settings_calculator_button": {
+      "comment": "Calculator row",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Hydration Calculator"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用飲水計算器估算"
+          }
+        }
+      }
+    },
+    "settings_section_notifications": {
+      "comment": "Notification section",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminders & Notifications"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提醒通知"
+          }
+        }
+      }
+    },
+    "settings_enable_notifications": {
+      "comment": "Notification toggle",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puppy Hydration Reminders"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小狗飲水提醒"
+          }
+        }
+      }
+    },
+    "settings_section_health": {
+      "comment": "HealthKit section",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health Sync"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "健康同步"
+          }
+        }
+      }
+    },
+    "settings_enable_healthkit": {
+      "comment": "HealthKit toggle",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync with Apple Health"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步 Apple 健康 (HealthKit)"
+          }
+        }
+      }
+    },
+    "settings_section_customization": {
+      "comment": "Customization section",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customization"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "個人化與自訂"
+          }
+        }
+      }
+    },
+    "settings_manage_custom_drinks": {
+      "comment": "Custom drinks row",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage Custom Drinks"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理自訂飲品"
+          }
+        }
+      }
+    },
+    "settings_replay_onboarding": {
+      "comment": "Replay onboarding row",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replay Onboarding Guide"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重播開場導覽"
+          }
+        }
+      }
+    },
+    "settings_section_pro": {
+      "comment": "Pro section",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FieldDog PRO"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "田野犬 PRO"
+          }
+        }
+      }
+    },
+    "settings_pro_active": {
+      "comment": "Pro active status",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FieldDog PRO Active"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "田野犬 PRO 已啟用"
+          }
+        }
+      }
+    },
+    "settings_pro_upgrade": {
+      "comment": "Pro upgrade row",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upgrade to FieldDog PRO"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升級 田野犬 PRO"
+          }
+        }
+      }
+    },
+    "settings_pro_desc": {
+      "comment": "Pro row desc",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock 100+ dogs, 20+ fields, 150+ drinks & advanced statistics"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解鎖 100+ 狗狗、20+ 田野、150+ 飲品與進階統計"
+          }
+        }
+      }
+    },
+    "settings_section_about": {
+      "comment": "About section",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關於"
+          }
+        }
+      }
+    },
+    "settings_version_label": {
+      "comment": "Version row",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本"
+          }
+        }
+      }
+    },
+    "settings_privacy_policy": {
+      "comment": "Privacy row",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱私權政策"
+          }
+        }
+      }
+    },
+    "settings_terms_of_service": {
+      "comment": "Terms row",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms of Service"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服務條款"
+          }
+        }
+      }
+    },
+    "calculator_nav_title": {
+      "comment": "Calculator title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal Calculator"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飲水目標計算器"
+          }
+        }
+      }
+    },
+    "calculator_weight_label": {
+      "comment": "Weight row",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body Weight"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "體重"
+          }
+        }
+      }
+    },
+    "calculator_activity_label": {
+      "comment": "Activity row",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily Activity Intensity"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日常活動強度"
+          }
+        }
+      }
+    },
+    "activity_sedentary": {
+      "comment": "Activity sedentary",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sedentary / Light"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "久坐 / 輕度"
+          }
+        }
+      }
+    },
+    "activity_moderate": {
+      "comment": "Activity moderate",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moderate Exercise"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中度運動"
+          }
+        }
+      }
+    },
+    "activity_active": {
+      "comment": "Activity active",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High Intensity / Active"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高強度運動"
+          }
+        }
+      }
+    },
+    "activity_very_active": {
+      "comment": "Activity athlete",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heavy Labor / Athlete"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重度勞動 / 運動員"
+          }
+        }
+      }
+    },
+    "calculator_estimated_result": {
+      "comment": "Calculation result",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended Daily Intake"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建議每日飲水量"
+          }
+        }
+      }
+    },
+    "calculator_apply_button": {
+      "comment": "Apply button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply as Daily Goal"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "套用為每日目標"
+          }
+        }
+      }
+    },
+    "calculator_disclaimer": {
+      "comment": "Calculator disclaimer",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "※ This calculation is for general health reference only and does not substitute medical advice. If you have specific medical conditions or fluid restrictions, please follow your physician's guidance."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "※ 本計算結果僅供日常健康參考，不能替代專業醫療建議。如您有腎臟病、心臟病或醫生指示限制飲水者，請遵循醫師指示。"
+          }
+        }
+      }
+    },
+    "custom_drink_nav_title": {
+      "comment": "Custom drinks title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom Drinks"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂飲品"
+          }
+        }
+      }
+    },
+    "custom_drink_add_title": {
+      "comment": "New custom drink title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Custom Drink"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增自訂飲品"
+          }
+        }
+      }
+    },
+    "custom_drink_name_label": {
+      "comment": "Drink name label",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drink Name"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飲品名稱"
+          }
+        }
+      }
+    },
+    "custom_drink_name_placeholder": {
+      "comment": "Placeholder",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g., Alishan Oolong, Geisha Coffee"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例如：阿里山金萱茶、手沖耶加雪菲"
+          }
+        }
+      }
+    },
+    "custom_drink_category_label": {
+      "comment": "Category label",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所屬分類"
+          }
+        }
+      }
+    },
+    "custom_drink_coefficient_label": {
+      "comment": "Coefficient label",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hydration Coefficient"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "補水係數"
+          }
+        }
+      }
+    },
+    "custom_drink_coefficient_desc": {
+      "comment": "Coefficient tip",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1.0 is pure water. Caffeinated or sugary drinks have lower hydration efficiency."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1.0 為純水，含糖或利尿飲品係數較低"
+          }
+        }
+      }
+    },
+    "custom_drink_icon_label": {
+      "comment": "Icon label",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icon"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圖示"
+          }
+        }
+      }
+    },
+    "custom_drink_save_button": {
+      "comment": "Save button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Custom Drink"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存自訂飲品"
+          }
+        }
+      }
+    },
+    "custom_drink_empty_list": {
+      "comment": "Empty list",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No custom drinks created yet"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未建立自訂飲品"
+          }
+        }
+      }
+    },
+    "paywall_headline": {
+      "comment": "Paywall headline",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let Your Field Dog's Adventure Begin"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讓你的田野犬開始冒險"
+          }
+        }
+      }
+    },
+    "paywall_subheadline": {
+      "comment": "Paywall subheadline",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock all 100+ native dog breeds, 20+ seasonal landscapes & custom beverages"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解鎖全部田園犬圖鑑、自然田野四季風光與專屬自訂飲品"
+          }
+        }
+      }
+    },
+    "paywall_feature_dogs": {
+      "comment": "Feature 1",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100+ Original Rural Dogs Unlocked"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100+ 隻原創中華田園犬全解鎖"
+          }
+        }
+      }
+    },
+    "paywall_feature_dogs_desc": {
+      "comment": "Feature 1 desc",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collect classic breeds from Golden Village Dog to Black General"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收集大黃、黑將軍、踏雪尋梅等經典鄉村犬種"
+          }
+        }
+      }
+    },
+    "paywall_feature_fields": {
+      "comment": "Feature 2",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20+ Seasonal Natural Landscapes"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20+ 處四季自然田野風光"
+          }
+        }
+      }
+    },
+    "paywall_feature_fields_desc": {
+      "comment": "Feature 2 desc",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From dawn rice terraces to golden wheat waves"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從晨光稻田到金黃麥浪，隨飲水進度豐收成長"
+          }
+        }
+      }
+    },
+    "paywall_feature_drinks": {
+      "comment": "Feature 3",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150+ Beverage Catalog & Unlimited Custom Drinks"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "150+ 款特色飲品庫與無限自訂"
+          }
+        }
+      }
+    },
+    "paywall_feature_drinks_desc": {
+      "comment": "Feature 3 desc",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accurate hydration coefficients for teas, coffees, juices, and more"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精準計算每款茶飲、咖啡、果汁的有效補水率"
+          }
+        }
+      }
+    },
+    "paywall_feature_stats": {
+      "comment": "Feature 4",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advanced Trend Analytics & History Editing"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進階趨勢分析與歷史紀錄編輯"
+          }
+        }
+      }
+    },
+    "paywall_feature_stats_desc": {
+      "comment": "Feature 4 desc",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep habit insights and full control over your water log"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深入掌握飲水習慣，自由修改與管理每筆紀錄"
+          }
+        }
+      }
+    },
+    "paywall_plan_monthly": {
+      "comment": "Monthly tier",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly Plan"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月費方案"
+          }
+        }
+      }
+    },
+    "paywall_plan_yearly": {
+      "comment": "Yearly tier",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yearly Plan"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年費方案"
+          }
+        }
+      }
+    },
+    "paywall_plan_lifetime": {
+      "comment": "Lifetime tier",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lifetime Access"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終身買斷"
+          }
+        }
+      }
+    },
+    "paywall_best_value_badge": {
+      "comment": "Yearly badge",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best Value"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最划算"
+          }
+        }
+      }
+    },
+    "paywall_lifetime_badge": {
+      "comment": "Lifetime badge",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-Time"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次買斷"
+          }
+        }
+      }
+    },
+    "paywall_per_month_format": {
+      "comment": "Month format",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ Month"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ 月"
+          }
+        }
+      }
+    },
+    "paywall_per_year_format": {
+      "comment": "Year format",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ Year"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ 年"
+          }
+        }
+      }
+    },
+    "paywall_subscribe_button": {
+      "comment": "Subscribe CTA",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock FieldDog PRO Now"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即解鎖 田野犬 PRO"
+          }
+        }
+      }
+    },
+    "paywall_restore_button": {
+      "comment": "Restore CTA",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Purchases"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢復已購買的項目"
+          }
+        }
+      }
+    },
+    "paywall_terms_note": {
+      "comment": "Terms notice",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscriptions renew automatically. You can cancel anytime in Apple ID settings."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訂閱將自動續訂，可隨時在 Apple ID 設定中取消。"
+          }
+        }
+      }
+    },
+    "paywall_pro_badge": {
+      "comment": "Pro badge text",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PRO"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PRO"
+          }
+        }
+      }
+    },
+    "drink_category_water": {
+      "comment": "Category water",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water & Electrolytes"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水類"
+          }
+        }
+      }
+    },
+    "drink_category_tea": {
+      "comment": "Category tea",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tea"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "茶飲"
+          }
+        }
+      }
+    },
+    "drink_category_coffee": {
+      "comment": "Category coffee",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coffee"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "咖啡"
+          }
+        }
+      }
+    },
+    "drink_category_dairy": {
+      "comment": "Category dairy",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dairy & Plant Milk"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "奶類與植物奶"
+          }
+        }
+      }
+    },
+    "drink_category_juice": {
+      "comment": "Category juice",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juice & Smoothies"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "果蔬汁"
+          }
+        }
+      }
+    },
+    "drink_category_sparkling": {
+      "comment": "Category sparkling",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparkling & Soda"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氣泡與汽水"
+          }
+        }
+      }
+    },
+    "drink_category_sports": {
+      "comment": "Category sports",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sports & Energy"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運動與補給"
+          }
+        }
+      }
+    },
+    "drink_category_herbal": {
+      "comment": "Category herbal",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herbal & Wellness"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "養生花草"
+          }
+        }
+      }
+    },
+    "drink_category_specialty": {
+      "comment": "Category specialty",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specialty Drinks"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "特色飲品"
+          }
+        }
+      }
+    },
+    "drink_category_custom": {
+      "comment": "Category custom",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom Drinks"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂飲品"
+          }
+        }
+      }
+    },
+    "notif_morning_title": {
+      "comment": "Morning notif title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woof~ Good morning!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "汪～早安！"
+          }
+        }
+      }
+    },
+    "notif_morning_body": {
+      "comment": "Morning notif body",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A glass of morning water starts an energetic day with your field dog!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晨起喝一杯溫水，田野小狗陪你開啟元氣滿滿的一天！"
+          }
+        }
+      }
+    },
+    "notif_midday_title": {
+      "comment": "Midday notif title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midday Hydration Time"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中午補水時間到了"
+          }
+        }
+      }
+    },
+    "notif_midday_body": {
+      "comment": "Midday notif body",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good work! Take a sip and rest — the field is waiting for water."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工作辛苦了！喝口水休息一下，田野正等著滋潤呢。"
+          }
+        }
+      }
+    },
+    "notif_afternoon_title": {
+      "comment": "Afternoon notif title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afternoon Break? Water First!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下午茶？先來杯水吧！"
+          }
+        }
+      }
+    },
+    "notif_afternoon_body": {
+      "comment": "Afternoon notif body",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stay refreshed with some water! Your puppy is wagging its tail for you!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下午精神好，喝杯水提提神，狗狗在田邊搖尾巴為你加油！"
+          }
+        }
+      }
+    },
+    "notif_evening_title": {
+      "comment": "Evening notif title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evening Hydration"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傍晚散步前喝口水"
+          }
+        }
+      }
+    },
+    "notif_evening_body": {
+      "comment": "Evening notif body",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How's today's goal looking? Let's reach it together with your puppy!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天的飲水目標完成了多少呢？和小狗一起衝刺達標吧！"
+          }
+        }
+      }
+    },
+    "notif_night_title": {
+      "comment": "Night notif title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pre-Bedtime Sip"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡前溫和補水"
+          }
+        }
+      }
+    },
+    "notif_night_body": {
+      "comment": "Night notif body",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goodnight! A gentle sip of water keeps you comfortable overnight."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晚安！睡前喝一小口水，給身體最舒適的修復。"
+          }
+        }
+      }
+    },
+    "accessibility_dog_artwork": {
+      "comment": "VoiceOver dog artwork",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dog Companion Artwork"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同行小狗插畫"
+          }
+        }
+      }
+    },
+    "accessibility_water_progress": {
+      "comment": "VoiceOver progress ring",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hydration Progress Ring"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "補水進度環"
+          }
+        }
+      }
+    },
+    "accessibility_settings_button": {
+      "comment": "VoiceOver settings",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings Button"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定按鈕"
+          }
+        }
+      }
+    },
+    "accessibility_quick_add_format": {
+      "comment": "VoiceOver quick add",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick add %lld milliliters"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快速加入 %lld 毫升"
+          }
+        }
+      }
+    },
+    "accessibility_custom_add": {
+      "comment": "VoiceOver custom amount",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom water amount"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自訂飲水量"
+          }
+        }
+      }
+    },
+    "dog_name_dog_yellow": {
+      "comment": "Dog Name: dog_yellow",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wang Chai (Yellow Dog)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大黃 (旺財)"
+          }
+        }
+      }
+    },
+    "dog_desc_dog_yellow": {
+      "comment": "Dog Desc: dog_yellow",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "經典的中華田園黃狗，忠誠溫順，總是守在院子門口搖著尾巴歡迎你喝水。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "經典的中華田園黃狗，忠誠溫順，總是守在院子門口搖著尾巴歡迎你喝水。"
+          }
+        }
+      }
+    },
+    "dog_name_dog_black": {
+      "comment": "Dog Name: dog_black",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Little Black"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小黑 (黑旋風)"
+          }
+        }
+      }
+    },
+    "dog_desc_dog_black": {
+      "comment": "Dog Desc: dog_black",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身烏黑亮麗，眼神機靈，步伐矯健，是看家護院與田野巡邏的第一好手。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身烏黑亮麗，眼神機靈，步伐矯健，是看家護院與田野巡邏的第一好手。"
+          }
+        }
+      }
+    },
+    "dog_name_dog_white": {
+      "comment": "Dog Name: dog_white",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Little White"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小白 (雲朵)"
+          }
+        }
+      }
+    },
+    "dog_desc_dog_white": {
+      "comment": "Dog Desc: dog_white",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毛色如冬日初雪般純淨，性格安靜黏人，喜歡趴在田埂邊曬太陽看你補水。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毛色如冬日初雪般純淨，性格安靜黏人，喜歡趴在田埂邊曬太陽看你補水。"
+          }
+        }
+      }
+    },
+    "dog_name_dog_spotted": {
+      "comment": "Dog Name: dog_spotted",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hua Hua (Spotted)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "花花 (斑斑)"
+          }
+        }
+      }
+    },
+    "dog_desc_dog_spotted": {
+      "comment": "Dog Desc: dog_spotted",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑白相間的可愛花斑犬，充滿好奇心，最喜歡在稻田旁抓蝴蝶。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑白相間的可愛花斑犬，充滿好奇心，最喜歡在稻田旁抓蝴蝶。"
+          }
+        }
+      }
+    },
+    "dog_name_dog_yellow_white": {
+      "comment": "Dog Name: dog_yellow_white",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ah Huang"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阿黃 (四蹄踏雪)"
+          }
+        }
+      }
+    },
+    "dog_desc_dog_yellow_white": {
+      "comment": "Dog Desc: dog_yellow_white",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黃身白肚白腳踝，古人稱『四蹄踏雪』，帶來吉祥與好運的好夥伴。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黃身白肚白腳踝，古人稱『四蹄踏雪』，帶來吉祥與好運的好夥伴。"
+          }
+        }
+      }
+    },
+    "dog_name_dog_black_back": {
+      "comment": "Dog Name: dog_black_back",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General Black-Back"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑將軍 (黑背)"
+          }
+        }
+      }
+    },
+    "dog_desc_dog_black_back": {
+      "comment": "Dog Desc: dog_black_back",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背部黑亮如鞍，四肢黃褐如鐵，威風凜凜的山林守護者。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背部黑亮如鞍，四肢黃褐如鐵，威風凜凜的山林守護者。"
+          }
+        }
+      }
+    },
+    "field_name_field_morning_paddy": {
+      "comment": "Field Name: field_morning_paddy",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Morning Paddy Field"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晨光稻田"
+          }
+        }
+      }
+    },
+    "field_desc_field_morning_paddy": {
+      "comment": "Field Desc: field_morning_paddy",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晨曦灑在水汪汪的稻田上，微風吹過泛起層層綠浪。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晨曦灑在水汪汪的稻田上，微風吹過泛起層層綠浪。"
+          }
+        }
+      }
+    },
+    "field_name_field_golden_wheat": {
+      "comment": "Field Name: field_golden_wheat",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golden Wheat Field"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金黃麥浪"
+          }
+        }
+      }
+    },
+    "field_desc_field_golden_wheat": {
+      "comment": "Field Desc: field_golden_wheat",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夕陽染紅了漫無邊際的麥田，成熟麥穗沉甸甸地低頭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夕陽染紅了漫無邊際的麥田，成熟麥穗沉甸甸地低頭。"
+          }
+        }
+      }
+    },
+    "field_name_field_mountain_tea": {
+      "comment": "Field Name: field_mountain_tea",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud Tea Plantation"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雲霧茶園"
+          }
+        }
+      }
+    },
+    "field_desc_field_mountain_tea": {
+      "comment": "Field Desc: field_mountain_tea",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高山雲海間環抱的梯田茶樹，空氣瀰漫淡淡茶香。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高山雲海間環抱的梯田茶樹，空氣瀰漫淡淡茶香。"
+          }
+        }
+      }
+    },
+    "field_name_field_clear_creek": {
+      "comment": "Field Name: field_clear_creek",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Creek Oasis"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "溪畔綠洲"
+          }
+        }
+      }
+    },
+    "field_desc_field_clear_creek": {
+      "comment": "Field Desc: field_clear_creek",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清澈見底的山間溪流旁，芳草鮮美，落英繽紛。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清澈見底的山間溪流旁，芳草鮮美，落英繽紛。"
+          }
+        }
+      }
+    },
+    "field_name_field_sunflower": {
+      "comment": "Field Name: field_sunflower",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunflower Sea"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向日葵花海"
+          }
+        }
+      }
+    },
+    "field_desc_field_sunflower": {
+      "comment": "Field Desc: field_sunflower",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "千萬朵盛開的向日葵面向朝陽，充滿無盡活力。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "千萬朵盛開的向日葵面向朝陽，充滿無盡活力。"
+          }
+        }
+      }
+    },
+    "field_name_field_lotus_pond": {
+      "comment": "Field Name: field_lotus_pond",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lotus Pond Haven"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "荷塘清趣"
+          }
+        }
+      }
+    },
+    "field_desc_field_lotus_pond": {
+      "comment": "Field Desc: field_lotus_pond",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接天蓮葉無窮碧，映日荷花別樣紅。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接天蓮葉無窮碧，映日荷花別樣紅。"
+          }
+        }
+      }
+    },
+    "field_name_field_bamboo_path": {
+      "comment": "Field Name: field_bamboo_path",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bamboo Sanctuary"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "竹林幽徑"
+          }
+        }
+      }
+    },
+    "field_desc_field_bamboo_path": {
+      "comment": "Field Desc: field_bamboo_path",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青翠挺拔的翠竹隨風搖曳，沙沙作響，靜謐幽深。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青翠挺拔的翠竹隨風搖曳，沙沙作響，靜謐幽深。"
+          }
+        }
+      }
+    },
+    "field_name_field_terrace_clouds": {
+      "comment": "Field Name: field_terrace_clouds",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dragon Spine Terraces"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雲海龍脊梯田"
+          }
+        }
+      }
+    },
+    "field_desc_field_terrace_clouds": {
+      "comment": "Field Desc: field_terrace_clouds",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "層層疊疊如天梯的壯麗梯田，宛如大地的五線譜。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "層層疊疊如天梯的壯麗梯田，宛如大地的五線譜。"
+          }
+        }
+      }
+    },
+    "field_name_field_autumn_orchard": {
+      "comment": "Field Name: field_autumn_orchard",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autumn Orchard"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "秋實紅玉果園"
+          }
+        }
+      }
+    },
+    "field_desc_field_autumn_orchard": {
+      "comment": "Field Desc: field_autumn_orchard",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "枝頭掛滿碩大飽滿的紅果，果香四溢，喜迎豐收。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "枝頭掛滿碩大飽滿的紅果，果香四溢，喜迎豐收。"
+          }
+        }
+      }
+    },
+    "field_name_field_countryside_warm": {
+      "comment": "Field Name: field_countryside_warm",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunny Farmstead"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暖陽鄉居院落"
+          }
+        }
+      }
+    },
+    "field_desc_field_countryside_warm": {
+      "comment": "Field Desc: field_countryside_warm",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "農家小院、石磨籬笆，陽光暖暖灑在屋簷下的草堆上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "農家小院、石磨籬笆，陽光暖暖灑在屋簷下的草堆上。"
+          }
+        }
+      }
+    },
+    "field_name_field_sunset_fishing": {
+      "comment": "Field Name: field_sunset_fishing",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunset Fishing Cove"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暮色漁村港灣"
+          }
+        }
+      }
+    },
+    "field_desc_field_sunset_fishing": {
+      "comment": "Field Desc: field_sunset_fishing",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "落日餘暉倒映在寧靜水面，歸舟泊岸，波光粼粼。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "落日餘暉倒映在寧靜水面，歸舟泊岸，波光粼粼。"
+          }
+        }
+      }
+    },
+    "field_name_field_maple_grove": {
+      "comment": "Field Name: field_maple_grove",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maple Grove Twilight"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "楓林晚照"
+          }
+        }
+      }
+    },
+    "field_desc_field_maple_grove": {
+      "comment": "Field Desc: field_maple_grove",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "霜葉紅於二月花，火紅楓林在秋風中翩翩起舞。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "霜葉紅於二月花，火紅楓林在秋風中翩翩起舞。"
+          }
+        }
+      }
+    },
+    "field_name_field_lavender_dream": {
+      "comment": "Field Name: field_lavender_dream",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lavender Dreamland"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紫雨薰衣草田"
+          }
+        }
+      }
+    },
+    "field_desc_field_lavender_dream": {
+      "comment": "Field Desc: field_lavender_dream",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紫色花浪隨風翻滾，如夢似幻，撫平心靈焦慮。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紫色花浪隨風翻滾，如夢似幻，撫平心靈焦慮。"
+          }
+        }
+      }
+    },
+    "field_name_field_sakura_blossom": {
+      "comment": "Field Name: field_sakura_blossom",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cherry Blossom Valley"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "落櫻春曉山莊"
+          }
+        }
+      }
+    },
+    "field_desc_field_sakura_blossom": {
+      "comment": "Field Desc: field_sakura_blossom",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粉白櫻花瓣如細雪般飄落，點綴在田間小徑與溪水上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粉白櫻花瓣如細雪般飄落，點綴在田間小徑與溪水上。"
+          }
+        }
+      }
+    },
+    "field_name_field_reed_wetlands": {
+      "comment": "Field Name: field_reed_wetlands",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reed Wetlands"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蘆葦濕地白鷺"
+          }
+        }
+      }
+    },
+    "field_desc_field_reed_wetlands": {
+      "comment": "Field Desc: field_reed_wetlands",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白茫茫的蘆花如雪，水鳥翩躚起舞，生態生機勃勃。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白茫茫的蘆花如雪，水鳥翩躚起舞，生態生機勃勃。"
+          }
+        }
+      }
+    },
+    "field_name_field_starry_night": {
+      "comment": "Field Name: field_starry_night",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starry Night Fields"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星空夏夜田埂"
+          }
+        }
+      }
+    },
+    "field_desc_field_starry_night": {
+      "comment": "Field Desc: field_starry_night",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "銀河璀璨橫跨天際，螢火蟲在草叢間閃爍微光。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "銀河璀璨橫跨天際，螢火蟲在草叢間閃爍微光。"
+          }
+        }
+      }
+    },
+    "field_name_field_spring_orchard": {
+      "comment": "Field Name: field_spring_orchard",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pear Blossom Orchard"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "春風梨花雪莊"
+          }
+        }
+      }
+    },
+    "field_desc_field_spring_orchard": {
+      "comment": "Field Desc: field_spring_orchard",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "千樹萬樹梨花開，潔白如雪，清香醉人。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "千樹萬樹梨花開，潔白如雪，清香醉人。"
+          }
+        }
+      }
+    },
+    "field_name_field_desert_spring": {
+      "comment": "Field Name: field_desert_spring",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crescent Oasis"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "綠洲月牙泉"
+          }
+        }
+      }
+    },
+    "field_desc_field_desert_spring": {
+      "comment": "Field Desc: field_desert_spring",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黃沙漫漫中的一汪碧水，頑強綻放的生命綠意。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黃沙漫漫中的一汪碧水，頑強綻放的生命綠意。"
+          }
+        }
+      }
+    },
+    "field_name_field_winter_snow": {
+      "comment": "Field Name: field_winter_snow",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winter Wonderland"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪霽初晴原野"
+          }
+        }
+      }
+    },
+    "field_desc_field_winter_snow": {
+      "comment": "Field Desc: field_winter_snow",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "銀裝素裹的大地在初升朝陽下閃耀著鑽石般的晶瑩光芒。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "銀裝素裹的大地在初升朝陽下閃耀著鑽石般的晶瑩光芒。"
+          }
+        }
+      }
+    },
+    "field_name_field_ancient_moss": {
+      "comment": "Field Name: field_ancient_moss",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancient Moss Valley"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "古樹青苔幽谷"
+          }
+        }
+      }
+    },
+    "field_desc_field_ancient_moss": {
+      "comment": "Field Desc: field_ancient_moss",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "千年老樹垂下綠藤，厚厚青苔如綠色地毯般柔軟濕潤。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "千年老樹垂下綠藤，厚厚青苔如綠色地毯般柔軟濕潤。"
+          }
+        }
+      }
+    },
+    "field_name_field_blooming_farm": {
+      "comment": "Field Name: field_blooming_farm",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blooming Cottage"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "百花盛放農莊"
+          }
+        }
+      }
+    },
+    "field_desc_field_blooming_farm": {
+      "comment": "Field Desc: field_blooming_farm",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "四季百花齊放，蜂飛蝶舞，熱鬧非凡的歡樂田園。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "四季百花齊放，蜂飛蝶舞，熱鬧非凡的歡樂田園。"
+          }
+        }
+      }
+    },
+    "drink_name_water": {
+      "comment": "Drink Name: water",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白開水"
+          }
+        }
+      }
+    },
+    "drink_name_sparkling_water": {
+      "comment": "Drink Name: sparkling_water",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparkling Water"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氣泡水"
+          }
+        }
+      }
+    },
+    "drink_name_tea": {
+      "comment": "Drink Name: tea",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tea"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無糖茶"
+          }
+        }
+      }
+    },
+    "drink_name_coffee": {
+      "comment": "Drink Name: coffee",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black Coffee"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑咖啡"
+          }
+        }
+      }
+    },
+    "drink_name_milk": {
+      "comment": "Drink Name: milk",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Milk"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鮮牛奶"
+          }
+        }
+      }
+    },
+    "drink_name_juice": {
+      "comment": "Drink Name: juice",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fruit Juice"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鮮榨果汁"
+          }
+        }
+      }
+    },
+    "chal_name_chal_7_days": {
+      "comment": "Challenge Name: chal_7_days",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Day Hydration Sprint"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 天飲水初體驗"
+          }
+        }
+      }
+    },
+    "chal_desc_chal_7_days": {
+      "comment": "Challenge Desc: chal_7_days",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 7 天達成每日水分目標，養成良好飲水習慣。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 7 天達成每日水分目標，養成良好飲水習慣。"
+          }
+        }
+      }
+    },
+    "chal_name_chal_14_days": {
+      "comment": "Challenge Name: chal_14_days",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14-Day Habit Builder"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14 天田野進階"
+          }
+        }
+      }
+    },
+    "chal_desc_chal_14_days": {
+      "comment": "Challenge Desc: chal_14_days",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 14 天持續達標，讓身體代謝煥然一新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 14 天持續達標，讓身體代謝煥然一新。"
+          }
+        }
+      }
+    },
+    "chal_name_chal_30_days": {
+      "comment": "Challenge Name: chal_30_days",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30-Day Master Challenge"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 天田野大冒險"
+          }
+        }
+      }
+    },
+    "chal_desc_chal_30_days": {
+      "comment": "Challenge Desc: chal_30_days",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整整一個月堅持達標，收穫金黃豐收的壯麗田野！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整整一個月堅持達標，收穫金黃豐收的壯麗田野！"
+          }
+        }
+      }
+    },
+    "chal_name_chal_no_sugar": {
+      "comment": "Challenge Name: chal_no_sugar",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 Days Zero Sugar"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 天無糖純淨生活"
+          }
+        }
+      }
+    },
+    "chal_desc_chal_no_sugar": {
+      "comment": "Challenge Desc: chal_no_sugar",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 7 天只喝白開水、無糖茶或黑咖啡，告別含糖飲料。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 7 天只喝白開水、無糖茶或黑咖啡，告別含糖飲料。"
+          }
+        }
+      }
+    },
+    "chal_name_chal_low_caffeine": {
+      "comment": "Challenge Name: chal_low_caffeine",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low Caffeine Week"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 天低咖啡因舒緩"
+          }
+        }
+      }
+    },
+    "chal_desc_chal_low_caffeine": {
+      "comment": "Challenge Desc: chal_low_caffeine",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "減少過量咖啡因攝取，以溫水與花草茶滋養身心。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "減少過量咖啡因攝取，以溫水與花草茶滋養身心。"
+          }
+        }
+      }
+    },
+    "chal_name_chal_morning_water": {
+      "comment": "Challenge Name: chal_morning_water",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Morning Warm Water"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晨起第一杯溫水"
+          }
+        }
+      }
+    },
+    "chal_desc_chal_morning_water": {
+      "comment": "Challenge Desc: chal_morning_water",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 7 天在早上 9 點前喝下一杯 300ml 溫水喚醒腸胃。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 7 天在早上 9 點前喝下一杯 300ml 溫水喚醒腸胃。"
+          }
+        }
+      }
+    },
+    "chal_name_chal_consistent": {
+      "comment": "Challenge Name: chal_consistent",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consistent Hydration"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "勻速規律補水"
+          }
+        }
+      }
+    },
+    "chal_desc_chal_consistent": {
+      "comment": "Challenge Desc: chal_consistent",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 7 天每天至少分 4 個不同時段記錄飲水，告別一次暴飲。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 7 天每天至少分 4 個不同時段記錄飲水，告別一次暴飲。"
+          }
+        }
+      }
+    },
+    "chal_name_chal_weekend": {
+      "comment": "Challenge Name: chal_weekend",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekend Hydration"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週末不偷懶飲水"
+          }
+        }
+      }
+    },
+    "chal_desc_chal_weekend": {
+      "comment": "Challenge Desc: chal_weekend",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在週末依然維持充足補水，不因放假而忘記健康。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在週末依然維持充足補水，不因放假而忘記健康。"
+          }
+        }
+      }
+    },
+    "chal_name_chal_healthy_drinks": {
+      "comment": "Challenge Name: chal_healthy_drinks",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Healthy Drinks Challenge"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "健康果蔬與無糖茶"
+          }
+        }
+      }
+    },
+    "chal_desc_chal_healthy_drinks": {
+      "comment": "Challenge Desc: chal_healthy_drinks",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為期 10 天多嘗試新鮮果蔬汁與傳統草本茶飲。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為期 10 天多嘗試新鮮果蔬汁與傳統草本茶飲。"
+          }
+        }
+      }
+    },
+    "chal_name_chal_hydration_master": {
+      "comment": "Challenge Name: chal_hydration_master",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grandmaster Hydration"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喝水大宗師 30 天"
+          }
+        }
+      }
+    },
+    "chal_desc_chal_hydration_master": {
+      "comment": "Challenge Desc: chal_hydration_master",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 30 天達成每日目標 120% 以上，登峰造極！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 30 天達成每日目標 120% 以上，登峰造極！"
+          }
+        }
+      }
+    },
+    "ach_name_ach_first_drink": {
+      "comment": "Achievement Name: ach_first_drink",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First Sip"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一杯甘露"
+          }
+        }
+      }
+    },
+    "ach_desc_ach_first_drink": {
+      "comment": "Achievement Desc: ach_first_drink",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成第一次飲水打卡，開啟田野小狗陪伴之旅！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成第一次飲水打卡，開啟田野小狗陪伴之旅！"
+          }
+        }
+      }
+    },
+    "ach_name_ach_first_goal": {
+      "comment": "Achievement Name: ach_first_goal",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First Goal"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一次達標"
+          }
+        }
+      }
+    },
+    "ach_desc_ach_first_goal": {
+      "comment": "Achievement Desc: ach_first_goal",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一次成功達成 100% 每日飲水目標！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一次成功達成 100% 每日飲水目標！"
+          }
+        }
+      }
+    },
+    "ach_name_ach_streak_3": {
+      "comment": "Achievement Name: ach_streak_3",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-Day Streak"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 3 天"
+          }
+        }
+      }
+    },
+    "ach_desc_ach_streak_3": {
+      "comment": "Achievement Desc: ach_streak_3",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 3 天堅持喝水達標，好習慣正在發芽。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 3 天堅持喝水達標，好習慣正在發芽。"
+          }
+        }
+      }
+    },
+    "ach_name_ach_streak_7": {
+      "comment": "Achievement Name: ach_streak_7",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Day Streak"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 7 天"
+          }
+        }
+      }
+    },
+    "ach_desc_ach_streak_7": {
+      "comment": "Achievement Desc: ach_streak_7",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續一整週達成目標，小狗開心地搖尾巴！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續一整週達成目標，小狗開心地搖尾巴！"
+          }
+        }
+      }
+    },
+    "ach_name_ach_streak_30": {
+      "comment": "Achievement Name: ach_streak_30",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30-Day Streak"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續 30 天"
+          }
+        }
+      }
+    },
+    "ach_desc_ach_streak_30": {
+      "comment": "Achievement Desc: ach_streak_30",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續一個月不間斷，田野長成了豐碩的金黃麥浪！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續一個月不間斷，田野長成了豐碩的金黃麥浪！"
+          }
+        }
+      }
+    },
+    "ach_name_ach_volume_10l": {
+      "comment": "Achievement Name: ach_volume_10l",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 Liters Hydration"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喝下 10 公升"
+          }
+        }
+      }
+    },
+    "ach_desc_ach_volume_10l": {
+      "comment": "Achievement Desc: ach_volume_10l",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "累計喝下超過 10,000 ml 水分。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "累計喝下超過 10,000 ml 水分。"
+          }
+        }
+      }
+    },
+    "ach_name_ach_volume_50l": {
+      "comment": "Achievement Name: ach_volume_50l",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "50 Liters Hydration"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喝下 50 公升"
+          }
+        }
+      }
+    },
+    "ach_desc_ach_volume_50l": {
+      "comment": "Achievement Desc: ach_volume_50l",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "累計喝下超過 50,000 ml 水分，匯聚成涓涓細流。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "累計喝下超過 50,000 ml 水分，匯聚成涓涓細流。"
+          }
+        }
+      }
+    },
+    "ach_name_ach_volume_100l": {
+      "comment": "Achievement Name: ach_volume_100l",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 Liters Hydration"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喝下 100 公升"
+          }
+        }
+      }
+    },
+    "ach_desc_ach_volume_100l": {
+      "comment": "Achievement Desc: ach_volume_100l",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "累計喝下 100 公升水分，宛如滋養整片田野的大河！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "累計喝下 100 公升水分，宛如滋養整片田野的大河！"
+          }
+        }
+      }
+    },
+    "ach_name_ach_first_challenge": {
+      "comment": "Achievement Name: ach_first_challenge",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Challenge Conquered"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "挑戰初勝"
+          }
+        }
+      }
+    },
+    "ach_desc_ach_first_challenge": {
+      "comment": "Achievement Desc: ach_first_challenge",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成功完成第一個飲水挑戰！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成功完成第一個飲水挑戰！"
+          }
+        }
+      }
+    },
+    "ach_name_ach_dogs_10": {
+      "comment": "Achievement Name: ach_dogs_10",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dog Pack (10)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "狗狗大家庭 (10隻)"
+          }
+        }
+      }
+    },
+    "ach_desc_ach_dogs_10": {
+      "comment": "Achievement Desc: ach_dogs_10",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解鎖並結識了 10 隻不同的田園小狗！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解鎖並結識了 10 隻不同的田園小狗！"
+          }
+        }
+      }
+    },
+    "ach_name_ach_dogs_30": {
+      "comment": "Achievement Name: ach_dogs_30",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dog Master (30)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鄉村犬掌門 (30隻)"
+          }
+        }
+      }
+    },
+    "ach_desc_ach_dogs_30": {
+      "comment": "Achievement Desc: ach_dogs_30",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收集了 30 隻個性迥異的田野好夥伴！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收集了 30 隻個性迥異的田野好夥伴！"
+          }
+        }
+      }
+    },
+    "ach_name_ach_custom_drink": {
+      "comment": "Achievement Name: ach_custom_drink",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Master Mixologist"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "調飲大師"
+          }
+        }
+      }
+    },
+    "ach_desc_ach_custom_drink": {
+      "comment": "Achievement Desc: ach_custom_drink",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "創造並記錄了自己的第一杯專屬自訂飲品！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "創造並記錄了自己的第一杯專屬自訂飲品！"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -26,11 +26,11 @@ public struct GoalCalculatorView: View {
         NavigationStack {
             Form {
                 // Calculation inputs
-                Section(header: Text("身體基本數值")) {
+                Section(header: Text(LocalizedStringKey("onboarding_goal_subtitle"))) {
                     HStack {
-                        Text("體重")
+                        Text(LocalizedStringKey("calculator_weight_label"))
                         Spacer()
-                        Text("\(Int(weightKg)) kg")
+                        Text("\(Int(weightKg)) \(String(localized: "unit_kg"))")
                             .font(.headline.weight(.bold))
                             .foregroundStyle(AppTheme.waterBlue)
                     }
@@ -38,32 +38,32 @@ public struct GoalCalculatorView: View {
                     Slider(value: $weightKg, in: 35...130, step: 1)
                         .tint(AppTheme.waterBlue)
                     
-                    Picker("日常活動量", selection: $selectedActivity) {
+                    Picker(LocalizedStringKey("calculator_activity_label"), selection: $selectedActivity) {
                         ForEach(ActivityLevel.allCases) { level in
-                            Text(level.rawValue).tag(level)
+                            Text(level.title).tag(level)
                         }
                     }
                 }
                 
                 // Recommended intake output
-                Section(header: Text("建議飲水目標")) {
+                Section(header: Text(LocalizedStringKey("calculator_estimated_result"))) {
                     let calculated = HydrationCalculator.estimateDailyGoal(weightKg: weightKg, activity: selectedActivity)
                     
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("系統推薦每日補水量")
+                            Text(LocalizedStringKey("onboarding_recommended_goal"))
                                 .font(.subheadline)
                             Spacer()
-                            Text("\(Int(calculated)) ml")
+                            Text("\(Int(calculated)) \(String(localized: "unit_ml"))")
                                 .font(.title3.weight(.black))
                                 .foregroundStyle(AppTheme.paddyGreen)
                         }
                         
-                        Toggle("自訂手動目標", isOn: $useManualOverride)
+                        Toggle(LocalizedStringKey("home_btn_custom"), isOn: $useManualOverride)
                         
                         if useManualOverride {
                             HStack {
-                                Text("自訂目標：\(Int(customGoalOverride)) ml")
+                                Text("\(Int(customGoalOverride)) \(String(localized: "unit_ml"))")
                                     .font(.subheadline.weight(.semibold))
                                 Spacer()
                             }
@@ -78,20 +78,20 @@ public struct GoalCalculatorView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "info.circle.fill")
                             .foregroundStyle(AppTheme.riceGold)
-                        Text("溫馨提醒：本計算為生活通用參考估算，並非醫療建議。")
+                        Text(LocalizedStringKey("app_tagline"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 }
             }
-            .navigationTitle("飲水目標計算器")
+            .navigationTitle(LocalizedStringKey("calculator_nav_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button(LocalizedStringKey("btn_cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("套用目標") {
+                    Button(LocalizedStringKey("calculator_apply_button")) {
                         AppHaptics.tap()
                         let target = useManualOverride ? customGoalOverride : HydrationCalculator.estimateDailyGoal(weightKg: weightKg, activity: selectedActivity)
                         viewModel.updateDailyGoal(target)

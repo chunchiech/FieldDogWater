@@ -298,4 +298,65 @@ struct FieldDogWaterTests {
         #expect(StoreKitManager.lifetimeID == "com.fielddogwater.premium.lifetime")
         #expect(StoreKitManager.allProductIDs.count == 3)
     }
+    
+    // MARK: - 13. Localization Models & Display Names Tests
+    
+    @Test func testLocalizedEntityDisplayNames() async throws {
+        let yellowDog = DogCatalog.defaultYellowDog
+        #expect(!yellowDog.displayName.isEmpty)
+        #expect(!yellowDog.displayDescription.isEmpty)
+        #expect(yellowDog.englishName == "Wang Chai (Yellow Dog)")
+        
+        let paddyField = FieldCatalog.defaultField
+        #expect(!paddyField.displayName.isEmpty)
+        #expect(!paddyField.displayDescription.isEmpty)
+        #expect(paddyField.englishName == "Morning Paddy Field")
+        
+        let defaultWater = DrinkCatalog.defaultWater
+        #expect(!defaultWater.displayName.isEmpty)
+        #expect(defaultWater.englishName == "Water")
+        
+        let teaCategory = DrinkCategory.tea
+        #expect(!teaCategory.title.isEmpty)
+        
+        let firstDrinkAch = AchievementCatalog.allAchievements.first
+        #expect(firstDrinkAch != nil)
+        #expect(!firstDrinkAch!.displayName.isEmpty)
+        #expect(!firstDrinkAch!.displayDescription.isEmpty)
+        
+        let firstChallenge = ChallengeCatalog.allChallenges.first
+        #expect(firstChallenge != nil)
+        #expect(!firstChallenge!.displayName.isEmpty)
+        #expect(!firstChallenge!.displayDescription.isEmpty)
+    }
+    
+    // MARK: - 14. Localization Semantic Keys Formatting Tests
+    
+    @Test func testLocalizationSemanticKeysAndPluralization() async throws {
+        let streakFormat = String(localized: "unit_streak_days_format")
+        let formattedSingle = String.localizedStringWithFormat(streakFormat, 1)
+        let formattedMultiple = String.localizedStringWithFormat(streakFormat, 7)
+        #expect(!formattedSingle.isEmpty)
+        #expect(!formattedMultiple.isEmpty)
+        
+        let challengeDaysFormat = String(localized: "unit_challenge_days_format")
+        let formattedChallenge = String.localizedStringWithFormat(challengeDaysFormat, 3, 7)
+        #expect(!formattedChallenge.isEmpty)
+        
+        let unlockedFormat = String(localized: "unit_unlocked_count_format")
+        let formattedUnlocked = String.localizedStringWithFormat(unlockedFormat, 5, 12)
+        #expect(!formattedUnlocked.isEmpty)
+        
+        let todayTitle = String(localized: "tab_today")
+        #expect(!todayTitle.isEmpty)
+        
+        let fieldTitle = String(localized: "tab_field")
+        #expect(!fieldTitle.isEmpty)
+        
+        let dogTitle = String(localized: "tab_dogs")
+        #expect(!dogTitle.isEmpty)
+        
+        let statsTitle = String(localized: "tab_statistics")
+        #expect(!statsTitle.isEmpty)
+    }
 }

@@ -33,17 +33,18 @@ public struct CustomDrinkEditorView: View {
     public var body: some View {
         NavigationStack {
             Form {
-                Section(header: Text("飲品名稱與類別")) {
-                    TextField("輸入飲品名稱（例如：阿里山金萱茶）", text: $name)
+                Section(header: Text(LocalizedStringKey("custom_drink_name_label"))) {
+                    TextField(LocalizedStringKey("custom_drink_name_placeholder"), text: $name)
+                        .autocorrectionDisabled()
                     
-                    Picker("所屬分類", selection: $selectedCategory) {
+                    Picker(LocalizedStringKey("custom_drink_category_label"), selection: $selectedCategory) {
                         ForEach(DrinkCategory.allCases.filter { $0 != .custom }) { cat in
-                            Text(cat.rawValue).tag(cat)
+                            Text(cat.title).tag(cat)
                         }
                     }
                 }
                 
-                Section(header: Text("選擇圖示")) {
+                Section(header: Text(LocalizedStringKey("custom_drink_icon_label"))) {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 12) {
                             ForEach(availableIcons, id: \.self) { icon in
@@ -67,10 +68,10 @@ public struct CustomDrinkEditorView: View {
                     }
                 }
                 
-                Section(header: Text("補水係數估算")) {
+                Section(header: Text(LocalizedStringKey("custom_drink_coefficient_label"))) {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text("補水效率")
+                            Text(LocalizedStringKey("custom_drink_coefficient_label"))
                             Spacer()
                             Text(String(format: "%.2f (%.0f%%)", hydrationCoefficient, hydrationCoefficient * 100))
                                 .font(.headline.weight(.bold))
@@ -80,20 +81,20 @@ public struct CustomDrinkEditorView: View {
                         Slider(value: $hydrationCoefficient, in: 0.50...1.0, step: 0.05)
                             .tint(AppTheme.waterBlue)
                         
-                        Text("例如：每喝 100ml 此飲品，將計算為 \(Int(100 * hydrationCoefficient))ml 有效補水量。")
+                        Text(LocalizedStringKey("custom_drink_coefficient_desc"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
                 }
             }
-            .navigationTitle("新增自訂飲品")
+            .navigationTitle(LocalizedStringKey("custom_drink_add_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button(LocalizedStringKey("btn_cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("儲存") {
+                    Button(LocalizedStringKey("btn_save")) {
                         if !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             AppHaptics.tap()
                             viewModel.addCustomDrink(

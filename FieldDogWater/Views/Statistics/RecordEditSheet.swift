@@ -29,31 +29,31 @@ public struct RecordEditSheet: View {
     public var body: some View {
         NavigationStack {
             Form {
-                Section(header: Text("飲水量")) {
+                Section(header: Text(LocalizedStringKey("record_amount_label"))) {
                     HStack {
-                        TextField("毫升", text: $amountText)
+                        TextField(LocalizedStringKey("unit_ml"), text: $amountText)
                             .keyboardType(.numberPad)
                             .font(.title3.weight(.bold))
-                        Text("ml")
+                        Text(LocalizedStringKey("unit_ml"))
                             .foregroundStyle(.secondary)
                     }
                 }
                 
-                Section(header: Text("飲品種類")) {
-                    Picker("選擇飲品", selection: $selectedDrinkID) {
+                Section(header: Text(LocalizedStringKey("record_drink_type"))) {
+                    Picker(LocalizedStringKey("record_drink_type"), selection: $selectedDrinkID) {
                         ForEach(DrinkCatalog.allDrinks) { drink in
                             HStack {
                                 Image(systemName: drink.icon)
-                                Text(drink.name)
+                                Text(drink.displayName)
                             }
                             .tag(drink.id)
                         }
                     }
                 }
                 
-                Section(header: Text("時間與備註")) {
-                    DatePicker("時間", selection: $recordDate, displayedComponents: [.date, .hourAndMinute])
-                    TextField("備註", text: $note)
+                Section(header: Text(LocalizedStringKey("record_time_label"))) {
+                    DatePicker(LocalizedStringKey("record_time_label"), selection: $recordDate, displayedComponents: [.date, .hourAndMinute])
+                    TextField(LocalizedStringKey("record_note_placeholder"), text: $note)
                 }
                 
                 Section {
@@ -64,20 +64,20 @@ public struct RecordEditSheet: View {
                     } label: {
                         HStack {
                             Spacer()
-                            Text("刪除此筆記錄")
+                            Text(LocalizedStringKey("record_delete_button"))
                             Spacer()
                         }
                     }
                 }
             }
-            .navigationTitle("編輯飲水記錄")
+            .navigationTitle(LocalizedStringKey("record_edit_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button(LocalizedStringKey("btn_cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("儲存") {
+                    Button(LocalizedStringKey("btn_save")) {
                         if let amount = Double(amountText), amount > 0 {
                             AppHaptics.tap()
                             viewModel.updateRecord(

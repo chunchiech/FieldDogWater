@@ -19,8 +19,8 @@ public struct AchievementsView: View {
                 let totalCount = AchievementCatalog.allAchievements.count
                 
                 CountrysideHeaderCard(
-                    title: "成就徽章牆",
-                    subtitle: "已解鎖 \(unlockedCount) / \(totalCount)",
+                    title: String(localized: "achievements_nav_title"),
+                    subtitle: String.localizedStringWithFormat(String(localized: "unit_unlocked_count_format"), unlockedCount, totalCount),
                     icon: "medal.fill"
                 ) {
                     VStack(alignment: .leading, spacing: 8) {
@@ -37,7 +37,7 @@ public struct AchievementsView: View {
                         }
                         .frame(height: 10)
                         
-                        Text("每一次堅持補水，都是對健康的肯定。集齊所有田園專屬徽章吧！")
+                        Text(LocalizedStringKey("app_tagline"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -72,12 +72,12 @@ public struct AchievementsView: View {
                             }
                             
                             VStack(spacing: 3) {
-                                Text(ach.name)
+                                Text(ach.displayName)
                                     .font(.subheadline.weight(.bold))
                                     .foregroundStyle(isUnlocked ? Color.primary : Color.secondary)
                                     .lineLimit(1)
                                 
-                                Text(ach.description)
+                                Text(ach.displayDescription)
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                     .multilineTextAlignment(.center)
@@ -98,6 +98,6 @@ public struct AchievementsView: View {
             .padding(.vertical, 16)
         }
         .background(AppTheme.background.ignoresSafeArea())
-        .navigationTitle("成就徽章")
+        .navigationTitle(LocalizedStringKey("achievements_nav_title"))
     }
 }

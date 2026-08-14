@@ -20,10 +20,10 @@ public struct HistoryListView: View {
                     Image(systemName: "drop.triangle")
                         .font(.system(size: 40))
                         .foregroundStyle(.secondary)
-                    Text("目前尚無飲水記錄")
+                    Text(LocalizedStringKey("history_empty"))
                         .font(.headline)
                         .foregroundStyle(.secondary)
-                    Text("點擊今日主頁面的按鈕開始打卡吧！")
+                    Text(LocalizedStringKey("home_no_records_today"))
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                 }
@@ -52,7 +52,7 @@ public struct HistoryListView: View {
                                     
                                     VStack(alignment: .leading, spacing: 2) {
                                         HStack {
-                                            Text(drink.name)
+                                            Text(drink.displayName)
                                                 .font(.body.weight(.semibold))
                                                 .foregroundStyle(.primary)
                                             
@@ -73,7 +73,7 @@ public struct HistoryListView: View {
                                     Spacer()
                                     
                                     VStack(alignment: .trailing, spacing: 2) {
-                                        Text("+\(Int(record.amountML)) ml")
+                                        Text("+\(Int(record.amountML)) \(String(localized: "unit_ml"))")
                                             .font(.body.weight(.bold))
                                             .foregroundStyle(AppTheme.waterBlue)
                                         
@@ -99,7 +99,7 @@ public struct HistoryListView: View {
                 }
             }
         }
-        .navigationTitle("飲水歷史紀錄")
+        .navigationTitle(LocalizedStringKey("history_nav_title"))
         .sheet(item: $editingRecord) { record in
             RecordEditSheet(record: record, viewModel: viewModel)
         }
@@ -118,14 +118,9 @@ public struct HistoryListView: View {
     private func formatSectionHeader(_ date: Date) -> String {
         let calendar = Calendar.current
         if calendar.isDateInToday(date) {
-            return "今天"
-        } else if calendar.isDateInYesterday(date) {
-            return "昨天"
+            return String(localized: "tab_today")
         } else {
-            let formatter = DateFormatter()
-            formatter.locale = Locale(identifier: "zh_Hant")
-            formatter.dateFormat = "M月d日 EEEE"
-            return formatter.string(from: date)
+            return date.formatted(.dateTime.month().day().weekday(.wide))
         }
     }
 }

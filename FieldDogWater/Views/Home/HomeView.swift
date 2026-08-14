@@ -77,7 +77,7 @@ public struct HomeView: View {
                     .foregroundStyle(.secondary)
                 
                 HStack(spacing: 6) {
-                    Text("田野犬喝水")
+                    Text(LocalizedStringKey("app_name"))
                         .font(.title2.weight(.black))
                         .foregroundStyle(.primary)
                     
@@ -95,7 +95,7 @@ public struct HomeView: View {
                     .font(.subheadline)
                     .foregroundStyle(viewModel.currentStreak > 0 ? Color.orange : Color.gray)
                 
-                Text("\(viewModel.currentStreak) 天")
+                Text(String.localizedStringWithFormat(String(localized: "unit_streak_days_format"), viewModel.currentStreak))
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(.primary)
             }
@@ -118,6 +118,7 @@ public struct HomeView: View {
                     .padding(8)
                     .background(Circle().fill(AppTheme.cardSurface))
             }
+            .accessibilityLabel(LocalizedStringKey("accessibility_settings_button"))
             .accessibilityIdentifier("settings_button")
         }
         .padding(.top, 8)
@@ -167,10 +168,11 @@ public struct HomeView: View {
                 .scaleEffect(isDogTapped ? 1.12 : 1.0)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(LocalizedStringKey("accessibility_dog_artwork"))
             
             // Dog Name & Field Stage Label
             HStack(spacing: 8) {
-                Text(viewModel.currentDog.name)
+                Text(viewModel.currentDog.displayName)
                     .font(.headline.weight(.bold))
                     .foregroundStyle(.primary)
                 
@@ -198,7 +200,7 @@ public struct HomeView: View {
                         HStack(spacing: 5) {
                             Image(systemName: drink.icon)
                                 .font(.caption.weight(.bold))
-                            Text(drink.name)
+                            Text(drink.displayName)
                                 .font(.subheadline.weight(.semibold))
                         }
                         .padding(.horizontal, 14)
@@ -233,7 +235,7 @@ public struct HomeView: View {
                 VStack(spacing: 4) {
                     Image(systemName: "slider.horizontal.3")
                         .font(.title3.weight(.bold))
-                    Text("自訂")
+                    Text(LocalizedStringKey("home_btn_custom"))
                         .font(.caption.weight(.bold))
                 }
                 .frame(maxWidth: .infinity)
@@ -246,6 +248,7 @@ public struct HomeView: View {
                 .foregroundStyle(.primary)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(LocalizedStringKey("accessibility_custom_add"))
             .accessibilityIdentifier("quick_add_custom")
         }
     }
@@ -257,7 +260,7 @@ public struct HomeView: View {
             VStack(spacing: 4) {
                 Text("+\(Int(amount))")
                     .font(.headline.weight(.black))
-                Text("ml")
+                Text(LocalizedStringKey("unit_ml"))
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(.secondary)
             }
@@ -275,6 +278,7 @@ public struct HomeView: View {
             .foregroundStyle(AppTheme.waterBlue)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(String.localizedStringWithFormat(String(localized: "accessibility_quick_add_format"), Int(amount)))
         .accessibilityIdentifier("quick_add_\(Int(amount))")
     }
     
@@ -282,14 +286,14 @@ public struct HomeView: View {
     
     private var todayStatusCard: some View {
         CountrysideHeaderCard(
-            title: "今日田野動態",
-            subtitle: "\(viewModel.todayRecords.count) 次飲水",
+            title: String(localized: "home_today_activity"),
+            subtitle: String.localizedStringWithFormat(String(localized: "unit_logs_count_format"), viewModel.todayRecords.count),
             icon: "leaf.fill"
         ) {
             VStack(spacing: 12) {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(viewModel.currentField.name)
+                        Text(viewModel.currentField.displayName)
                             .font(.subheadline.weight(.bold))
                         Text(viewModel.currentFieldStage.description)
                             .font(.caption)
@@ -320,7 +324,7 @@ public struct HomeView: View {
                                     .font(.caption)
                                     .foregroundStyle(Color(hex: drink.colorHex))
                                 
-                                Text(drink.name)
+                                Text(drink.displayName)
                                     .font(.caption.weight(.medium))
                                 
                                 Spacer()
@@ -329,12 +333,17 @@ public struct HomeView: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                 
-                                Text("+\(Int(record.amountML)) ml")
+                                Text("+\(Int(record.amountML)) \(String(localized: "unit_ml"))")
                                     .font(.caption.weight(.bold))
                                     .foregroundStyle(AppTheme.waterBlue)
                             }
                         }
                     }
+                } else {
+                    Text(LocalizedStringKey("home_no_records_today"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, 4)
                 }
             }
         }
@@ -359,11 +368,11 @@ public struct HomeView: View {
                         .font(.system(size: 48))
                         .foregroundStyle(AppTheme.riceGold)
                     
-                    Text("恭喜！今日目標達成！")
+                    Text(LocalizedStringKey("home_celebration_title"))
                         .font(.title2.weight(.black))
                         .foregroundStyle(.primary)
                     
-                    Text("田野已經全部豐收，\(viewModel.currentDog.name) 開心地搖著尾巴為你歡呼！")
+                    Text(LocalizedStringKey("home_celebration_desc"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -373,7 +382,7 @@ public struct HomeView: View {
                         AppHaptics.tap()
                         viewModel.showCelebrationModal = false
                     } label: {
-                        Text("太棒了！繼續加油")
+                        Text(LocalizedStringKey("btn_done"))
                             .font(.headline.weight(.bold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
@@ -409,7 +418,7 @@ public struct HomeView: View {
                         .font(.headline)
                         .foregroundStyle(.white)
                     
-                    Text("成功記錄 +\(Int(viewModel.lastAddedAmount)) ml")
+                    Text(String.localizedStringWithFormat(String(localized: "home_water_added_toast_format"), Int(viewModel.lastAddedAmount)))
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(.white)
                 }
@@ -427,9 +436,6 @@ public struct HomeView: View {
     }
     
     private var todayDateFormatted: String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_Hant")
-        formatter.dateFormat = "M月d日 EEEE"
-        return formatter.string(from: Date())
+        Date.now.formatted(.dateTime.month().day().weekday(.wide))
     }
 }

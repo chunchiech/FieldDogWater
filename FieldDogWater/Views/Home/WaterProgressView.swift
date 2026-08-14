@@ -52,7 +52,7 @@ public struct WaterProgressCircleView: View {
                     .foregroundStyle(Color.primary)
                     .contentTransition(.numericText())
                 
-                Text("/ \(Int(goalML)) ml")
+                Text("/ \(Int(goalML)) \(String(localized: "unit_ml"))")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                 
@@ -73,5 +73,8 @@ public struct WaterProgressCircleView: View {
             }
         }
         .frame(width: size, height: size)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(LocalizedStringKey("accessibility_water_progress"))
+        .accessibilityValue("\(Int(currentML)) of \(Int(goalML)) ml, \(Int((progress * 100).rounded())) percent")
     }
 }

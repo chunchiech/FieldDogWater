@@ -13,6 +13,15 @@ public enum DogRarity: String, CaseIterable, Codable {
     case epic = "史詩"
     case legendary = "傳奇"
     
+    public var title: String {
+        switch self {
+        case .common: return String(localized: "dog_rarity_common")
+        case .rare: return String(localized: "dog_rarity_rare")
+        case .epic: return String(localized: "dog_rarity_epic")
+        case .legendary: return String(localized: "dog_rarity_legendary")
+        }
+    }
+    
     public var badgeColor: Color {
         switch self {
         case .common: return Color.gray
@@ -103,12 +112,12 @@ public enum DogMood: CaseIterable {
     
     public var dialogue: String {
         switch self {
-        case .veryThirsty: return "汪……今天好渴……"
-        case .wakingUp: return "有精神一點了！"
-        case .energizing: return "汪！繼續喝！"
-        case .cheerful: return "今天狀態很好！"
-        case .excited: return "快完成啦！"
-        case .fullyHydrated: return "汪！今天喝飽了！"
+        case .veryThirsty: return String(localized: "dog_mood_very_thirsty")
+        case .wakingUp: return String(localized: "dog_mood_waking_up")
+        case .energizing: return String(localized: "dog_mood_energizing")
+        case .cheerful: return String(localized: "dog_mood_cheerful")
+        case .excited: return String(localized: "dog_mood_excited")
+        case .fullyHydrated: return String(localized: "dog_mood_fully_hydrated")
         }
     }
     
@@ -158,5 +167,16 @@ public struct Dog: Identifiable, Hashable, Codable {
         self.rarity = rarity
         self.premiumRequired = premiumRequired
         self.unlockedByDefault = unlockedByDefault
+    }
+    
+    public var displayName: String {
+        let key = "dog_name_\(id)"
+        let fallback = Locale.current.language.languageCode?.identifier == "en" ? englishName : name
+        return NSLocalizedString(key, value: fallback, comment: "")
+    }
+    
+    public var displayDescription: String {
+        let key = "dog_desc_\(id)"
+        return NSLocalizedString(key, value: description, comment: "")
     }
 }

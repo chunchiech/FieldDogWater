@@ -47,6 +47,17 @@ public struct Achievement: Identifiable, Hashable, Codable {
         self.requiredValue = requiredValue
         self.premiumRequired = premiumRequired
     }
+    
+    public var displayName: String {
+        let key = "ach_name_\(id)"
+        let fallback = Locale.current.language.languageCode?.identifier == "en" ? englishName : name
+        return NSLocalizedString(key, value: fallback, comment: "")
+    }
+    
+    public var displayDescription: String {
+        let key = "ach_desc_\(id)"
+        return NSLocalizedString(key, value: description, comment: "")
+    }
 }
 
 public struct AchievementCatalog {

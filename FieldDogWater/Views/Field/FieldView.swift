@@ -34,7 +34,7 @@ public struct FieldView: View {
                 .padding(.bottom, 32)
             }
             .background(AppTheme.background.ignoresSafeArea())
-            .navigationTitle("田野風光")
+            .navigationTitle(LocalizedStringKey("field_nav_title"))
             .sheet(item: $selectedFieldForDetail) { scene in
                 FieldDetailSheet(
                     scene: scene,
@@ -59,7 +59,7 @@ public struct FieldView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(viewModel.currentField.name)
+                        Text(viewModel.currentField.displayName)
                             .font(.title3.weight(.bold))
                         
                         Text("(\(viewModel.currentFieldStage.stageName))")
@@ -79,7 +79,7 @@ public struct FieldView: View {
                         .font(.title3.weight(.black))
                         .foregroundStyle(AppTheme.paddyGreen)
                     
-                    Text("\(Int(viewModel.todayEffectiveHydrationML)) / \(Int(viewModel.dailyGoalML)) ml")
+                    Text("\(Int(viewModel.todayEffectiveHydrationML)) / \(Int(viewModel.dailyGoalML)) \(String(localized: "unit_ml"))")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -92,8 +92,8 @@ public struct FieldView: View {
     
     private var stageMilestonesCard: some View {
         CountrysideHeaderCard(
-            title: "生長進度階段",
-            subtitle: "喝水澆灌大地",
+            title: String(localized: "field_growth_milestones"),
+            subtitle: String(localized: "app_tagline"),
             icon: "sparkles"
         ) {
             VStack(spacing: 12) {
@@ -153,7 +153,7 @@ public struct FieldView: View {
                     AppHaptics.tap()
                     selectedThemeFilter = nil
                 } label: {
-                    Text("全部田野 (\(FieldCatalog.allFields.count))")
+                    Text("\(String(localized: "dog_filter_all")) (\(FieldCatalog.allFields.count))")
                         .font(.caption.weight(.bold))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
@@ -222,7 +222,7 @@ public struct FieldView: View {
                                 HStack(spacing: 3) {
                                     Image(systemName: "checkmark.circle.fill")
                                         .font(.caption2)
-                                    Text("使用中")
+                                    Text(LocalizedStringKey("field_selected_status"))
                                         .font(.caption2.weight(.bold))
                                 }
                                 .padding(.horizontal, 8)
@@ -234,12 +234,12 @@ public struct FieldView: View {
                         }
                         
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(scene.name)
+                            Text(scene.displayName)
                                 .font(.subheadline.weight(.bold))
                                 .foregroundStyle(.primary)
                                 .lineLimit(1)
                             
-                            Text(scene.description)
+                            Text(scene.displayDescription)
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(2)
@@ -284,7 +284,7 @@ public struct FieldDetailSheet: View {
                     
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
-                            Text(scene.name)
+                            Text(scene.displayName)
                                 .font(.title2.weight(.black))
                             
                             Spacer()
@@ -297,21 +297,9 @@ public struct FieldDetailSheet: View {
                                 .foregroundStyle(AppTheme.paddyGreen)
                         }
                         
-                        Text(scene.description)
+                        Text(scene.displayDescription)
                             .font(.body)
                             .foregroundStyle(.secondary)
-                        
-                        Divider()
-                            .padding(.vertical, 8)
-                        
-                        Text("田野解鎖與特色")
-                            .font(.headline.weight(.bold))
-                        
-                        HStack(spacing: 12) {
-                            featurePill(icon: "sun.max.fill", text: "日出晨光變化")
-                            featurePill(icon: "wind", text: "動態微風漣漪")
-                            featurePill(icon: "sparkles", text: "豐收專屬特效")
-                        }
                     }
                     .padding(.horizontal)
                     
@@ -321,7 +309,7 @@ public struct FieldDetailSheet: View {
                     let isLocked = scene.premiumRequired && !storeManager.isPremiumUnlocked
                     
                     if isCurrent {
-                        Text("✓ 目前正在守護這片田野")
+                        Text(LocalizedStringKey("field_selected_status"))
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(AppTheme.paddyGreen)
                     } else if isLocked {
@@ -331,7 +319,7 @@ public struct FieldDetailSheet: View {
                         } label: {
                             HStack {
                                 Image(systemName: "crown.fill")
-                                Text("解鎖田野風光 (PRO)")
+                                Text(LocalizedStringKey("paywall_subscribe_button"))
                             }
                             .font(.headline.weight(.bold))
                             .foregroundStyle(.white)
@@ -349,7 +337,7 @@ public struct FieldDetailSheet: View {
                             viewModel.selectField(scene.id)
                             dismiss()
                         } label: {
-                            Text("切換為當前田野")
+                            Text(LocalizedStringKey("field_select_button"))
                                 .font(.headline.weight(.bold))
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
@@ -364,30 +352,13 @@ public struct FieldDetailSheet: View {
                 }
                 .padding(.bottom, 24)
             }
-            .navigationTitle("田野詳情")
+            .navigationTitle(scene.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("關閉") { dismiss() }
+                    Button(LocalizedStringKey("btn_close")) { dismiss() }
                 }
             }
         }
-    }
-    
-    private func featurePill(icon: String, text: String) -> some View {
-        VStack(spacing: 4) {
-            Image(systemName: icon)
-                .font(.body)
-                .foregroundStyle(AppTheme.paddyGreen)
-            Text(text)
-                .font(.caption2.weight(.medium))
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(AppTheme.cardSurface)
-        )
     }
 }
