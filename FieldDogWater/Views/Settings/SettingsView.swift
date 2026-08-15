@@ -17,6 +17,8 @@ public struct SettingsView: View {
     @State private var showGoalCalculator = false
     @State private var showCustomDrinkEditor = false
     @State private var showPaywall = false
+    @State private var showPrivacyPolicy = false
+    @State private var showResetDataAlert = false
     
     public var body: some View {
         NavigationStack {
@@ -193,7 +195,21 @@ public struct SettingsView: View {
                     }
                 }
                 
-                // Section 6: About & Privacy
+                // Section 6: Data & Privacy Management
+                Section(header: Text(LocalizedStringKey("settings_section_data_management")), footer: Text(LocalizedStringKey("settings_reset_data_footer")).font(.caption2)) {
+                    Button(role: .destructive) {
+                        showResetDataAlert = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "trash.fill")
+                                .foregroundStyle(Color.red)
+                            Text(LocalizedStringKey("settings_reset_data_button"))
+                                .foregroundStyle(Color.red)
+                        }
+                    }
+                }
+                
+                // Section 7: About & Privacy
                 Section(header: Text(LocalizedStringKey("settings_section_about"))) {
                     HStack {
                         Text(LocalizedStringKey("settings_version_label"))
@@ -202,8 +218,33 @@ public struct SettingsView: View {
                             .foregroundStyle(.secondary)
                     }
                     
-                    Link(String(localized: "settings_terms_of_service"), destination: URL(string: "https://fielddogwater.app/terms")!)
-                    Link(String(localized: "settings_privacy_policy"), destination: URL(string: "https://fielddogwater.app/privacy")!)
+                    Button {
+                        showPrivacyPolicy = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "hand.raised.fill")
+                                .foregroundStyle(AppTheme.paddyGreen)
+                            Text(LocalizedStringKey("settings_privacy_policy"))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    
+                    Link(destination: URL(string: "https://fielddogwater.app/terms")!) {
+                        HStack {
+                            Image(systemName: "doc.text.fill")
+                                .foregroundStyle(AppTheme.waterBlue)
+                            Text(LocalizedStringKey("settings_terms_of_service"))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "arrow.up.right")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                 }
             }
             .navigationTitle(LocalizedStringKey("settings_nav_title"))
@@ -221,6 +262,18 @@ public struct SettingsView: View {
             }
             .sheet(isPresented: $showPaywall) {
                 PremiumPaywallView()
+            }
+            .sheet(isPresented: $showPrivacyPolicy) {
+                PrivacyPolicyView()
+            }
+            .alert(LocalizedStringKey("settings_reset_data_confirm_title"), isPresented: $showResetDataAlert) {
+                Button(LocalizedStringKey("btn_cancel"), role: .cancel) { }
+                Button(LocalizedStringKey("settings_reset_data_button"), role: .destructive) {
+                    AppHaptics.warning()
+                    viewModel.resetAllLocalData()
+                }
+            } message: {
+                Text(LocalizedStringKey("settings_reset_data_confirm_message"))
             }
         }
     }

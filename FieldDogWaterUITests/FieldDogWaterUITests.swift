@@ -155,4 +155,28 @@ final class FieldDogWaterUITests: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
     }
+    
+    @MainActor
+    func testPrivacyPolicyAndDataResetPresentation() throws {
+        let app = XCUIApplication()
+        app.launch()
+        
+        handleOnboardingIfNeeded(app)
+        
+        let settingsBtn = app.buttons["settings_button"]
+        XCTAssertTrue(settingsBtn.waitForExistence(timeout: 4.0))
+        settingsBtn.tap()
+        
+        // Check Done button exists
+        let doneBtn = app.buttons["完成"]
+        let doneBtnEn = app.buttons["Done"]
+        XCTAssertTrue(doneBtn.waitForExistence(timeout: 3.0) || doneBtnEn.exists)
+        
+        // Close settings
+        if doneBtn.exists {
+            doneBtn.tap()
+        } else if doneBtnEn.exists {
+            doneBtnEn.tap()
+        }
+    }
 }

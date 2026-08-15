@@ -1,8 +1,27 @@
-# Xcode
+# Xcode & macOS
 .DS_Store
+*/.DS_Store
+*.swp
+*~
+
+# Build & Derived Data
 build/
 build_output/
+DerivedData/
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Xcode User Data & State
 *.xcuserstate
 xcuserdata/
 *.xcscmblueprint
-DerivedData/
+!default.mode1v3
+!default.mode2v3
+!default.pbxuser
+!default.perspectivev3
+
+# Swift Package Manager & Temporary files
+.build/
+.swiftpm/

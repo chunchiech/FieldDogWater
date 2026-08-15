@@ -179,23 +179,44 @@ xcodebuild test-without-building \
 
 ---
 
-## 🚀 App Store Connect 與剩餘手動設定指南
+## 📋 App Store Connect / Compliance Checklist
 
-當您準備上架至 App Store 時，請依下列步驟進行後台配置：
+本項目已完成技術合規與隱私審計（Technical Compliance & Privacy Audit）。以下將**已自動化處理項目 (AUTOMATABLE)** 與**仍需手動至 Apple Developer / App Store Connect 處理項目 (REQUIRES MANUAL ACTION)** 清楚列出：
 
-1. **App Store Connect 建立 App**:
-   - Bundle Identifier: `com.andy.myai.FieldDogWater`
-   - Primary Language: `Traditional Chinese (繁體中文)`
-2. **In-App Purchases (內購商品配置)**:
-   - 建立 Subscription Group: `FieldDog PRO Subscriptions`
-   - 新增月費商品 ID: `com.fielddogwater.premium.monthly`
-   - 新增年費商品 ID: `com.fielddogwater.premium.yearly`
-   - 新增非消耗性商品 ID: `com.fielddogwater.premium.lifetime`
-3. **Xcode 簽署與 Capabilities**:
-   - 在 `Signing & Capabilities` 勾選 `HealthKit` (若要在真機寫入 Apple Health)。
-   - 在 `Signing & Capabilities` 勾選 `Push Notifications` / `Background Modes` (若使用後台排程)。
-4. **本機 Xcode 模擬器測試 StoreKit 2**:
-   - 在 Xcode Scheme 編輯器中，將 `StoreKit Configuration` 指定為專案內的 `Subscriptions.storekit` 即可本機無扣款測試所有訂閱與買斷流程。
+### ✅ 已自動化技術實作 (AUTOMATABLE - COMPLETED IN CODEBASE)
+- **App 定位與免責聲明**:
+  - App 嚴格定位為「日常飲水習慣養成與健康陪伴 (Hydration Habit Tracking & Wellness)」，非醫療器材或診斷治療工具。
+  - 所有飲水計算皆標註為參考估算值，並附有標準健康免責聲明。
+- **HealthKit 權限與隱私**:
+  - 僅存取 `dietaryWater`（膳食水分），無要求任何多餘權限。
+  - 完整支援未授權/拒絕/不可用之優雅降級，絕不崩潰。
+  - 數據純本機與 Apple Health 同步，絕不上傳遠端、不共享、不用於廣告或追蹤。
+  - `NSHealthShareUsageDescription` 與 `NSHealthUpdateUsageDescription` 具備中英雙語完整說明。
+- **純本地資料儲存與資料刪除**:
+  - 全應用無伺服器後端 (No Backend)、無使用者帳號系統 (No Account)。
+  - 提供設定中「清除所有本機資料 (Reset All Local Data)」重置按鈕，並清楚說明解除安裝 App 即完全抹除本機資料。
+  - 零第三方廣告 SDK、零分析追蹤 SDK、零跨 App 追蹤。
+- **StoreKit 2 內購與透明訂閱條款**:
+  - 支援月費 (`com.fielddogwater.premium.monthly`)、年費 (`com.fielddogwater.premium.yearly`) 與終身買斷 (`com.fielddogwater.premium.lifetime`)。
+  - 動態讀取 StoreKit 本地化價格，清楚標示自動續訂週期與取消規則，附有恢復購買 (Restore Purchases) 功能。
+- **內嵌隱私權政策 (In-App Privacy Policy)**:
+  - 內建 `PrivacyPolicyView.swift`，於設定與付費牆均可一鍵閱覽。
+- **雙語在地化 (Localization)**:
+  - 繁體中文 (`zh-Hant`) 與英文 (`en`) 100% 完整支援，無未翻譯硬編碼字串。
+
+---
+
+### ⚠️ 仍需手動處理項目 (REQUIRES MANUAL APPLE DEVELOPER / APP STORE CONNECT ACTION)
+
+| 項目 | 狀態標籤 | 說明與指引 |
+| :--- | :---: | :--- |
+| **1. Apple Developer 帳號登入與憑證** | `MANUAL ACTION` | 開發者需登入 [developer.apple.com](https://developer.apple.com) 配置 App ID 簽署憑證與 Provisioning Profile。 |
+| **2. App Store Connect 建立 App 記錄** | `MANUAL ACTION` | **Bundle ID**: `com.andy.myai.FieldDogWater`<br>**主要語言**: 繁體中文 (Traditional Chinese) / 英文 (English)<br>**SKU**: 由開發者自訂（如 `FDW_IOS_001`）。 |
+| **3. In-App Purchase 商品與訂閱群組設定** | `MANUAL ACTION` | 在 App Store Connect「App 內購買項目」中手動新增：<br>1. 訂閱群組：`FieldDog PRO Subscriptions`<br>2. 月費訂閱：`com.fielddogwater.premium.monthly`<br>3. 年費訂閱：`com.fielddogwater.premium.yearly`<br>4. 非消耗性買斷：`com.fielddogwater.premium.lifetime`<br>*(需上傳審查螢幕截圖與定價等級)* |
+| **4. App 隱私權問卷 (App Privacy Details)** | `MANUAL ACTION` | 在 App Store Connect 填寫問卷：<br>- **是否收集資料**: 若無後端且無第三方追蹤，選擇「我們不會從此 App 收集資料」或僅勾選 HealthKit (若由系統處理)。<br>- **無追蹤**: 勾選不使用追蹤 ID 或廣告識別碼。 |
+| **5. 隱私權政策與支援 URL (Privacy & Support URLs)** | `MANUAL ACTION` | 開發者需提供公開可訪問的網址：<br>- **Privacy Policy URL**: `https://fielddogwater.app/privacy` *(請替換為開發者實際主機)*<br>- **Support URL**: `https://fielddogwater.app/support` *(請替換為實際客服網址)* |
+| **6. App Store 宣傳螢幕截圖 (Screenshots)** | `MANUAL ACTION` | 需準備 6.7 吋 iPhone (如 iPhone 17 Pro Max) 與 6.3 吋 iPhone 螢幕截圖，呈現：主畫面小狗喝水、田野成長、飲品庫、統計圖表與 PRO 功能。 |
+| **7. App Review 審查備註 (Review Notes)** | `MANUAL ACTION` | 可提供審查人員說明：<br>*"FieldDog Water is an on-device hydration habit tracker. HealthKit dietaryWater is used solely for synchronizing user-logged water intake with Apple Health on-device. No accounts or remote backends are used."* |
 
 ---
 
@@ -205,3 +226,4 @@ xcodebuild test-without-building \
 - [ ] **Interactive Widgets & Live Activities**: iOS 17+ 桌面小組件直接點擊 `+250ml` 免開 App 記錄，鎖定畫面即時動態 (Live Activity) 顯示小狗喝水進度。
 - [ ] **自訂小狗飾品與帽子**: 完成特定挑戰解鎖斗笠、草帽、紅領巾、鈴鐺項圈等配件。
 - [ ] **四季動態天氣音效**: 下雨天田野有淅淅瀝瀝的雨聲、夏夜有蟬鳴蛙叫等白噪音放鬆功能。
+

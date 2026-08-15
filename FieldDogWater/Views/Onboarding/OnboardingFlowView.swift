@@ -257,8 +257,8 @@ public struct OnboardingFlowView: View {
             }
             
             VStack(alignment: .leading, spacing: 12) {
-                onboardingFeatureRow(icon: "lock.shield.fill", color: AppTheme.freshSprout, title: "100% Privacy", desc: "All data stays on device")
-                onboardingFeatureRow(icon: "arrow.triangle.2.circlepath", color: AppTheme.waterBlue, title: "Sync", desc: "Keep Apple Health in sync")
+                onboardingFeatureRow(icon: "lock.shield.fill", color: AppTheme.freshSprout, title: String(localized: "onboarding_privacy_title", defaultValue: "100% 本機隱私"), desc: String(localized: "onboarding_privacy_desc", defaultValue: "所有資料僅儲存在本機裝置"))
+                onboardingFeatureRow(icon: "arrow.triangle.2.circlepath", color: AppTheme.waterBlue, title: String(localized: "onboarding_sync_title", defaultValue: "健康數據同步"), desc: String(localized: "onboarding_sync_desc", defaultValue: "與 Apple Health 飲水紀錄同步"))
                 
                 Toggle(LocalizedStringKey("onboarding_health_enable"), isOn: $enableHealthKit)
                     .padding(.top, 8)
@@ -304,7 +304,7 @@ public struct OnboardingFlowView: View {
                                     .font(.subheadline.weight(.bold))
                                     .foregroundStyle(.primary)
                                 
-                                Text(dog.coatColor.rawValue)
+                                Text(dog.coatColor.title)
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                             }

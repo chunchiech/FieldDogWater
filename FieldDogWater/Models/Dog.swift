@@ -53,6 +53,21 @@ public enum DogCoatColor: String, Codable, CaseIterable {
     case cream = "奶油色"
     case tigerStripe = "虎斑"
     
+    public var title: String {
+        switch self {
+        case .yellow: return String(localized: "coat_color_yellow", defaultValue: "黃毛")
+        case .black: return String(localized: "coat_color_black", defaultValue: "黑毛")
+        case .white: return String(localized: "coat_color_white", defaultValue: "白毛")
+        case .spotted: return String(localized: "coat_color_spotted", defaultValue: "花斑")
+        case .yellowWhite: return String(localized: "coat_color_yellow_white", defaultValue: "黃白相間")
+        case .blackBack: return String(localized: "coat_color_black_back", defaultValue: "黑背黃身")
+        case .redBrown: return String(localized: "coat_color_red_brown", defaultValue: "赤褐")
+        case .grayWolf: return String(localized: "coat_color_gray_wolf", defaultValue: "灰狼色")
+        case .cream: return String(localized: "coat_color_cream", defaultValue: "奶油色")
+        case .tigerStripe: return String(localized: "coat_color_tiger_stripe", defaultValue: "虎斑")
+        }
+    }
+    
     public var primaryColor: Color {
         switch self {
         case .yellow: return Color(red: 0.90, green: 0.65, blue: 0.30)
@@ -89,6 +104,15 @@ public enum DogEarType: String, Codable, CaseIterable {
     case floppy = "垂耳"
     case semiPrick = "半折耳"
     case round = "圓耳"
+    
+    public var title: String {
+        switch self {
+        case .prick: return String(localized: "ear_type_prick", defaultValue: "直立耳")
+        case .floppy: return String(localized: "ear_type_floppy", defaultValue: "垂耳")
+        case .semiPrick: return String(localized: "ear_type_semi_prick", defaultValue: "半折耳")
+        case .round: return String(localized: "ear_type_round", defaultValue: "圓耳")
+        }
+    }
 }
 
 public enum DogMood: CaseIterable {

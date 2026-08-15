@@ -2620,18 +2620,17 @@
       }
     },
     "calculator_disclaimer": {
-      "comment": "Calculator disclaimer",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "※ This calculation is for general health reference only and does not substitute medical advice. If you have specific medical conditions or fluid restrictions, please follow your physician's guidance."
+            "value": "※ This calculation is a general hydration estimate for habit tracking and wellness. Individual hydration needs vary based on factors such as activity, environment, diet, and health conditions. Consult a healthcare professional if you have health concerns."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "※ 本計算結果僅供日常健康參考，不能替代專業醫療建議。如您有腎臟病、心臟病或醫生指示限制飲水者，請遵循醫師指示。"
+            "value": "※ 本計算結果僅為日常飲水習慣養成與健康參考之估算值，非醫療建議。個人水分需求受運動量、環境氣候、飲食習慣及健康狀況等因素影響。如有特殊健康狀況或醫療限制，請諮詢專業醫療人員。"
           }
         }
       }
@@ -5352,6 +5351,806 @@
           "stringUnit": {
             "state": "translated",
             "value": "創造並記錄了自己的第一杯專屬自訂飲品！"
+          }
+        }
+      }
+    },
+    "privacy_policy_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱私權政策"
+          }
+        }
+      }
+    },
+    "privacy_policy_last_updated": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last Updated: August 2026 · FieldDog Water"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後更新：2026 年 8 月 · 田野犬喝水"
+          }
+        }
+      }
+    },
+    "privacy_policy_nav_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱私權政策"
+          }
+        }
+      }
+    },
+    "privacy_section_overview_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overview & Positioning"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "總覽與產品定位"
+          }
+        }
+      }
+    },
+    "privacy_section_overview_body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FieldDog Water is a hydration habit tracking and wellness companion designed to help you stay hydrated with delight. FieldDog Water is not a medical device, does not provide medical diagnoses or treatments, and does not replace professional medical advice. All hydration targets and calculations are general estimates for daily wellness habit formation."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「田野犬喝水」是一款專注於日常飲水習慣養成與健康陪伴的 App。本應用程式非醫療器材，不提供醫療診斷或治療建議，亦無法取代專業醫療諮詢。所有飲水目標與數據計算皆為日常健康習慣養成之參考估算值。"
+          }
+        }
+      }
+    },
+    "privacy_section_storage_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On-Device Local Data Storage"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本機資料儲存與無後端架構"
+          }
+        }
+      }
+    },
+    "privacy_section_storage_body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All your personal hydration data—including drink intake logs, timestamps, customized drink recipes, selected dogs, fields, streaks, achievements, and optional body weight/activity levels—is stored strictly on your local device using Apple SwiftData. We operate no backend servers and do not require user accounts or logins."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的所有個人飲水數據（包括飲水紀錄、時間戳記、自訂飲品配方、所選狗狗、田野、連續天數、成就以及選填的體重/活動量）皆透過 Apple SwiftData 嚴格儲存於您的本機裝置中。我們不架設任何後端伺服器，亦無須註冊帳號或登入。"
+          }
+        }
+      }
+    },
+    "privacy_section_healthkit_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health (HealthKit) Integration"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health (HealthKit) 整合"
+          }
+        }
+      }
+    },
+    "privacy_section_healthkit_body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you grant permission, FieldDog Water reads and writes dietary water intake to Apple Health to synchronize your hydration progress. We do not access any other health data categories. HealthKit data is never uploaded to remote servers, never shared with third parties, and never used for advertising, marketing, or data mining."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若您授權同意，田野犬喝水將讀取並寫入膳食水分（Dietary Water）至 Apple 健康以同步您的日常飲水進度。我們絕不存取其他健康資料類型。HealthKit 數據絕不上傳至任何外部伺服器，不與第三方分享，亦絕不用於廣告、行銷或數據探勘。"
+          }
+        }
+      }
+    },
+    "privacy_section_notifications_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local Notifications"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本機推播提醒"
+          }
+        }
+      }
+    },
+    "privacy_section_notifications_body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hydration reminders are scheduled purely locally on your device via Apple UserNotifications. No remote notification server is used. You can customize reminder schedules or disable notifications completely anytime in Settings."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飲水提醒皆由 Apple UserNotifications 於本機端排程發送，無須經過任何遠端推播伺服器。您可隨時於設定中自訂提醒時段或完全關閉提醒。"
+          }
+        }
+      }
+    },
+    "privacy_section_storekit_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In-App Purchases & Subscriptions"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 內購買與訂閱服務"
+          }
+        }
+      }
+    },
+    "privacy_section_storekit_body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All purchases for FieldDog PRO (Monthly, Yearly, Lifetime) are processed securely through Apple StoreKit. We do not receive, process, or store your payment details, credit cards, or Apple ID credentials. Subscriptions renew automatically unless cancelled at least 24 hours prior to the renewal date in your App Store Account Settings."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有田野犬 PRO 購買項目（月費訂閱、年費訂閱、終身買斷）皆透過 Apple StoreKit 安全處理。我們絕不會接收、處理或儲存您的支付資訊、信用卡號或 Apple ID 憑證。自動續訂項目可隨時於 App Store 帳號設定中管理與取消。"
+          }
+        }
+      }
+    },
+    "privacy_section_tracking_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero Tracking & Zero Third-Party SDKs"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "零追蹤與無第三方 SDK"
+          }
+        }
+      }
+    },
+    "privacy_section_tracking_body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FieldDog Water contains zero third-party tracking libraries, advertising SDKs, or analytics trackers. We do not track your activity across other apps or websites, and we never sell your personal information."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "田野犬喝水絕不包含任何第三方追蹤程式庫、廣告 SDK 或分析追蹤器。我們絕不跨應用程式或跨網站追蹤您的行為，亦絕不販售您的個人資料。"
+          }
+        }
+      }
+    },
+    "privacy_section_deletion_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data Retention & Deletion"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "資料保留與刪除權利"
+          }
+        }
+      }
+    },
+    "privacy_section_deletion_body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have complete control over your data. You can clear all local hydration records, custom drinks, and progress at any time using the Reset All Local Data button in Settings. Uninstalling the app removes all locally stored data from your device."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您對自己的資料擁有完整主控權。您可隨時在 App 設定中使用「清除所有本機資料」按鈕重置所有紀錄與進度。直接解除安裝 App 亦會從您的裝置中清除所有本機儲存資料。"
+          }
+        }
+      }
+    },
+    "privacy_section_contact_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact Information"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聯絡我們"
+          }
+        }
+      }
+    },
+    "privacy_section_contact_body": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you have any questions or privacy inquiries, please contact: support@fielddogwater.app (Support URL: https://fielddogwater.app/support)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若您對本隱私權政策有任何疑問，歡迎聯絡開發團隊：support@fielddogwater.app（網站：https://fielddogwater.app/support）"
+          }
+        }
+      }
+    },
+    "settings_section_data_management": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data & Privacy Management"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "資料與隱私管理"
+          }
+        }
+      }
+    },
+    "settings_reset_data_button": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset All Local Data"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除所有本機資料"
+          }
+        }
+      }
+    },
+    "settings_reset_data_footer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clearing data will remove all hydration records and custom drinks on this device. Your Apple StoreKit PRO purchases and Apple Health data will remain intact."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除資料將會重置此裝置上的所有飲水紀錄、自訂飲品與進度。您的 Apple StoreKit PRO 購買權限與 Apple 健康數據不會受到影響。"
+          }
+        }
+      }
+    },
+    "settings_reset_data_confirm_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset All Local Data?"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確定清除所有本機資料？"
+          }
+        }
+      }
+    },
+    "settings_reset_data_confirm_message": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This action cannot be undone. All daily records, streaks, custom drinks, and achievements stored on this device will be reset."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此操作無法復原。儲存於此裝置的所有飲水紀錄、連續天數、自訂飲品與成就進度將會被重置。"
+          }
+        }
+      }
+    },
+    "paywall_subscription_terms_notice": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscription Details: Payment will be charged to your Apple ID account at confirmation of purchase. Subscriptions automatically renew unless cancelled at least 24 hours before the end of the current period. You can manage and cancel your subscriptions anytime in your App Store Account Settings."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訂閱說明：確認購買後款項將由您的 Apple ID 帳戶支付。訂閱將會自動續訂，除非在當前計費週期結束前至少 24 小時取消。購買後您可隨時前往 App Store 帳號設定管理或取消訂閱。"
+          }
+        }
+      }
+    },
+    "paywall_yearly_subtext": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renews yearly · Cancel anytime"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每年自動續訂 · 可隨時取消"
+          }
+        }
+      }
+    },
+    "paywall_monthly_subtext": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renews monthly · Cancel anytime"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月自動續訂 · 可隨時取消"
+          }
+        }
+      }
+    },
+    "paywall_lifetime_subtext": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-time purchase · Lifetime access"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次性買斷 · 終身享有所有功能"
+          }
+        }
+      }
+    },
+    "paywall_restore_success": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PRO access has been successfully restored!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PRO 權限已成功恢復！"
+          }
+        }
+      }
+    },
+    "paywall_restore_none": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No active purchases or subscriptions found."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未找到有效的購買或訂閱紀錄。"
+          }
+        }
+      }
+    },
+    "paywall_debug_unlocked": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PRO Unlocked (Debug Mode)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PRO 已解鎖 (測試模式)"
+          }
+        }
+      }
+    },
+    "paywall_connecting_store": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting to App Store..."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在連線至 App Store..."
+          }
+        }
+      }
+    },
+    "onboarding_privacy_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100% On-Device Privacy"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100% 本機隱私"
+          }
+        }
+      }
+    },
+    "onboarding_privacy_desc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All data stays strictly on your device"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有資料僅儲存在本機裝置"
+          }
+        }
+      }
+    },
+    "onboarding_sync_title": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health Sync"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple 健康同步"
+          }
+        }
+      }
+    },
+    "onboarding_sync_desc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync dietary water with Apple Health"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "與 Apple Health 飲水紀錄同步"
+          }
+        }
+      }
+    },
+    "coat_color_yellow": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yellow Coat"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黃毛"
+          }
+        }
+      }
+    },
+    "coat_color_black": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black Coat"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑毛"
+          }
+        }
+      }
+    },
+    "coat_color_white": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "White Coat"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白毛"
+          }
+        }
+      }
+    },
+    "coat_color_spotted": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotted"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "花斑"
+          }
+        }
+      }
+    },
+    "coat_color_yellow_white": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yellow & White"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黃白相間"
+          }
+        }
+      }
+    },
+    "coat_color_black_back": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black Saddle"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑背黃身"
+          }
+        }
+      }
+    },
+    "coat_color_red_brown": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reddish Brown"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "赤褐"
+          }
+        }
+      }
+    },
+    "coat_color_gray_wolf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wolf Gray"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灰狼色"
+          }
+        }
+      }
+    },
+    "coat_color_cream": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cream"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "奶油色"
+          }
+        }
+      }
+    },
+    "coat_color_tiger_stripe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brindle"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虎斑"
+          }
+        }
+      }
+    },
+    "ear_type_prick": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prick Ears"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直立耳"
+          }
+        }
+      }
+    },
+    "ear_type_floppy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Floppy Ears"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "垂耳"
+          }
+        }
+      }
+    },
+    "ear_type_semi_prick": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semi-pricked Ears"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半折耳"
+          }
+        }
+      }
+    },
+    "ear_type_round": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round Ears"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圓耳"
           }
         }
       }

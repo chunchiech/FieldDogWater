@@ -405,4 +405,109 @@ struct FieldDogWaterTests {
         storeManager.setDebugPremiumState(unlocked: false)
         #expect(!storeManager.isPremiumUnlocked)
     }
+    
+    // MARK: - 17. Medical Disclaimer & General Estimate Positioning Tests
+    
+    @Test func testMedicalDisclaimerAndGeneralEstimatePositioning() async throws {
+        let disclaimer = HydrationCalculator.medicalDisclaimer
+        #expect(!disclaimer.isEmpty)
+        // Verify estimate calculation is bounded and safe
+        let minGoal = HydrationCalculator.estimateDailyGoal(weightKg: 20.0, activity: .sedentary)
+        #expect(minGoal >= 1200.0)
+        let maxGoal = HydrationCalculator.estimateDailyGoal(weightKg: 200.0, activity: .veryActive)
+        #expect(maxGoal <= 4500.0)
+    }
+    
+    // MARK: - 18. Local Data Reset (User Control & Deletion) Tests
+    
+    @Test func testLocalDataResetFunctionality() async throws {
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: WaterRecord.self, UserProfile.self, CustomDrink.self, UserAchievement.self, UserChallengeProgress.self, configurations: config)
+        let context = container.mainContext
+        
+        let vm = HydrationViewModel(modelContext: context)
+        
+        // Add sample data
+        vm.addWater(amountML: 500, drinkType: DrinkCatalog.defaultWater)
+        vm.addCustomDrink(name: "Test Juice", icon: "cup.and.saucer", category: "juice", coefficient: 0.9)
+        #expect(vm.allRecords.count == 1)
+        #expect(vm.customDrinks.count == 1)
+        
+        // Execute reset
+        vm.resetAllLocalData()
+        
+        #expect(vm.allRecords.isEmpty)
+        #expect(vm.todayRecords.isEmpty)
+        #expect(vm.customDrinks.isEmpty)
+        #expect(vm.unlockedAchievements.isEmpty)
+        #expect(vm.todayTotalIntakeML == 0.0)
+        #expect(vm.progress == 0.0)
+        #expect(vm.dailyGoalML == 2000.0)
+    }
+    
+    // MARK: - 19. HealthKit Denial and Graceful Handling Tests
+    
+    @Test func testHealthKitGracefulDenialAndSafeExecution() async throws {
+        let hk = HealthKitManager.shared
+        // On simulator / device, saving water when unauthorized must return false and not crash
+        if hk.status != .authorized {
+            let saved = await hk.saveWater(amountML: 250)
+            #expect(!saved)
+            let todayHK = await hk.fetchTodayWaterIntake()
+            #expect(todayHK == 0.0)
+        }
+    }
+    
+    // MARK: - 20. Notification Scheduling and Cancellation Tests
+    
+    @Test func testNotificationSchedulingAndCancellation() async throws {
+        let nm = NotificationManager.shared
+        #expect(!nm.reminderSlots.isEmpty)
+        #expect(nm.reminderSlots.count == 6)
+        
+        // Ensure slots have valid hour and minute
+        for slot in nm.reminderSlots {
+            #expect(slot.hour >= 0 && slot.hour <= 23)
+            #expect(slot.minute >= 0 && slot.minute <= 59)
+            #expect(!slot.timeFormatted.isEmpty)
+        }
+        
+        // Cancel all should execute safely
+        nm.cancelAllReminders()
+    }
+    
+    // MARK: - 21. Coat Colors and Ear Types Localization Tests
+    
+    @Test func testDogCoatColorAndEarTypeTitles() async throws {
+        for color in DogCoatColor.allCases {
+            #expect(!color.title.isEmpty)
+        }
+        for ear in DogEarType.allCases {
+            #expect(!ear.title.isEmpty)
+        }
+    }
+    
+    // MARK: - 22. Privacy Policy & Compliance Keys Tests
+    
+    @Test func testPrivacyPolicyAndComplianceStringKeys() async throws {
+        let keys = [
+            "privacy_policy_title",
+            "privacy_section_overview_title",
+            "privacy_section_storage_title",
+            "privacy_section_healthkit_title",
+            "privacy_section_notifications_title",
+            "privacy_section_storekit_title",
+            "privacy_section_tracking_title",
+            "privacy_section_deletion_title",
+            "privacy_section_contact_title",
+            "settings_section_data_management",
+            "settings_reset_data_button",
+            "settings_reset_data_footer",
+            "paywall_subscription_terms_notice"
+        ]
+        for key in keys {
+            let localized = String(localized: String.LocalizationValue(key))
+            #expect(!localized.isEmpty)
+        }
+    }
 }

@@ -15,6 +15,7 @@ public struct PremiumPaywallView: View {
     @State private var selectedProductID: String = StoreKitManager.yearlyID
     @State private var showingAlert = false
     @State private var alertMessage = ""
+    @State private var showPrivacyPolicy = false
     
     public var body: some View {
         NavigationStack {
@@ -65,7 +66,7 @@ public struct PremiumPaywallView: View {
                             title: String(localized: "paywall_plan_yearly"),
                             badge: String(localized: "paywall_best_value_badge"),
                             priceFallback: "NT$ 690 / 年",
-                            subText: String(localized: "paywall_best_value_badge")
+                            subText: String(localized: "paywall_yearly_subtext", defaultValue: "每年自動續訂，可隨時取消")
                         )
                         
                         // Monthly Option
@@ -74,7 +75,7 @@ public struct PremiumPaywallView: View {
                             title: String(localized: "paywall_plan_monthly"),
                             badge: nil,
                             priceFallback: "NT$ 90 / 月",
-                            subText: String(localized: "paywall_terms_note")
+                            subText: String(localized: "paywall_monthly_subtext", defaultValue: "每月自動續訂，可隨時取消")
                         )
                         
                         // Lifetime Option
@@ -83,7 +84,7 @@ public struct PremiumPaywallView: View {
                             title: String(localized: "paywall_plan_lifetime"),
                             badge: String(localized: "paywall_lifetime_badge"),
                             priceFallback: "NT$ 1,690",
-                            subText: String(localized: "paywall_lifetime_badge")
+                            subText: String(localized: "paywall_lifetime_subtext", defaultValue: "一次性買斷，終身享有所有功能")
                         )
                     }
                     
@@ -112,17 +113,27 @@ public struct PremiumPaywallView: View {
                     .accessibilityIdentifier("paywall_purchase_button")
                     .disabled(storeManager.isLoading)
                     
+                    // MARK: - Subscription Terms & Cancellation Notice
+                    VStack(spacing: 6) {
+                        Text(LocalizedStringKey("paywall_subscription_terms_notice"))
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .lineSpacing(2)
+                            .padding(.horizontal, 8)
+                    }
+                    
                     // MARK: - Restore Purchases & Legal Links
-                    VStack(spacing: 8) {
+                    VStack(spacing: 10) {
                         Button {
                             Task {
                                 await storeManager.restorePurchases()
                                 if storeManager.isPremiumUnlocked {
-                                    alertMessage = "PRO Unlocked"
+                                    alertMessage = String(localized: "paywall_restore_success", defaultValue: "PRO 權限已成功恢復！")
                                     showingAlert = true
                                     dismiss()
                                 } else {
-                                    alertMessage = "No purchase found"
+                                    alertMessage = String(localized: "paywall_restore_none", defaultValue: "未找到有效的購買或訂閱紀錄。")
                                     showingAlert = true
                                 }
                             }
@@ -130,18 +141,28 @@ public struct PremiumPaywallView: View {
                             Text(LocalizedStringKey("paywall_restore_button"))
                         }
                         .accessibilityIdentifier("paywall_restore_button")
-                        .font(.footnote)
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(.secondary)
                         
-                        HStack(spacing: 16) {
-                            Link("Terms of Service", destination: URL(string: "https://fielddogwater.app/terms")!)
+                        HStack(spacing: 14) {
+                            Link(destination: URL(string: "https://fielddogwater.app/terms")!) {
+                                Text(LocalizedStringKey("settings_terms_of_service"))
+                                    .underline()
+                            }
+                            
                             Text("·")
-                            Link("Privacy Policy", destination: URL(string: "https://fielddogwater.app/privacy")!)
+                            
+                            Button {
+                                showPrivacyPolicy = true
+                            } label: {
+                                Text(LocalizedStringKey("settings_privacy_policy"))
+                                    .underline()
+                            }
                         }
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                     }
-                    .padding(.top, 8)
+                    .padding(.top, 4)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 32)
@@ -163,6 +184,9 @@ public struct PremiumPaywallView: View {
                 Button(LocalizedStringKey("btn_confirm"), role: .cancel) { }
             } message: {
                 Text(alertMessage)
+            }
+            .sheet(isPresented: $showPrivacyPolicy) {
+                PrivacyPolicyView()
             }
         }
     }
@@ -248,13 +272,13 @@ public struct PremiumPaywallView: View {
         guard let product = storeManager.products.first(where: { $0.id == selectedProductID }) else {
             #if DEBUG
             storeManager.setDebugPremiumState(unlocked: true)
-            alertMessage = "PRO Unlocked (Debug)"
+            alertMessage = String(localized: "paywall_debug_unlocked", defaultValue: "PRO 已解鎖 (測試模式)")
             showingAlert = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                 dismiss()
             }
             #else
-            alertMessage = "Connecting to App Store..."
+            alertMessage = String(localized: "paywall_connecting_store", defaultValue: "正在連線至 App Store...")
             showingAlert = true
             #endif
             return

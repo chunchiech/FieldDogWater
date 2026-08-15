@@ -372,6 +372,45 @@ public final class HydrationViewModel: ObservableObject {
         }
     }
     
+    // MARK: - Data Management & Local Reset
+    
+    public func resetAllLocalData() {
+        guard let context = modelContext else { return }
+        
+        // Delete all water records
+        for record in allRecords {
+            context.delete(record)
+        }
+        
+        // Delete all custom drinks
+        for custom in customDrinks {
+            context.delete(custom)
+        }
+        
+        // Delete all achievements & challenges
+        for ach in unlockedAchievements {
+            context.delete(ach)
+        }
+        for chal in challengeProgressList {
+            context.delete(chal)
+        }
+        
+        // Reset user profile to defaults
+        if let profile = userProfile {
+            profile.dailyGoalML = 2000.0
+            profile.dogID = DogCatalog.defaultYellowDog.id
+            profile.fieldID = FieldCatalog.defaultField.id
+            profile.currentStreak = 0
+            profile.longestStreak = 0
+            profile.weightKg = 60.0
+            profile.healthKitEnabled = false
+            profile.notificationsEnabled = true
+        }
+        
+        try? context.save()
+        fetchAllData(context: context)
+    }
+    
     // MARK: - Watch Sync
     
     private func syncWithWatch() {
