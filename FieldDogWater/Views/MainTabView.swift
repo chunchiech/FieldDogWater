@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 public struct MainTabView: View {
     @StateObject var viewModel = HydrationViewModel()

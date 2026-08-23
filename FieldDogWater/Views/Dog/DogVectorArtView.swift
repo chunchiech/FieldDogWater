@@ -221,20 +221,20 @@ public struct DogVectorArtView: View {
     private var earsView: some View {
         HStack(spacing: size * 0.22) {
             // Left Ear
-            earShape(isLeft: true)
+            EarShape(earType: dog.earType)
                 .fill(dog.coatColor.primaryColor)
                 .overlay(
-                    earInnerShape(isLeft: true)
+                    EarShape(earType: dog.earType, scale: 0.6)
                         .fill(Color.pink.opacity(0.25))
                 )
                 .frame(width: size * 0.14, height: size * 0.20)
                 .rotationEffect(earAngle(isLeft: true))
             
             // Right Ear
-            earShape(isLeft: false)
+            EarShape(earType: dog.earType)
                 .fill(dog.coatColor.primaryColor)
                 .overlay(
-                    earInnerShape(isLeft: false)
+                    EarShape(earType: dog.earType, scale: 0.6)
                         .fill(Color.pink.opacity(0.25))
                 )
                 .frame(width: size * 0.14, height: size * 0.20)
@@ -253,28 +253,6 @@ public struct DogVectorArtView: View {
             return .degrees(isLeft ? -10 : 10)
         case .excited, .fullyHydrated:
             return .degrees(isLeft ? -5 : 5) // Perked up high
-        }
-    }
-    
-    private func earShape(isLeft: Bool) -> some Shape {
-        switch dog.earType {
-        case .prick:
-            return AnyShape(PrickEarShape())
-        case .floppy:
-            return AnyShape(FloppyEarShape())
-        case .semiPrick, .round:
-            return AnyShape(SemiPrickEarShape())
-        }
-    }
-    
-    private func earInnerShape(isLeft: Bool) -> some Shape {
-        switch dog.earType {
-        case .prick:
-            return AnyShape(PrickEarShape(scale: 0.6))
-        case .floppy:
-            return AnyShape(FloppyEarShape(scale: 0.6))
-        case .semiPrick, .round:
-            return AnyShape(SemiPrickEarShape(scale: 0.6))
         }
     }
     
@@ -530,15 +508,19 @@ struct SemiPrickEarShape: Shape {
     }
 }
 
-struct AnyShape: Shape {
-    private let pathClosure: (CGRect) -> Path
-    
-    init<S: Shape>(_ shape: S) {
-        pathClosure = { rect in shape.path(in: rect) }
-    }
+struct EarShape: Shape {
+    let earType: DogEarType
+    var scale: CGFloat = 1.0
     
     func path(in rect: CGRect) -> Path {
-        pathClosure(rect)
+        switch earType {
+        case .prick:
+            return PrickEarShape(scale: scale).path(in: rect)
+        case .floppy:
+            return FloppyEarShape(scale: scale).path(in: rect)
+        case .semiPrick, .round:
+            return SemiPrickEarShape(scale: scale).path(in: rect)
+        }
     }
 }
 
