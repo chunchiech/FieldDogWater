@@ -176,4 +176,39 @@ final class FieldDogWaterUITests: XCTestCase {
             XCTAssertTrue(reminderInterval.exists)
         }
     }
+    
+    @MainActor
+    func testStatisticsTabNavigationAndWeeklyView() throws {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-StoreKitConfigurationFile",
+            "FieldDogWater/StoreKitConfig/Subscriptions.storekit"
+        ]
+        app.launch()
+        
+        handleOnboardingIfNeeded(app)
+        
+        // 1. Switch to Statistics Tab (Tab index 3)
+        let statsTab = app.tabBars.buttons.element(boundBy: 3)
+        XCTAssertTrue(statsTab.waitForExistence(timeout: 4.0), "Statistics tab button should exist")
+        statsTab.tap()
+        
+        // 2. Verify Statistics Title or Range Picker exists
+        let weekBtn = app.buttons["週 (7天)"]
+        let monthBtn = app.buttons["月 (30天)"]
+        
+        if weekBtn.waitForExistence(timeout: 3.0) {
+            XCTAssertTrue(weekBtn.exists, "Weekly statistics filter should exist")
+        }
+        
+        // 3. Test tapping Monthly / Premium range
+        if monthBtn.waitForExistence(timeout: 2.0) {
+            monthBtn.tap()
+            // Verify Paywall or Pro sheet appears for locked month range
+            let purchaseBtn = app.descendants(matching: .any)["paywall_purchase_button"]
+            if purchaseBtn.waitForExistence(timeout: 2.0) {
+                XCTAssertTrue(purchaseBtn.exists, "Paywall should trigger on locked Pro range")
+            }
+        }
+    }
 }

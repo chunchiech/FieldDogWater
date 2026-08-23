@@ -21,13 +21,16 @@ public struct StatisticsView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    // MARK: - Time Range Picker
+                    // MARK: - Companion Mascot & Pastoral Growth Summary
+                    pastoralSummaryBanner
+                    
+                    // MARK: - Time Range Picker (Week / Month / All)
                     rangePickerSection
                     
                     // MARK: - Quick Navigation Hub (History, Challenges, Achievements)
                     quickNavHub
                     
-                    // MARK: - Key Metric Overview Cards
+                    // MARK: - Key Metric Overview Cards (Avg, Goal Rate, Streaks, Highest)
                     keyMetricsGrid
                     
                     // MARK: - Hydration Bar Chart (Swift Charts)
@@ -35,6 +38,14 @@ public struct StatisticsView: View {
                     
                     // MARK: - Drink Category Distribution Chart
                     drinkDistributionCard
+                    
+                    // MARK: - Non-Medical Disclaimer Footer
+                    Text(LocalizedStringKey("stats_medical_footer"))
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary.opacity(0.8))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 4)
                 }
                 .padding(.horizontal, 18)
                 .padding(.bottom, 32)
@@ -57,6 +68,57 @@ public struct StatisticsView: View {
                 }
             }
         }
+    }
+    
+    // MARK: - Companion Mascot & Field Growth Banner
+    
+    private var pastoralSummaryBanner: some View {
+        let reached = statsVM.completedDaysCount(records: viewModel.allRecords, dailyGoalML: viewModel.dailyGoalML, range: statsVM.selectedRange)
+        let total = statsVM.totalDaysCount(range: statsVM.selectedRange)
+        let growth = statsVM.fieldGrowthContribution(records: viewModel.allRecords, dailyGoalML: viewModel.dailyGoalML, range: statsVM.selectedRange)
+        
+        return HStack(spacing: 16) {
+            DogVisualView(
+                dog: viewModel.currentDog,
+                mood: viewModel.currentDogMood,
+                size: 72,
+                isAnimated: true
+            )
+            
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 6) {
+                    Text(LocalizedStringKey("stats_companion_cheer_title"))
+                        .font(.headline.weight(.black))
+                        .foregroundStyle(.primary)
+                    
+                    Text("(\(viewModel.currentDog.displayName))")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(AppTheme.paddyGreen)
+                }
+                
+                Text(String.localizedStringWithFormat(String(localized: "stats_period_summary_format", defaultValue: "本週期達標 %lld / %lld 天"), reached, total))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                
+                HStack(spacing: 4) {
+                    Image(systemName: "leaf.fill")
+                        .font(.caption2)
+                        .foregroundStyle(AppTheme.freshSprout)
+                    
+                    Text(String.localizedStringWithFormat(String(localized: "stats_field_growth_impact_format", defaultValue: "🌱 田野成長貢獻 +%lld%%"), growth))
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(AppTheme.paddyGreen)
+                }
+            }
+            
+            Spacer()
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(AppTheme.cardSurface)
+                .shadow(color: Color.black.opacity(0.04), radius: 8, y: 3)
+        )
     }
     
     // MARK: - Range Picker
@@ -147,13 +209,21 @@ public struct StatisticsView: View {
     private var keyMetricsGrid: some View {
         let avgIntake = statsVM.averageDailyIntake(records: viewModel.allRecords, range: statsVM.selectedRange)
         let compRate = statsVM.goalCompletionRate(records: viewModel.allRecords, dailyGoalML: viewModel.dailyGoalML, range: statsVM.selectedRange)
-        let totalVolume = viewModel.allRecords.reduce(0.0) { $0 + $1.hydrationAmountML }
+        let streak = statsVM.calculatedStreak(records: viewModel.allRecords, dailyGoalML: viewModel.dailyGoalML)
+        let highestDay = statsVM.highestDailyIntake(records: viewModel.allRecords, range: statsVM.selectedRange)
+        let isPro = storeManager.isPremiumUnlocked
         
         return LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
             metricCard(title: String(localized: "stats_daily_average"), value: "\(Int(avgIntake))", unit: String(localized: "unit_ml"), icon: "drop.fill", color: AppTheme.waterBlue)
             metricCard(title: String(localized: "stats_completion_rate"), value: "\(Int(compRate.rounded()))", unit: "%", icon: "checkmark.circle.fill", color: AppTheme.freshSprout)
-            metricCard(title: String(localized: "stats_completed_days"), value: "\(viewModel.currentStreak)", unit: String(localized: "unit_streak_days_format").replacingOccurrences(of: "%lld ", with: ""), icon: "flame.fill", color: Color.orange)
-            metricCard(title: String(localized: "stats_total_intake"), value: String(format: "%.1f", totalVolume / 1000.0), unit: "L", icon: "waterbottle.fill", color: AppTheme.streamCyan)
+            metricCard(title: String(localized: "stats_current_streak", defaultValue: "目前連續"), value: "\(streak.current)", unit: String(localized: "unit_streak_days_format").replacingOccurrences(of: "%lld ", with: ""), icon: "flame.fill", color: Color.orange)
+            metricCard(title: String(localized: "stats_longest_streak", defaultValue: "最長連續"), value: "\(max(streak.longest, viewModel.userProfile?.longestStreak ?? 0))", unit: String(localized: "unit_streak_days_format").replacingOccurrences(of: "%lld ", with: ""), icon: "trophy.fill", color: AppTheme.riceGold)
+            
+            // Premium Pro Metric Cards (Highest Single Day & Total Volume)
+            if statsVM.selectedRange != .sevenDays || isPro {
+                metricCard(title: String(localized: "stats_highest_single_day", defaultValue: "最高單日"), value: "\(Int(highestDay))", unit: String(localized: "unit_ml"), icon: "star.fill", color: AppTheme.terracotta)
+                metricCard(title: String(localized: "stats_total_intake"), value: String(format: "%.1f", viewModel.allRecords.reduce(0.0) { $0 + $1.hydrationAmountML } / 1000.0), unit: "L", icon: "waterbottle.fill", color: AppTheme.streamCyan)
+            }
         }
     }
     

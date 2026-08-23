@@ -10,25 +10,23 @@ import Charts
 import Combine
 
 public enum StatsTimeRange: String, CaseIterable, Identifiable {
-    case today = "今日"
-    case sevenDays = "7 天"
-    case thirtyDays = "30 天"
+    case sevenDays = "週 (7天)"
+    case thirtyDays = "月 (30天)"
     case lifetime = "全部"
     
     public var id: String { rawValue }
     
     public var title: String {
         switch self {
-        case .today: return String(localized: "stats_range_today")
-        case .sevenDays: return String(localized: "stats_range_7days")
-        case .thirtyDays: return String(localized: "stats_range_30days")
-        case .lifetime: return String(localized: "stats_range_lifetime")
+        case .sevenDays: return String(localized: "stats_range_week", defaultValue: "週 (7天)")
+        case .thirtyDays: return String(localized: "stats_range_month", defaultValue: "月 (30天)")
+        case .lifetime: return String(localized: "stats_range_lifetime", defaultValue: "全部")
         }
     }
     
     public var premiumRequired: Bool {
         switch self {
-        case .today, .sevenDays: return false
+        case .sevenDays: return false
         case .thirtyDays, .lifetime: return true
         }
     }
@@ -65,8 +63,6 @@ public final class StatisticsViewModel: ObservableObject {
         let count: Int
         
         switch range {
-        case .today:
-            count = 1
         case .sevenDays:
             count = 7
         case .thirtyDays:
@@ -96,7 +92,7 @@ public final class StatisticsViewModel: ObservableObject {
         
         return daysToInclude.map { day in
             let amount = map[day] ?? 0.0
-            let formattedStr = (range == .today) ? day.formatted(.dateTime.hour().minute()) : day.formatted(.dateTime.month().day())
+            let formattedStr = day.formatted(.dateTime.month().day())
             return DailyHydrationChartItem(
                 date: day,
                 dateFormatted: formattedStr,
@@ -156,8 +152,6 @@ public final class StatisticsViewModel: ObservableObject {
         let today = calendar.startOfDay(for: Date())
         
         switch range {
-        case .today:
-            return records.filter { calendar.isDateInToday($0.timestamp) }
         case .sevenDays:
             guard let start = calendar.date(byAdding: .day, value: -6, to: today) else { return records }
             return records.filter { $0.timestamp >= start }
@@ -181,5 +175,87 @@ public final class StatisticsViewModel: ObservableObject {
         guard !items.isEmpty else { return 0.0 }
         let completed = items.filter { $0.isGoalReached }.count
         return (Double(completed) / Double(items.count)) * 100.0
+    }
+    
+    public func completedDaysCount(records: [WaterRecord], dailyGoalML: Double, range: StatsTimeRange) -> Int {
+        let items = chartData(records: records, dailyGoalML: dailyGoalML, range: range)
+        return items.filter { $0.isGoalReached }.count
+    }
+    
+    public func totalDaysCount(range: StatsTimeRange) -> Int {
+        switch range {
+        case .sevenDays: return 7
+        case .thirtyDays: return 30
+        case .lifetime: return 30
+        }
+    }
+    
+    public func highestDailyIntake(records: [WaterRecord], range: StatsTimeRange) -> Double {
+        let items = chartData(records: records, dailyGoalML: 2000, range: range)
+        return items.map(\.effectiveML).max() ?? 0.0
+    }
+    
+    public func fieldGrowthContribution(records: [WaterRecord], dailyGoalML: Double, range: StatsTimeRange) -> Int {
+        let reached = completedDaysCount(records: records, dailyGoalML: dailyGoalML, range: range)
+        // Each completed day contributes approx +3.5% to the active field scenery
+        return min(100, reached * 4)
+    }
+    
+    public func calculatedStreak(records: [WaterRecord], dailyGoalML: Double) -> (current: Int, longest: Int) {
+        guard !records.isEmpty else { return (0, 0) }
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        
+        var dailyTotals: [Date: Double] = [:]
+        for r in records {
+            let d = calendar.startOfDay(for: r.timestamp)
+            dailyTotals[d, default: 0.0] += r.hydrationAmountML
+        }
+        
+        // Calculate current streak backwards from today or yesterday
+        var current = 0
+        var checkDate = today
+        
+        let todayAmount = dailyTotals[today] ?? 0.0
+        if todayAmount >= dailyGoalML {
+            current += 1
+            if let yesterday = calendar.date(byAdding: .day, value: -1, to: checkDate) {
+                checkDate = yesterday
+            }
+        } else {
+            // Check if streak was active up to yesterday
+            if let yesterday = calendar.date(byAdding: .day, value: -1, to: today) {
+                checkDate = yesterday
+            }
+        }
+        
+        while let amount = dailyTotals[checkDate], amount >= dailyGoalML {
+            current += 1
+            guard let prev = calendar.date(byAdding: .day, value: -1, to: checkDate) else { break }
+            checkDate = prev
+        }
+        
+        // Calculate longest streak across all recorded days
+        let sortedDays = dailyTotals.keys.sorted()
+        var longest = 0
+        var runningStreak = 0
+        var previousDay: Date? = nil
+        
+        for day in sortedDays {
+            let amount = dailyTotals[day] ?? 0.0
+            if amount >= dailyGoalML {
+                if let prev = previousDay, let diff = calendar.dateComponents([.day], from: prev, to: day).day, diff == 1 {
+                    runningStreak += 1
+                } else {
+                    runningStreak = 1
+                }
+                longest = max(longest, runningStreak)
+            } else {
+                runningStreak = 0
+            }
+            previousDay = day
+        }
+        
+        return (current, max(current, longest))
     }
 }

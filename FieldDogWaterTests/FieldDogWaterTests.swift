@@ -185,7 +185,7 @@ struct FieldDogWaterTests {
         vm.addWater(amountML: 500, drinkType: DrinkCatalog.blackCoffee)
         
         let statsVM = StatisticsViewModel()
-        let distribution = statsVM.drinkDistribution(records: vm.allRecords, range: .today)
+        let distribution = statsVM.drinkDistribution(records: vm.allRecords, range: .sevenDays)
         
         #expect(distribution.count >= 3)
         let totalML = distribution.reduce(0.0) { $0 + $1.totalML }
@@ -588,5 +588,77 @@ struct FieldDogWaterTests {
         #expect(vm.currentDog.id == "dog_black")
         #expect(vm.currentDog.isChibi3DStyle == false)
         #expect(vm.userProfile?.dogID == "dog_black")
+    }
+    
+    // MARK: - 24. Comprehensive Statistics Calculations & Edge Cases
+    
+    @Test func testComprehensiveStatisticsCalculationsAndEdgeCases() async throws {
+        let statsVM = StatisticsViewModel()
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        
+        // 1. Edge Case: Empty Records
+        let emptyRecords: [WaterRecord] = []
+        #expect(statsVM.averageDailyIntake(records: emptyRecords, range: .sevenDays) == 0.0)
+        #expect(statsVM.goalCompletionRate(records: emptyRecords, dailyGoalML: 2000.0, range: .sevenDays) == 0.0)
+        #expect(statsVM.highestDailyIntake(records: emptyRecords, range: .sevenDays) == 0.0)
+        #expect(statsVM.completedDaysCount(records: emptyRecords, dailyGoalML: 2000.0, range: .sevenDays) == 0)
+        #expect(statsVM.fieldGrowthContribution(records: emptyRecords, dailyGoalML: 2000.0, range: .sevenDays) == 0)
+        let emptyStreak = statsVM.calculatedStreak(records: emptyRecords, dailyGoalML: 2000.0)
+        #expect(emptyStreak.current == 0)
+        #expect(emptyStreak.longest == 0)
+        
+        // 2. Synthetic Multi-Day Data Generation
+        var records: [WaterRecord] = []
+        
+        // Day 0 (Today): 2,200 ml (Goal Reached)
+        records.append(WaterRecord(amountML: 1200, timestamp: today.addingTimeInterval(3600 * 9), drinkTypeID: "water", hydrationAmountML: 1200))
+        records.append(WaterRecord(amountML: 1000, timestamp: today.addingTimeInterval(3600 * 14), drinkTypeID: "water", hydrationAmountML: 1000))
+        
+        // Day -1 (Yesterday): 2,500 ml (Goal Reached, Highest Day)
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
+        records.append(WaterRecord(amountML: 2500, timestamp: yesterday.addingTimeInterval(3600 * 10), drinkTypeID: "water", hydrationAmountML: 2500))
+        
+        // Day -2 (2 days ago): 1,500 ml (Goal NOT Reached)
+        let twoDaysAgo = calendar.date(byAdding: .day, value: -2, to: today)!
+        records.append(WaterRecord(amountML: 1500, timestamp: twoDaysAgo.addingTimeInterval(3600 * 11), drinkTypeID: "water", hydrationAmountML: 1500))
+        
+        // Day -3 (3 days ago): 2,000 ml (Goal Reached)
+        let threeDaysAgo = calendar.date(byAdding: .day, value: -3, to: today)!
+        records.append(WaterRecord(amountML: 2000, timestamp: threeDaysAgo.addingTimeInterval(3600 * 12), drinkTypeID: "water", hydrationAmountML: 2000))
+        
+        // 3. Calculation Verifications
+        let chart = statsVM.chartData(records: records, dailyGoalML: 2000.0, range: .sevenDays)
+        #expect(chart.count == 7)
+        
+        // Total across 7 days: 2200 + 2500 + 1500 + 2000 = 8200 ml -> Avg = 8200 / 7 = 1171.42 ml
+        let avg = statsVM.averageDailyIntake(records: records, range: .sevenDays)
+        #expect(abs(avg - (8200.0 / 7.0)) < 0.01)
+        
+        // Highest Daily Intake = 2,500 ml
+        let highest = statsVM.highestDailyIntake(records: records, range: .sevenDays)
+        #expect(highest == 2500.0)
+        
+        // Goal Reached Days Count: 3 days (Today, Yesterday, 3 days ago)
+        let completed = statsVM.completedDaysCount(records: records, dailyGoalML: 2000.0, range: .sevenDays)
+        #expect(completed == 3)
+        
+        // Goal Completion Rate = 3 / 7 * 100 = 42.857%
+        let rate = statsVM.goalCompletionRate(records: records, dailyGoalML: 2000.0, range: .sevenDays)
+        #expect(abs(rate - (3.0 / 7.0 * 100.0)) < 0.01)
+        
+        // Field Growth Contribution = 3 * 4% = 12%
+        let growth = statsVM.fieldGrowthContribution(records: records, dailyGoalML: 2000.0, range: .sevenDays)
+        #expect(growth == 12)
+        
+        // Streak: Today (2200) + Yesterday (2500) = 2 days consecutive
+        let streak = statsVM.calculatedStreak(records: records, dailyGoalML: 2000.0)
+        #expect(streak.current == 2)
+        #expect(streak.longest >= 2)
+        
+        // 4. Free vs Premium Time Range Gating Verification
+        #expect(StatsTimeRange.sevenDays.premiumRequired == false)
+        #expect(StatsTimeRange.thirtyDays.premiumRequired == true)
+        #expect(StatsTimeRange.lifetime.premiumRequired == true)
     }
 }
