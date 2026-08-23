@@ -74,23 +74,44 @@ public struct SettingsView: View {
                 
                 // MARK: - Section 2: Hydration Reminders & Quiet Hours
                 Section(header: Text(LocalizedStringKey("reminder_section_title"))) {
-                    // Toggle Enable/Disable
-                    Toggle(LocalizedStringKey("reminder_enable_label"), isOn: Binding(
-                        get: { notificationManager.notificationsEnabled },
-                        set: { newVal in
-                            notificationManager.notificationsEnabled = newVal
-                            viewModel.setNotificationsEnabled(newVal)
-                            if newVal {
-                                Task {
-                                    _ = await notificationManager.requestAuthorization()
-                                    await notificationManager.scheduleAllReminders(dogName: viewModel.currentDog.displayName)
-                                }
-                            } else {
-                                notificationManager.cancelAllReminders()
-                            }
+                    // Toggle with Dog Companion Preview
+                    HStack(spacing: 12) {
+                        Image("DogReminderAlarm")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 52, height: 52)
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .shadow(color: Color.black.opacity(0.08), radius: 4, y: 2)
+                        
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(LocalizedStringKey("reminder_enable_label"))
+                                .font(.subheadline.weight(.semibold))
+                            Text(notificationManager.nextReminderFormatted)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(AppTheme.paddyGreen)
                         }
-                    ))
-                    .accessibilityIdentifier("reminder_toggle")
+                        
+                        Spacer()
+                        
+                        Toggle("", isOn: Binding(
+                            get: { notificationManager.notificationsEnabled },
+                            set: { newVal in
+                                notificationManager.notificationsEnabled = newVal
+                                viewModel.setNotificationsEnabled(newVal)
+                                if newVal {
+                                    Task {
+                                        _ = await notificationManager.requestAuthorization()
+                                        await notificationManager.scheduleAllReminders(dogName: viewModel.currentDog.displayName)
+                                    }
+                                } else {
+                                    notificationManager.cancelAllReminders()
+                                }
+                            }
+                        ))
+                        .labelsHidden()
+                        .accessibilityIdentifier("reminder_toggle")
+                    }
+                    .padding(.vertical, 2)
                     
                     if notificationManager.notificationsEnabled {
                         // Next Reminder Preview Pill

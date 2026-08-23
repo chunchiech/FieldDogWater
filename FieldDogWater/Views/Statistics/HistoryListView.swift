@@ -17,15 +17,19 @@ public struct HistoryListView: View {
         List {
             if viewModel.allRecords.isEmpty {
                 VStack(spacing: 12) {
-                    Image(systemName: "drop.triangle")
-                        .font(.system(size: 40))
-                        .foregroundStyle(.secondary)
+                    Image("DogHeroHappy")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 90, height: 90)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .shadow(color: Color.black.opacity(0.08), radius: 4, y: 2)
+                    
                     Text(LocalizedStringKey("history_empty"))
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(.primary)
                     Text(LocalizedStringKey("home_no_records_today"))
                         .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 40)

@@ -96,11 +96,12 @@ public struct OnboardingFlowView: View {
     
     private var welcomeStep: some View {
         VStack(spacing: 20) {
-            DogVectorArtView(
-                dog: DogCatalog.defaultYellowDog,
-                mood: .excited,
-                size: 170
-            )
+            Image("DogOnboardingWelcome")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 170, height: 170)
+                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .shadow(color: Color.black.opacity(0.12), radius: 10, y: 5)
             
             VStack(spacing: 8) {
                 Text(LocalizedStringKey("onboarding_welcome_title"))
@@ -159,12 +160,12 @@ public struct OnboardingFlowView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     
-                    Picker(LocalizedStringKey("onboarding_activity_label"), selection: $selectedActivity) {
+                    Picker("", selection: $selectedActivity) {
                         ForEach(ActivityLevel.allCases) { level in
                             Text(level.title).tag(level)
                         }
                     }
-                    .pickerStyle(.menu)
+                    .pickerStyle(.segmented)
                 }
                 
                 let target = HydrationCalculator.estimateDailyGoal(weightKg: weightKg, activity: selectedActivity)
@@ -199,9 +200,12 @@ public struct OnboardingFlowView: View {
     
     private var remindersStep: some View {
         VStack(spacing: 20) {
-            Image(systemName: "bell.badge.fill")
-                .font(.system(size: 48))
-                .foregroundStyle(AppTheme.riceGold)
+            Image("DogReminderAlarm")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 90, height: 90)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .shadow(color: Color.black.opacity(0.08), radius: 6, y: 3)
             
             VStack(spacing: 4) {
                 Text(LocalizedStringKey("onboarding_reminder_title"))

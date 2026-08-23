@@ -54,11 +54,20 @@ public struct DogGalleryView: View {
             icon: "pawprint.fill"
         ) {
             HStack(spacing: 16) {
-                DogVectorArtView(
-                    dog: viewModel.currentDog,
-                    mood: viewModel.currentDogMood,
-                    size: 90
-                )
+                if viewModel.currentDog.id == DogCatalog.defaultYellowDog.id {
+                    Image("DogHeroHappy")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 90, height: 90)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .shadow(color: Color.black.opacity(0.1), radius: 4, y: 2)
+                } else {
+                    DogVectorArtView(
+                        dog: viewModel.currentDog,
+                        mood: viewModel.currentDogMood,
+                        size: 90
+                    )
+                }
                 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
