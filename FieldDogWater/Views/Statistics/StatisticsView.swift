@@ -84,7 +84,10 @@ public struct StatisticsView: View {
                 Text("\(Int(viewModel.todayEffectiveHydrationML))")
                     .font(.title2.weight(.black))
                     .foregroundStyle(AppTheme.waterBlue)
-                + Text(" / \(Int(viewModel.dailyGoalML)) \(String(localized: "unit_ml"))")
+                + Text(" / \(Int(viewModel.dailyGoalML)) ")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                + Text("unit_ml")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
