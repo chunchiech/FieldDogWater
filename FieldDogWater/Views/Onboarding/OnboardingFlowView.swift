@@ -297,12 +297,12 @@ public struct OnboardingFlowView: View {
                             selectedDogID = dog.id
                         } label: {
                             VStack(spacing: 8) {
-                                Image(dog.assetImageName)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 90, height: 90)
-                                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                                    .shadow(color: Color.black.opacity(0.08), radius: 4, y: 2)
+                                DogVisualView(
+                                    dog: dog,
+                                    mood: .cheerful,
+                                    size: 80,
+                                    isAnimated: false
+                                )
                                 
                                 Text(dog.displayName)
                                     .font(.subheadline.weight(.bold))

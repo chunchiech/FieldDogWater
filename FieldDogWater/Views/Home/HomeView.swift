@@ -227,13 +227,12 @@ public struct HomeView: View {
                             }
                         }
                     } label: {
-                        Image(viewModel.currentDog.assetImageName)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 140, height: 140)
-                            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                            .scaleEffect(isDogTapped ? 1.15 : 1.0)
-                            .shadow(color: Color.black.opacity(0.15), radius: 6, y: 4)
+                        DogVisualView(
+                            dog: viewModel.currentDog,
+                            mood: viewModel.currentDogMood,
+                            size: 140
+                        )
+                        .scaleEffect(isDogTapped ? 1.15 : 1.0)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(LocalizedStringKey("accessibility_dog_artwork"))
@@ -462,12 +461,20 @@ public struct HomeView: View {
                 ConfettiView()
                 
                 VStack(spacing: 16) {
-                    Image("DogCelebrationGoal")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 140, height: 140)
-                        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                        .shadow(color: AppTheme.riceGold.opacity(0.45), radius: 12, y: 6)
+                    if viewModel.currentDog.isChibi3DStyle {
+                        Image("DogCelebrationGoal")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 140, height: 140)
+                            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                            .shadow(color: AppTheme.riceGold.opacity(0.45), radius: 12, y: 6)
+                    } else {
+                        DogVisualView(
+                            dog: viewModel.currentDog,
+                            mood: .fullyHydrated,
+                            size: 130
+                        )
+                    }
                     
                     Text(LocalizedStringKey("home_celebration_title"))
                         .font(.title2.weight(.black))
@@ -515,13 +522,22 @@ public struct HomeView: View {
                 Spacer()
                 
                 HStack(spacing: 12) {
-                    Image("DogDrinkingWater")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 48, height: 48)
-                        .clipShape(Circle())
-                        .overlay(Circle().stroke(Color.white.opacity(0.4), lineWidth: 1.5))
-                        .shadow(radius: 4)
+                    if viewModel.currentDog.isChibi3DStyle {
+                        Image("DogDrinkingWater")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 48, height: 48)
+                            .clipShape(Circle())
+                            .overlay(Circle().stroke(Color.white.opacity(0.4), lineWidth: 1.5))
+                            .shadow(radius: 4)
+                    } else {
+                        DogVisualView(
+                            dog: viewModel.currentDog,
+                            mood: .cheerful,
+                            size: 44,
+                            isAnimated: false
+                        )
+                    }
                     
                     VStack(alignment: .leading, spacing: 3) {
                         Text(String.localizedStringWithFormat(String(localized: "home_water_added_toast_format"), Int(viewModel.lastAddedAmount)))

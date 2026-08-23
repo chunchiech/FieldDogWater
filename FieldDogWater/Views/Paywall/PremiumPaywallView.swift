@@ -21,21 +21,23 @@ public struct PremiumPaywallView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
-                    // MARK: - Header Hero
+                    // MARK: - Header Hero with Exclusive Premium Dog Skin
                     VStack(spacing: 12) {
-                        ZStack {
-                            Circle()
-                                .fill(AppTheme.premiumGradient.opacity(0.2))
-                                .frame(width: 90, height: 90)
+                        ZStack(alignment: .bottomTrailing) {
+                            Image("DogHeroHappy")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 96, height: 96)
+                                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                                .shadow(color: Color.orange.opacity(0.35), radius: 8, y: 4)
                             
-                            Image(systemName: "crown.fill")
-                                .font(.system(size: 44))
-                                .foregroundStyle(AppTheme.premiumGradient)
+                            PremiumBadge()
+                                .offset(x: 6, y: 6)
                         }
                         .padding(.top, 10)
                         
                         Text(LocalizedStringKey("paywall_headline"))
-                            .font(.title.weight(.black))
+                            .font(.title2.weight(.black))
                             .foregroundStyle(.primary)
                             .multilineTextAlignment(.center)
                         

@@ -549,4 +549,44 @@ struct FieldDogWaterTests {
             #expect(!localized.isEmpty)
         }
     }
+    
+    // MARK: - 23. Dog Style Selection, Premium Skin & Persistence Tests
+    
+    @Test func testDogStyleSelectionAndPremiumPersistence() async throws {
+        // 1. Premium Orange Chibi Dog Definition
+        let proDog = DogCatalog.premiumOrangeChibiDog
+        #expect(proDog.id == "dog_orange_chibi")
+        #expect(proDog.premiumRequired == true)
+        #expect(proDog.unlockedByDefault == false)
+        #expect(proDog.rarity == .legendary)
+        #expect(proDog.isChibi3DStyle == true)
+        #expect(proDog.assetImageName == "DogHeroHappy")
+        
+        // 2. Default Free Dog Definition
+        let freeDog = DogCatalog.defaultYellowDog
+        #expect(freeDog.id == "dog_yellow")
+        #expect(freeDog.premiumRequired == false)
+        #expect(freeDog.unlockedByDefault == true)
+        #expect(freeDog.isChibi3DStyle == false)
+        
+        // 3. Selection & Persistence in ModelContext
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: WaterRecord.self, UserProfile.self, configurations: config)
+        let context = container.mainContext
+        let vm = HydrationViewModel(modelContext: context)
+        
+        #expect(vm.currentDog.id == DogCatalog.defaultYellowDog.id)
+        
+        // Select Premium Dog
+        vm.selectDog(proDog.id)
+        #expect(vm.currentDog.id == "dog_orange_chibi")
+        #expect(vm.currentDog.isChibi3DStyle == true)
+        #expect(vm.userProfile?.dogID == "dog_orange_chibi")
+        
+        // Switch back to free dog
+        vm.selectDog(DogCatalog.littleBlackDog.id)
+        #expect(vm.currentDog.id == "dog_black")
+        #expect(vm.currentDog.isChibi3DStyle == false)
+        #expect(vm.userProfile?.dogID == "dog_black")
+    }
 }

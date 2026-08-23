@@ -235,4 +235,8 @@ public struct Dog: Identifiable, Hashable, Codable {
             }
         }
     }
+    
+    public var isChibi3DStyle: Bool {
+        return id == "dog_orange_chibi"
+    }
 }

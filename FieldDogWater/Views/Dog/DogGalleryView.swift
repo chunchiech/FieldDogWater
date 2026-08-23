@@ -54,12 +54,11 @@ public struct DogGalleryView: View {
             icon: "pawprint.fill"
         ) {
             HStack(spacing: 16) {
-                Image(viewModel.currentDog.assetImageName)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 90, height: 90)
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .shadow(color: Color.black.opacity(0.1), radius: 4, y: 2)
+                DogVisualView(
+                    dog: viewModel.currentDog,
+                    mood: viewModel.currentDogMood,
+                    size: 90
+                )
                 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
@@ -160,11 +159,12 @@ public struct DogGalleryView: View {
                                 .fill(AppTheme.cardSurface)
                                 .frame(width: 90, height: 90)
                                 .overlay(
-                                    Image(dog.assetImageName)
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(width: 75, height: 75)
-                                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                    DogVisualView(
+                                        dog: dog,
+                                        mood: isCurrent ? viewModel.currentDogMood : .cheerful,
+                                        size: 70,
+                                        isAnimated: false
+                                    )
                                 )
                                 .shadow(color: Color.black.opacity(0.03), radius: 4)
                             
@@ -219,7 +219,7 @@ public struct DogDetailSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
-                    // Dog 3D Artwork Stage
+                    // Dog Artwork Stage
                     ZStack {
                         Circle()
                             .fill(
@@ -232,12 +232,11 @@ public struct DogDetailSheet: View {
                             )
                             .frame(width: 200, height: 200)
                         
-                        Image(dog.assetImageName)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 160, height: 160)
-                            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                            .shadow(color: Color.black.opacity(0.12), radius: 8, y: 4)
+                        DogVisualView(
+                            dog: dog,
+                            mood: .excited,
+                            size: 150
+                        )
                     }
                     .padding(.top, 12)
                     

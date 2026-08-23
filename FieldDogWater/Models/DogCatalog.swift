@@ -88,6 +88,20 @@ public struct DogCatalog {
         unlockedByDefault: true
     )
     
+    // Exclusive Premium Dog Skin
+    public static let premiumOrangeChibiDog = Dog(
+        id: "dog_orange_chibi",
+        name: "橘寶 (Q版田園犬)",
+        englishName: "Orange Chibi Dog (PRO)",
+        description: "特別限定版 3D Q版萌系橘色田園犬，配戴幸運小花綠領巾，專屬於 PRO 會員的超萌陪伴小主角！",
+        coatColor: .yellow,
+        earType: .prick,
+        collarColorHex: "2ECC71",
+        rarity: .legendary,
+        premiumRequired: true,
+        unlockedByDefault: false
+    )
+    
     public static let freeDogs: [Dog] = [
         defaultYellowDog,
         littleBlackDog,
@@ -109,7 +123,7 @@ public struct DogCatalog {
     }
     
     private static func generate100Dogs() -> [Dog] {
-        var dogs: [Dog] = freeDogs
+        var dogs: [Dog] = [premiumOrangeChibiDog] + freeDogs
         
         let dogNames: [(String, String, DogCoatColor, DogEarType, DogRarity, String, String)] = [
             ("dog_paddy_guardian", "稻田守護犬", .yellow, .prick, .rare, "守護金黃稻穗的小管家", "Paddy Guardian"),

@@ -60,11 +60,13 @@ public struct FieldView: View {
                 
                 // Active Companion Mascot Badge
                 HStack(spacing: 6) {
-                    Image(viewModel.currentDog.assetImageName)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 36, height: 36)
-                        .clipShape(Circle())
+                    DogVisualView(
+                        dog: viewModel.currentDog,
+                        mood: viewModel.currentDogMood,
+                        size: 34,
+                        isAnimated: false
+                    )
+                    .clipShape(Circle())
                     
                     Text(viewModel.currentDog.displayName)
                         .font(.caption2.weight(.bold))
