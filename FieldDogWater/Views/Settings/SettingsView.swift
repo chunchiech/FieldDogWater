@@ -11,7 +11,6 @@ public struct SettingsView: View {
     @ObservedObject var viewModel: HydrationViewModel
     @ObservedObject var storeManager = StoreKitManager.shared
     @ObservedObject var notificationManager = NotificationManager.shared
-    @ObservedObject var healthKitManager = HealthKitManager.shared
     @Environment(\.dismiss) private var dismiss
     
     @State private var showGoalCalculator = false
@@ -321,24 +320,7 @@ public struct SettingsView: View {
                     }
                 }
                 
-                // MARK: - Section 5: Apple Health Integration
-                Section(header: Text(LocalizedStringKey("settings_section_health"))) {
-                    Toggle(LocalizedStringKey("settings_enable_healthkit"), isOn: Binding(
-                        get: { viewModel.userProfile?.healthKitEnabled ?? false },
-                        set: { newVal in
-                            if newVal {
-                                Task {
-                                    let success = await healthKitManager.requestAuthorization()
-                                    viewModel.setHealthKitEnabled(success)
-                                }
-                            } else {
-                                viewModel.setHealthKitEnabled(false)
-                            }
-                        }
-                    ))
-                }
-                
-                // MARK: - Section 6: Custom Drinks
+                // MARK: - Section 5: Custom Drinks
                 Section(header: Text(LocalizedStringKey("settings_section_customization"))) {
                     if viewModel.customDrinks.isEmpty {
                         Text(LocalizedStringKey("custom_drink_empty_list"))

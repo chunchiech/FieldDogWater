@@ -48,15 +48,7 @@ public struct PrivacyPolicyView: View {
                         content: String(localized: "privacy_section_storage_body")
                     )
                     
-                    // Section 3: HealthKit
-                    privacyCard(
-                        icon: "heart.fill",
-                        iconColor: Color.pink,
-                        title: String(localized: "privacy_section_healthkit_title"),
-                        content: String(localized: "privacy_section_healthkit_body")
-                    )
-                    
-                    // Section 4: Notifications
+                    // Section 3: Notifications
                     privacyCard(
                         icon: "bell.badge.fill",
                         iconColor: AppTheme.riceGold,

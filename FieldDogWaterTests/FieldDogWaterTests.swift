@@ -445,20 +445,7 @@ struct FieldDogWaterTests {
         #expect(vm.dailyGoalML == 2000.0)
     }
     
-    // MARK: - 19. HealthKit Denial and Graceful Handling Tests
-    
-    @Test func testHealthKitGracefulDenialAndSafeExecution() async throws {
-        let hk = HealthKitManager.shared
-        // On simulator / device, saving water when unauthorized must return false and not crash
-        if hk.status != .authorized {
-            let saved = await hk.saveWater(amountML: 250)
-            #expect(!saved)
-            let todayHK = await hk.fetchTodayWaterIntake()
-            #expect(todayHK == 0.0)
-        }
-    }
-    
-    // MARK: - 20. Notification Scheduling, Reminders, and Cancellation Tests
+    // MARK: - 19. Notification Scheduling, Reminders, and Cancellation Tests
     
     @Test func testNotificationSchedulingAndCancellation() async throws {
         let nm = NotificationManager.shared
@@ -533,7 +520,6 @@ struct FieldDogWaterTests {
             "privacy_policy_title",
             "privacy_section_overview_title",
             "privacy_section_storage_title",
-            "privacy_section_healthkit_title",
             "privacy_section_notifications_title",
             "privacy_section_storekit_title",
             "privacy_section_tracking_title",

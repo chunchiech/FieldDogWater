@@ -18,7 +18,6 @@ public final class UserProfile {
     public var longestStreak: Int
     public var lastHydrationDate: Date?
     public var notificationsEnabled: Bool
-    public var healthKitEnabled: Bool
     public var onboardingCompleted: Bool
     public var createdAt: Date
     public var weightKg: Double?
@@ -33,7 +32,6 @@ public final class UserProfile {
         longestStreak: Int = 0,
         lastHydrationDate: Date? = nil,
         notificationsEnabled: Bool = true,
-        healthKitEnabled: Bool = false,
         onboardingCompleted: Bool = true,
         createdAt: Date = Date(),
         weightKg: Double? = 60.0,
@@ -47,7 +45,6 @@ public final class UserProfile {
         self.longestStreak = longestStreak
         self.lastHydrationDate = lastHydrationDate
         self.notificationsEnabled = notificationsEnabled
-        self.healthKitEnabled = healthKitEnabled
         self.onboardingCompleted = onboardingCompleted
         self.createdAt = createdAt
         self.weightKg = weightKg

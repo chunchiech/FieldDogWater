@@ -35,40 +35,6 @@
         }
       }
     },
-    "NSHealthShareUsageDescription" : {
-      "comment" : "Privacy - Health Share Usage Description",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FieldDog Water reads your dietary water intake to keep your daily hydration progress in sync."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "田野犬喝水需要讀取飲水數據以同步您的日常水分攝取。"
-          }
-        }
-      }
-    },
-    "NSHealthUpdateUsageDescription" : {
-      "comment" : "Privacy - Health Update Usage Description",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FieldDog Water writes your logged water intake to Apple Health to keep your records updated."
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "田野犬喝水會將您的飲水紀錄寫入 Apple 健康，保持健康數據同步。"
-          }
-        }
-      }
-    },
     "NSUserNotificationsUsageDescription" : {
       "extractionState" : "stale",
       "localizations" : {

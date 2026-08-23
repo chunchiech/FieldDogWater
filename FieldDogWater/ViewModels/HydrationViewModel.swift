@@ -231,13 +231,6 @@ public final class HydrationViewModel: ObservableObject {
             }
         }
         
-        // HealthKit integration
-        if userProfile?.healthKitEnabled == true {
-            Task {
-                _ = await HealthKitManager.shared.saveWater(amountML: amountML, date: timestamp)
-            }
-        }
-        
         // Refresh state
         fetchAllData(context: context)
         
@@ -303,13 +296,6 @@ public final class HydrationViewModel: ObservableObject {
     public func completeOnboarding() {
         guard let context = modelContext, let profile = userProfile else { return }
         profile.onboardingCompleted = true
-        try? context.save()
-        self.userProfile = profile
-    }
-    
-    public func setHealthKitEnabled(_ enabled: Bool) {
-        guard let context = modelContext, let profile = userProfile else { return }
-        profile.healthKitEnabled = enabled
         try? context.save()
         self.userProfile = profile
     }
@@ -427,7 +413,6 @@ public final class HydrationViewModel: ObservableObject {
             profile.currentStreak = 0
             profile.longestStreak = 0
             profile.weightKg = 60.0
-            profile.healthKitEnabled = false
             profile.notificationsEnabled = true
         }
         

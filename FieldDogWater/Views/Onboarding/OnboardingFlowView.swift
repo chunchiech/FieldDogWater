@@ -16,7 +16,6 @@ public struct OnboardingFlowView: View {
     @State private var customGoal: Double = 2000.0
     @State private var selectedDogID: String = DogCatalog.defaultYellowDog.id
     @State private var enableNotifications: Bool = true
-    @State private var enableHealthKit: Bool = false
     
     public var body: some View {
         ZStack {
@@ -26,7 +25,7 @@ public struct OnboardingFlowView: View {
                 // Top Progress indicator & Skip button
                 HStack(spacing: 12) {
                     HStack(spacing: 6) {
-                        ForEach(0..<5) { step in
+                        ForEach(0..<4) { step in
                             Capsule()
                                 .fill(step <= currentStep ? AppTheme.paddyGreen : Color(uiColor: .tertiarySystemFill))
                                 .frame(height: 4)
@@ -49,8 +48,7 @@ public struct OnboardingFlowView: View {
                     welcomeStep.tag(0)
                     goalSettingStep.tag(1)
                     remindersStep.tag(2)
-                    healthKitStep.tag(3)
-                    dogSelectStep.tag(4)
+                    dogSelectStep.tag(3)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 
@@ -74,7 +72,7 @@ public struct OnboardingFlowView: View {
                     Button {
                         handleNextStep()
                     } label: {
-                        Text(currentStep == 4 ? LocalizedStringKey("onboarding_start_button") : LocalizedStringKey("btn_next"))
+                        Text(currentStep == 3 ? LocalizedStringKey("onboarding_start_button") : LocalizedStringKey("btn_next"))
                             .font(.headline.weight(.bold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 28)
@@ -244,39 +242,7 @@ public struct OnboardingFlowView: View {
         }
     }
     
-    // MARK: - Step 3: HealthKit
-    
-    private var healthKitStep: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "heart.fill")
-                .font(.system(size: 48))
-                .foregroundStyle(Color.pink)
-            
-            VStack(spacing: 4) {
-                Text(LocalizedStringKey("onboarding_health_title"))
-                    .font(.title2.weight(.black))
-                Text(LocalizedStringKey("onboarding_health_subtitle"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            
-            VStack(alignment: .leading, spacing: 12) {
-                onboardingFeatureRow(icon: "lock.shield.fill", color: AppTheme.freshSprout, title: String(localized: "onboarding_privacy_title", defaultValue: "100% 本機隱私"), desc: String(localized: "onboarding_privacy_desc", defaultValue: "所有資料僅儲存在本機裝置"))
-                onboardingFeatureRow(icon: "arrow.triangle.2.circlepath", color: AppTheme.waterBlue, title: String(localized: "onboarding_sync_title", defaultValue: "健康數據同步"), desc: String(localized: "onboarding_sync_desc", defaultValue: "與 Apple Health 飲水紀錄同步"))
-                
-                Toggle(LocalizedStringKey("onboarding_health_enable"), isOn: $enableHealthKit)
-                    .padding(.top, 8)
-            }
-            .padding(20)
-            .background(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(AppTheme.cardSurface)
-            )
-            .padding(.horizontal, 24)
-        }
-    }
-    
-    // MARK: - Step 4: Dog Selection
+    // MARK: - Step 3: Dog Selection
     
     private var dogSelectStep: some View {
         VStack(spacing: 16) {
@@ -317,7 +283,7 @@ public struct OnboardingFlowView: View {
                             .background(
                                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                                     .fill(AppTheme.cardSurface)
-                            )
+                                )
                             .overlay(
                                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                                     .stroke(isSelected ? AppTheme.paddyGreen : Color.clear, lineWidth: 2.5)
@@ -351,7 +317,7 @@ public struct OnboardingFlowView: View {
     
     private func handleNextStep() {
         AppHaptics.tap()
-        if currentStep < 4 {
+        if currentStep < 3 {
             withAnimation {
                 currentStep += 1
             }
@@ -365,17 +331,11 @@ public struct OnboardingFlowView: View {
         let finalGoal = HydrationCalculator.estimateDailyGoal(weightKg: weightKg, activity: selectedActivity)
         viewModel.updateDailyGoal(finalGoal)
         viewModel.selectDog(selectedDogID)
-        viewModel.setHealthKitEnabled(enableHealthKit)
         viewModel.completeOnboarding()
         
         if enableNotifications {
             Task {
                 _ = await NotificationManager.shared.requestAuthorization()
-            }
-        }
-        if enableHealthKit {
-            Task {
-                _ = await HealthKitManager.shared.requestAuthorization()
             }
         }
     }
