@@ -168,6 +168,7 @@ public struct PremiumPaywallView: View {
                 .padding(.bottom, 32)
             }
             .background(AppTheme.background.ignoresSafeArea())
+            .accessibilityIdentifier("Premium")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

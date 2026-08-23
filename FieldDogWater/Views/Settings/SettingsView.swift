@@ -19,11 +19,17 @@ public struct SettingsView: View {
     @State private var showPaywall = false
     @State private var showPrivacyPolicy = false
     @State private var showResetDataAlert = false
+    @State private var showHistoryView = false
+    @State private var showStatisticsView = false
+    @State private var showChallengesView = false
+    @State private var showAchievementsView = false
+    @State private var restoreAlertMessage = ""
+    @State private var showRestoreAlert = false
     
     public var body: some View {
         NavigationStack {
             Form {
-                // Section 1: Premium Status
+                // MARK: - Section 1: Premium Status Banner
                 Section {
                     Button {
                         AppHaptics.tap()
@@ -66,7 +72,131 @@ public struct SettingsView: View {
                     .accessibilityIdentifier("settings_upgrade_pro_button")
                 }
                 
-                // Section 2: Daily Hydration Goal
+                // MARK: - Section 2: Hydration Reminders & Quiet Hours
+                Section(header: Text(LocalizedStringKey("reminder_section_title"))) {
+                    // Toggle Enable/Disable
+                    Toggle(LocalizedStringKey("reminder_enable_label"), isOn: Binding(
+                        get: { notificationManager.notificationsEnabled },
+                        set: { newVal in
+                            notificationManager.notificationsEnabled = newVal
+                            viewModel.setNotificationsEnabled(newVal)
+                            if newVal {
+                                Task {
+                                    _ = await notificationManager.requestAuthorization()
+                                    await notificationManager.scheduleAllReminders(dogName: viewModel.currentDog.displayName)
+                                }
+                            } else {
+                                notificationManager.cancelAllReminders()
+                            }
+                        }
+                    ))
+                    .accessibilityIdentifier("reminder_toggle")
+                    
+                    if notificationManager.notificationsEnabled {
+                        // Next Reminder Preview Pill
+                        HStack {
+                            Image(systemName: "clock.badge.checkmark.fill")
+                                .foregroundStyle(AppTheme.riceGold)
+                            Text(LocalizedStringKey("reminder_next_title"))
+                            Spacer()
+                            Text(notificationManager.nextReminderFormatted)
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(AppTheme.paddyGreen)
+                        }
+                        
+                        // Reminder Interval Picker
+                        Picker(LocalizedStringKey("reminder_interval_label"), selection: Binding(
+                            get: {
+                                if [30, 60, 90, 120].contains(notificationManager.intervalMinutes) {
+                                    return notificationManager.intervalMinutes
+                                } else {
+                                    return 60
+                                }
+                            },
+                            set: { newVal in
+                                notificationManager.intervalMinutes = newVal
+                                Task {
+                                    await notificationManager.scheduleAllReminders(dogName: viewModel.currentDog.displayName)
+                                }
+                            }
+                        )) {
+                            Text(LocalizedStringKey("reminder_interval_30m")).tag(30)
+                            Text(LocalizedStringKey("reminder_interval_1h")).tag(60)
+                            Text(LocalizedStringKey("reminder_interval_90m")).tag(90)
+                            Text(LocalizedStringKey("reminder_interval_2h")).tag(120)
+                        }
+                        .accessibilityIdentifier("reminder_interval")
+                        
+                        // Start Time
+                        DatePicker(
+                            LocalizedStringKey("reminder_start_label"),
+                            selection: $notificationManager.startTime,
+                            displayedComponents: .hourAndMinute
+                        )
+                        .accessibilityIdentifier("reminder_start")
+                        .onChange(of: notificationManager.startTime) { _, _ in
+                            Task {
+                                await notificationManager.scheduleAllReminders(dogName: viewModel.currentDog.displayName)
+                            }
+                        }
+                        
+                        // End Time
+                        DatePicker(
+                            LocalizedStringKey("reminder_end_label"),
+                            selection: $notificationManager.endTime,
+                            displayedComponents: .hourAndMinute
+                        )
+                        .accessibilityIdentifier("reminder_end")
+                        .onChange(of: notificationManager.endTime) { _, _ in
+                            Task {
+                                await notificationManager.scheduleAllReminders(dogName: viewModel.currentDog.displayName)
+                            }
+                        }
+                        
+                        // Quiet Hours Toggle
+                        Toggle(LocalizedStringKey("reminder_quiet_hours_label"), isOn: $notificationManager.quietHoursEnabled)
+                            .onChange(of: notificationManager.quietHoursEnabled) { _, _ in
+                                Task {
+                                    await notificationManager.scheduleAllReminders(dogName: viewModel.currentDog.displayName)
+                                }
+                            }
+                        
+                        if notificationManager.quietHoursEnabled {
+                            DatePicker(
+                                LocalizedStringKey("reminder_quiet_start_label"),
+                                selection: $notificationManager.quietHoursStart,
+                                displayedComponents: .hourAndMinute
+                            )
+                            .onChange(of: notificationManager.quietHoursStart) { _, _ in
+                                Task {
+                                    await notificationManager.scheduleAllReminders(dogName: viewModel.currentDog.displayName)
+                                }
+                            }
+                            
+                            DatePicker(
+                                LocalizedStringKey("reminder_quiet_end_label"),
+                                selection: $notificationManager.quietHoursEnd,
+                                displayedComponents: .hourAndMinute
+                            )
+                            .onChange(of: notificationManager.quietHoursEnd) { _, _ in
+                                Task {
+                                    await notificationManager.scheduleAllReminders(dogName: viewModel.currentDog.displayName)
+                                }
+                            }
+                        }
+                        
+                        // Recommended intake per reminder
+                        HStack {
+                            Text(LocalizedStringKey("reminder_recommended_amount_label"))
+                            Spacer()
+                            Text("\(Int(notificationManager.recommendedIntakeML)) \(String(localized: "unit_ml"))")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(AppTheme.waterBlue)
+                        }
+                    }
+                }
+                
+                // MARK: - Section 3: Daily Hydration Goal
                 Section(header: Text(LocalizedStringKey("settings_section_goal"))) {
                     HStack {
                         Text(LocalizedStringKey("settings_daily_goal_label"))
@@ -93,46 +223,84 @@ public struct SettingsView: View {
                     }
                 }
                 
-                // Section 3: Reminders & Notifications
-                Section(header: Text(LocalizedStringKey("settings_section_notifications"))) {
-                    Toggle(LocalizedStringKey("settings_enable_notifications"), isOn: Binding(
-                        get: { viewModel.userProfile?.notificationsEnabled ?? true },
-                        set: { newVal in
-                            viewModel.setNotificationsEnabled(newVal)
-                            if newVal {
-                                Task {
-                                    _ = await notificationManager.requestAuthorization()
-                                }
-                            } else {
-                                notificationManager.cancelAllReminders()
-                            }
+                // MARK: - Section 4: Data & Records Hub
+                Section(header: Text(LocalizedStringKey("settings_section_data_hub"))) {
+                    // History Records
+                    Button {
+                        AppHaptics.tap()
+                        showHistoryView = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "list.bullet.clipboard.fill")
+                                .foregroundStyle(AppTheme.waterBlue)
+                            Text(LocalizedStringKey("settings_history_link"))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Text("\(viewModel.allRecords.count)")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
-                    ))
+                    }
                     
-                    if viewModel.userProfile?.notificationsEnabled == true {
-                        ForEach(notificationManager.reminderSlots) { slot in
-                            HStack {
-                                Image(systemName: "clock.fill")
-                                    .foregroundStyle(AppTheme.riceGold)
-                                Text(slot.timeFormatted)
-                                Spacer()
-                                Toggle("", isOn: Binding(
-                                    get: { slot.isEnabled },
-                                    set: { val in
-                                        var updated = slot
-                                        updated.isEnabled = val
-                                        Task {
-                                            await notificationManager.updateSlot(slot: updated)
-                                        }
-                                    }
-                                ))
-                                .labelsHidden()
-                            }
+                    // Statistics & Charts
+                    Button {
+                        AppHaptics.tap()
+                        showStatisticsView = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "chart.xyaxis.line")
+                                .foregroundStyle(AppTheme.freshSprout)
+                            Text(LocalizedStringKey("settings_stats_link"))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    
+                    // Challenges
+                    Button {
+                        AppHaptics.tap()
+                        showChallengesView = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "flag.checkered")
+                                .foregroundStyle(AppTheme.riceGold)
+                            Text(LocalizedStringKey("settings_challenges_link"))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    
+                    // Achievements
+                    Button {
+                        AppHaptics.tap()
+                        showAchievementsView = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "medal.fill")
+                                .foregroundStyle(Color.purple)
+                            Text(LocalizedStringKey("settings_achievements_link"))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Text("\(viewModel.unlockedAchievements.count)")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
                 
-                // Section 4: Apple Health Integration
+                // MARK: - Section 5: Apple Health Integration
                 Section(header: Text(LocalizedStringKey("settings_section_health"))) {
                     Toggle(LocalizedStringKey("settings_enable_healthkit"), isOn: Binding(
                         get: { viewModel.userProfile?.healthKitEnabled ?? false },
@@ -149,7 +317,7 @@ public struct SettingsView: View {
                     ))
                 }
                 
-                // Section 5: Custom Drinks
+                // MARK: - Section 6: Custom Drinks
                 Section(header: Text(LocalizedStringKey("settings_section_customization"))) {
                     if viewModel.customDrinks.isEmpty {
                         Text(LocalizedStringKey("custom_drink_empty_list"))
@@ -195,7 +363,7 @@ public struct SettingsView: View {
                     }
                 }
                 
-                // Section 6: Data & Privacy Management
+                // MARK: - Section 7: Data & Privacy Management
                 Section(header: Text(LocalizedStringKey("settings_section_data_management")), footer: Text(LocalizedStringKey("settings_reset_data_footer")).font(.caption2)) {
                     Button(role: .destructive) {
                         showResetDataAlert = true
@@ -209,7 +377,7 @@ public struct SettingsView: View {
                     }
                 }
                 
-                // Section 7: About & Privacy
+                // MARK: - Section 8: About & Legal
                 Section(header: Text(LocalizedStringKey("settings_section_about"))) {
                     HStack {
                         Text(LocalizedStringKey("settings_version_label"))
@@ -217,6 +385,27 @@ public struct SettingsView: View {
                         Text("1.0.0 (Build 1)")
                             .foregroundStyle(.secondary)
                     }
+                    
+                    Button {
+                        Task {
+                            await storeManager.restorePurchases()
+                            if storeManager.isPremiumUnlocked {
+                                restoreAlertMessage = String(localized: "paywall_restore_success", defaultValue: "PRO 權限已成功恢復！")
+                            } else {
+                                restoreAlertMessage = String(localized: "paywall_restore_none", defaultValue: "未找到有效的購買或訂閱紀錄。")
+                            }
+                            showRestoreAlert = true
+                        }
+                    } label: {
+                        HStack {
+                            Image(systemName: "arrow.clockwise.circle.fill")
+                                .foregroundStyle(AppTheme.riceGold)
+                            Text(LocalizedStringKey("paywall_restore_button"))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                        }
+                    }
+                    .accessibilityIdentifier("settings_restore_button")
                     
                     Button {
                         showPrivacyPolicy = true
@@ -247,7 +436,7 @@ public struct SettingsView: View {
                     }
                 }
             }
-            .navigationTitle(LocalizedStringKey("settings_nav_title"))
+            .navigationTitle(LocalizedStringKey("tab_mine"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -266,6 +455,46 @@ public struct SettingsView: View {
             .sheet(isPresented: $showPrivacyPolicy) {
                 PrivacyPolicyView()
             }
+            .sheet(isPresented: $showHistoryView) {
+                NavigationStack {
+                    HistoryListView(viewModel: viewModel)
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(LocalizedStringKey("btn_close")) { showHistoryView = false }
+                            }
+                        }
+                }
+            }
+            .sheet(isPresented: $showStatisticsView) {
+                NavigationStack {
+                    StatisticsView(viewModel: viewModel)
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(LocalizedStringKey("btn_close")) { showStatisticsView = false }
+                            }
+                        }
+                }
+            }
+            .sheet(isPresented: $showChallengesView) {
+                NavigationStack {
+                    ChallengesView(viewModel: viewModel)
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(LocalizedStringKey("btn_close")) { showChallengesView = false }
+                            }
+                        }
+                }
+            }
+            .sheet(isPresented: $showAchievementsView) {
+                NavigationStack {
+                    AchievementsView(viewModel: viewModel)
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(LocalizedStringKey("btn_close")) { showAchievementsView = false }
+                            }
+                        }
+                }
+            }
             .alert(LocalizedStringKey("settings_reset_data_confirm_title"), isPresented: $showResetDataAlert) {
                 Button(LocalizedStringKey("btn_cancel"), role: .cancel) { }
                 Button(LocalizedStringKey("settings_reset_data_button"), role: .destructive) {
@@ -275,6 +504,12 @@ public struct SettingsView: View {
             } message: {
                 Text(LocalizedStringKey("settings_reset_data_confirm_message"))
             }
+            .alert(LocalizedStringKey("paywall_restore_button"), isPresented: $showRestoreAlert) {
+                Button(LocalizedStringKey("btn_done"), role: .cancel) { }
+            } message: {
+                Text(restoreAlertMessage)
+            }
         }
+        .accessibilityIdentifier("Settings")
     }
 }

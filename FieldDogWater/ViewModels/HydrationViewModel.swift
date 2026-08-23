@@ -20,6 +20,7 @@ public final class HydrationViewModel: ObservableObject {
     
     @Published public var showAddSuccessAnimation: Bool = false
     @Published public var lastAddedAmount: Double = 0.0
+    @Published public var lastFeedbackDialogue: String = ""
     @Published public var showCelebrationModal: Bool = false
     @Published public var showPaywallSheet: Bool = false
     
@@ -193,6 +194,18 @@ public final class HydrationViewModel: ObservableObject {
         context.insert(record)
         try? context.save()
         
+        // Dynamic puppy feedback dialogue
+        let newProgress = (todayEffectiveHydrationML + effectiveML) / dailyGoalML
+        if newProgress >= 1.0 {
+            lastFeedbackDialogue = String(localized: "dog_feedback_hydrated", defaultValue: "好棒！小狗喝飽飽，元氣滿滿！🐶💧")
+        } else if newProgress >= 0.8 {
+            lastFeedbackDialogue = String(localized: "dog_feedback_almost_there", defaultValue: "再一點點就達成今天目標！加油！✨")
+        } else if newProgress >= 0.4 {
+            lastFeedbackDialogue = String(localized: "dog_feedback_field_growing", defaultValue: "田野又長大一點了 🌱")
+        } else {
+            lastFeedbackDialogue = String(localized: "dog_feedback_great_job", defaultValue: "汪！今天喝得很好！🐾")
+        }
+        
         // Haptics & UI Animation
         AppHaptics.waterPoured()
         lastAddedAmount = amountML
@@ -201,7 +214,7 @@ public final class HydrationViewModel: ObservableObject {
         }
         
         // Hide animation after delay
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
             withAnimation {
                 self.showAddSuccessAnimation = false
             }

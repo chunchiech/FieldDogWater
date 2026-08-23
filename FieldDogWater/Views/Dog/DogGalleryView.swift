@@ -33,6 +33,7 @@ public struct DogGalleryView: View {
             }
             .background(AppTheme.background.ignoresSafeArea())
             .navigationTitle(LocalizedStringKey("dog_gallery_nav_title"))
+            .accessibilityIdentifier("Dog")
             .searchable(text: $searchText, prompt: "Search...")
             .sheet(item: $selectedDogForDetail) { dog in
                 DogDetailSheet(

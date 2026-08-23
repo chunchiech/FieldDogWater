@@ -25,24 +25,28 @@ public struct MainTabView: View {
                             Label(LocalizedStringKey("tab_today"), systemImage: "drop.fill")
                         }
                         .tag(0)
+                        .accessibilityIdentifier("Tab_Today")
                     
                     FieldView(viewModel: viewModel)
                         .tabItem {
                             Label(LocalizedStringKey("tab_field"), systemImage: "leaf.fill")
                         }
                         .tag(1)
+                        .accessibilityIdentifier("Tab_Field")
                     
                     DogGalleryView(viewModel: viewModel)
                         .tabItem {
                             Label(LocalizedStringKey("tab_dogs"), systemImage: "dog.fill")
                         }
                         .tag(2)
+                        .accessibilityIdentifier("Tab_Dogs")
                     
-                    StatisticsView(viewModel: viewModel)
+                    SettingsView(viewModel: viewModel)
                         .tabItem {
-                            Label(LocalizedStringKey("tab_statistics"), systemImage: "chart.bar.fill")
+                            Label(LocalizedStringKey("tab_mine"), systemImage: "gearshape.fill")
                         }
                         .tag(3)
+                        .accessibilityIdentifier("Tab_Settings")
                 }
                 .tint(AppTheme.waterBlue)
             }

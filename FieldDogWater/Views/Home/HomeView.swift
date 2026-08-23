@@ -10,21 +10,26 @@ import SwiftUI
 public struct HomeView: View {
     @ObservedObject var viewModel: HydrationViewModel
     @ObservedObject var storeManager = StoreKitManager.shared
+    @ObservedObject var notificationManager = NotificationManager.shared
     
     @State private var showCustomAddSheet = false
     @State private var showSettingsSheet = false
     @State private var selectedDrinkType: DrinkType = DrinkCatalog.defaultWater
     @State private var isDogTapped = false
+    @State private var customDogTapDialogue: String? = nil
     
     public var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    // MARK: - Header (Date, Streak, Pro Badge)
+                    // MARK: - Header (Date, App Name, Streak, Settings Button)
                     headerSection
                     
-                    // MARK: - Dog Mood Banner & Vector Character
-                    dogInteractiveHero
+                    // MARK: - Next Reminder Pill & Field Stage Indicator
+                    reminderAndStageBar
+                    
+                    // MARK: - Scenic Field & Interactive Dog Hero
+                    scenicFieldAndDogHero
                     
                     // MARK: - Hydration Progress Circle
                     WaterProgressCircleView(
@@ -32,7 +37,7 @@ public struct HomeView: View {
                         currentML: viewModel.todayEffectiveHydrationML,
                         goalML: viewModel.dailyGoalML
                     )
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 4)
                     
                     // MARK: - Quick Drink Selector Bar
                     drinkSelectorBar
@@ -40,7 +45,7 @@ public struct HomeView: View {
                     // MARK: - Quick Add Buttons (+250, +350, +500, Custom)
                     quickAddActionGrid
                     
-                    // MARK: - Today's Summary & Field Status Card
+                    // MARK: - Today's Summary & Activity
                     todayStatusCard
                 }
                 .padding(.horizontal, 18)
@@ -61,10 +66,11 @@ public struct HomeView: View {
                 celebrationOverlay
             )
             .overlay(
-                // Water Poured Toast Animation
+                // Water Poured Toast Animation & Dog feedback
                 waterAddedToast
             )
         }
+        .accessibilityIdentifier("Today")
     }
     
     // MARK: - Header Section
@@ -107,7 +113,7 @@ public struct HomeView: View {
                     .shadow(color: Color.black.opacity(0.04), radius: 4, x: 0, y: 2)
             )
             
-            // Settings Button
+            // Settings / Profile Button
             Button {
                 AppHaptics.tap()
                 showSettingsSheet = true
@@ -124,53 +130,121 @@ public struct HomeView: View {
         .padding(.top, 8)
     }
     
-    // MARK: - Dog Hero & Interactive Mood
+    // MARK: - Reminder & Stage Info Bar
     
-    private var dogInteractiveHero: some View {
-        VStack(spacing: 10) {
-            // Dog Dialogue Bubble
-            HStack(spacing: 6) {
-                Text(viewModel.currentDogMood.expressionEmoji)
-                    .font(.headline)
-                
-                Text(viewModel.currentDogMood.dialogue)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.paddyGreen)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(
-                Capsule()
-                    .fill(AppTheme.freshSprout.opacity(0.18))
-                    .overlay(
-                        Capsule().stroke(AppTheme.freshSprout.opacity(0.3), lineWidth: 1)
-                    )
-            )
-            .shadow(color: AppTheme.freshSprout.opacity(0.1), radius: 4, y: 2)
-            
-            // Interactive Dog Artwork
+    private var reminderAndStageBar: some View {
+        HStack(spacing: 10) {
+            // Next Reminder Pill
             Button {
                 AppHaptics.tap()
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
-                    isDogTapped = true
-                }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    withAnimation {
-                        isDogTapped = false
-                    }
-                }
+                showSettingsSheet = true
             } label: {
-                DogVectorArtView(
-                    dog: viewModel.currentDog,
-                    mood: viewModel.currentDogMood,
-                    size: 150
+                HStack(spacing: 5) {
+                    Image(systemName: "alarm.fill")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(AppTheme.riceGold)
+                    
+                    Text("\(String(localized: "home_next_reminder_label", defaultValue: "下次提醒")): \(notificationManager.nextReminderFormatted)")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(
+                    Capsule()
+                        .fill(AppTheme.cardSurface)
+                        .shadow(color: Color.black.opacity(0.03), radius: 3, y: 1)
                 )
-                .scaleEffect(isDogTapped ? 1.12 : 1.0)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(LocalizedStringKey("accessibility_dog_artwork"))
             
-            // Dog Name & Field Stage Label
+            Spacer()
+            
+            // Stage Indicator Pill
+            HStack(spacing: 4) {
+                Image(systemName: "leaf.fill")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(AppTheme.paddyGreen)
+                
+                Text(viewModel.currentFieldStage.stageName)
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(AppTheme.paddyGreen)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(
+                Capsule()
+                    .fill(AppTheme.freshSprout.opacity(0.15))
+            )
+        }
+    }
+    
+    // MARK: - Scenic Field & Interactive Dog Hero
+    
+    private var scenicFieldAndDogHero: some View {
+        VStack(spacing: 12) {
+            // Field Scene View Backdrop with Dog placed in front
+            ZStack(alignment: .bottom) {
+                // Field Artwork
+                FieldVectorSceneView(
+                    scene: viewModel.currentField,
+                    stage: viewModel.currentFieldStage,
+                    progress: viewModel.progress,
+                    height: 200
+                )
+                
+                // Interactive Dog Artwork & Speech Bubble
+                VStack(spacing: 6) {
+                    // Dog Speech Balloon
+                    dogDialogueBubble
+                    
+                    // Dog Interactive Figure
+                    Button {
+                        AppHaptics.tap()
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
+                            isDogTapped = true
+                        }
+                        
+                        let dogName = viewModel.currentDog.displayName
+                        let randomDialogue = [
+                            String.localizedStringWithFormat(String(localized: "notif_afternoon_dynamic_title"), dogName),
+                            viewModel.currentDogMood.dialogue,
+                            String(localized: "dog_feedback_field_growing", defaultValue: "田野又長大一點了 🌱"),
+                            String(localized: "dog_feedback_great_job", defaultValue: "汪！今天喝得很好！🐾")
+                        ].randomElement()
+                        
+                        customDogTapDialogue = randomDialogue
+                        
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                            withAnimation {
+                                isDogTapped = false
+                            }
+                        }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                            withAnimation {
+                                customDogTapDialogue = nil
+                            }
+                        }
+                    } label: {
+                        DogVectorArtView(
+                            dog: viewModel.currentDog,
+                            mood: viewModel.currentDogMood,
+                            size: 140
+                        )
+                        .scaleEffect(isDogTapped ? 1.15 : 1.0)
+                        .shadow(color: Color.black.opacity(0.15), radius: 6, y: 4)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(LocalizedStringKey("accessibility_dog_artwork"))
+                    .accessibilityIdentifier("dog_artwork_button")
+                }
+                .padding(.bottom, 8)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .shadow(color: Color.black.opacity(0.06), radius: 10, y: 4)
+            
+            // Dog Name & Stage Title
             HStack(spacing: 8) {
                 Text(viewModel.currentDog.displayName)
                     .font(.headline.weight(.bold))
@@ -179,11 +253,35 @@ public struct HomeView: View {
                 Text("·")
                     .foregroundStyle(.secondary)
                 
-                Text(viewModel.currentFieldStage.stageName)
+                Text(viewModel.currentField.displayName)
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(AppTheme.paddyGreen)
+                    .foregroundStyle(.secondary)
             }
         }
+    }
+    
+    // MARK: - Dog Dialogue Bubble
+    
+    private var dogDialogueBubble: some View {
+        HStack(spacing: 6) {
+            Text(viewModel.currentDogMood.expressionEmoji)
+                .font(.caption)
+            
+            Text(customDogTapDialogue ?? (viewModel.lastFeedbackDialogue.isEmpty ? viewModel.currentDogMood.dialogue : viewModel.lastFeedbackDialogue))
+                .font(.caption.weight(.bold))
+                .foregroundStyle(AppTheme.paddyGreen)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
+        .background(
+            Capsule()
+                .fill(AppTheme.cardSurface)
+                .overlay(
+                    Capsule().stroke(AppTheme.freshSprout.opacity(0.4), lineWidth: 1)
+                )
+                .shadow(color: Color.black.opacity(0.08), radius: 4, y: 2)
+        )
     }
     
     // MARK: - Quick Drink Selector Bar
@@ -405,7 +503,7 @@ public struct HomeView: View {
         }
     }
     
-    // MARK: - Water Added Toast
+    // MARK: - Water Added Toast & Feedback
     
     @ViewBuilder
     private var waterAddedToast: some View {
@@ -413,17 +511,25 @@ public struct HomeView: View {
             VStack {
                 Spacer()
                 
-                HStack(spacing: 8) {
-                    Image(systemName: "drop.fill")
-                        .font(.headline)
-                        .foregroundStyle(.white)
+                VStack(spacing: 6) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "drop.fill")
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                        
+                        Text(String.localizedStringWithFormat(String(localized: "home_water_added_toast_format"), Int(viewModel.lastAddedAmount)))
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.white)
+                    }
                     
-                    Text(String.localizedStringWithFormat(String(localized: "home_water_added_toast_format"), Int(viewModel.lastAddedAmount)))
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(.white)
+                    if !viewModel.lastFeedbackDialogue.isEmpty {
+                        Text(viewModel.lastFeedbackDialogue)
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.white.opacity(0.95))
+                    }
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 10)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
                 .background(
                     Capsule()
                         .fill(AppTheme.waterBlue)

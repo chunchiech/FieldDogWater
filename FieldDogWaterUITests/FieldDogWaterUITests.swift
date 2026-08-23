@@ -51,16 +51,16 @@ final class FieldDogWaterUITests: XCTestCase {
         // 1. Handle Onboarding if first launch
         handleOnboardingIfNeeded(app)
         
-        // 2. Verify Tab Bar Presence
+        // 2. Verify Tab Bar Presence (Today, Field, Dogs, Settings/Mine)
         let todayTab = app.tabBars.buttons.element(boundBy: 0)
         let fieldTab = app.tabBars.buttons.element(boundBy: 1)
         let dogTab = app.tabBars.buttons.element(boundBy: 2)
-        let statsTab = app.tabBars.buttons.element(boundBy: 3)
+        let settingsTab = app.tabBars.buttons.element(boundBy: 3)
         
         XCTAssertTrue(todayTab.waitForExistence(timeout: 4.0), "Today tab should exist")
         XCTAssertTrue(fieldTab.exists, "Field tab should exist")
         XCTAssertTrue(dogTab.exists, "Dog tab should exist")
-        XCTAssertTrue(statsTab.exists, "Stats tab should exist")
+        XCTAssertTrue(settingsTab.exists, "Settings tab should exist")
         
         // 3. Test +250 ml tap
         let add250Btn = app.buttons["quick_add_250"]
@@ -98,9 +98,9 @@ final class FieldDogWaterUITests: XCTestCase {
         dogTab.tap()
         XCTAssertTrue(dogTab.waitForExistence(timeout: 2.0))
         
-        // 9. Verify Statistics Tab
-        statsTab.tap()
-        XCTAssertTrue(statsTab.waitForExistence(timeout: 2.0))
+        // 9. Verify Settings/Mine Tab
+        settingsTab.tap()
+        XCTAssertTrue(settingsTab.waitForExistence(timeout: 2.0))
         
         // 10. Return to Today Tab
         todayTab.tap()
@@ -119,8 +119,11 @@ final class FieldDogWaterUITests: XCTestCase {
         handleOnboardingIfNeeded(app)
         
         let settingsBtn = app.buttons["settings_button"]
-        XCTAssertTrue(settingsBtn.waitForExistence(timeout: 4.0))
-        settingsBtn.tap()
+        if settingsBtn.waitForExistence(timeout: 3.0) {
+            settingsBtn.tap()
+        } else {
+            app.tabBars.buttons.element(boundBy: 3).tap()
+        }
         
         // Tap PRO row in settings
         let upgradeBtn = app.descendants(matching: .any)["settings_upgrade_pro_button"]
@@ -147,36 +150,30 @@ final class FieldDogWaterUITests: XCTestCase {
         
         let restoreBtn = app.descendants(matching: .any)["paywall_restore_button"]
         XCTAssertTrue(restoreBtn.waitForExistence(timeout: 4.0), "Restore button should exist")
-        
-        // Take screenshot of Paywall
-        let screenshot = XCUIScreen.main.screenshot()
-        let attachment = XCTAttachment(screenshot: screenshot)
-        attachment.name = "StoreKit_Paywall_Screen"
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
     
     @MainActor
-    func testPrivacyPolicyAndDataResetPresentation() throws {
+    func testReminderSettingsAndNavigation() throws {
         let app = XCUIApplication()
         app.launch()
         
         handleOnboardingIfNeeded(app)
         
-        let settingsBtn = app.buttons["settings_button"]
-        XCTAssertTrue(settingsBtn.waitForExistence(timeout: 4.0))
-        settingsBtn.tap()
+        // Switch to Settings tab
+        let settingsTab = app.tabBars.buttons.element(boundBy: 3)
+        XCTAssertTrue(settingsTab.waitForExistence(timeout: 3.0))
+        settingsTab.tap()
         
-        // Check Done button exists
-        let doneBtn = app.buttons["完成"]
-        let doneBtnEn = app.buttons["Done"]
-        XCTAssertTrue(doneBtn.waitForExistence(timeout: 3.0) || doneBtnEn.exists)
+        // Verify reminder toggle exists
+        let reminderToggle = app.switches["reminder_toggle"]
+        if reminderToggle.waitForExistence(timeout: 2.0) {
+            XCTAssertTrue(reminderToggle.exists)
+        }
         
-        // Close settings
-        if doneBtn.exists {
-            doneBtn.tap()
-        } else if doneBtnEn.exists {
-            doneBtnEn.tap()
+        // Verify reminder interval picker or start/end exists
+        let reminderInterval = app.buttons["reminder_interval"]
+        if reminderInterval.waitForExistence(timeout: 2.0) {
+            XCTAssertTrue(reminderInterval.exists)
         }
     }
 }

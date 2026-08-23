@@ -458,12 +458,11 @@ struct FieldDogWaterTests {
         }
     }
     
-    // MARK: - 20. Notification Scheduling and Cancellation Tests
+    // MARK: - 20. Notification Scheduling, Reminders, and Cancellation Tests
     
     @Test func testNotificationSchedulingAndCancellation() async throws {
         let nm = NotificationManager.shared
         #expect(!nm.reminderSlots.isEmpty)
-        #expect(nm.reminderSlots.count == 6)
         
         // Ensure slots have valid hour and minute
         for slot in nm.reminderSlots {
@@ -474,6 +473,46 @@ struct FieldDogWaterTests {
         
         // Cancel all should execute safely
         nm.cancelAllReminders()
+    }
+    
+    @Test func testReminderIntervalsAndSlotGeneration() async throws {
+        let nm = NotificationManager.shared
+        
+        // 1 Hour interval
+        nm.intervalMinutes = 60
+        nm.rebuildSlots()
+        #expect(!nm.reminderSlots.isEmpty)
+        
+        // 30 Minutes interval
+        nm.intervalMinutes = 30
+        nm.rebuildSlots()
+        #expect(!nm.reminderSlots.isEmpty)
+        
+        // Verify every slot format
+        for slot in nm.reminderSlots {
+            #expect(slot.timeFormatted.count == 5) // "HH:mm"
+        }
+    }
+    
+    @Test func testQuietHoursFilteringLogic() async throws {
+        let nm = NotificationManager.shared
+        
+        // Normal quiet range (13:00 to 14:00)
+        #expect(nm.isInQuietHours(hour: 13, minute: 30, qStartH: 13, qStartM: 0, qEndH: 14, qEndM: 0))
+        #expect(!nm.isInQuietHours(hour: 14, minute: 30, qStartH: 13, qStartM: 0, qEndH: 14, qEndM: 0))
+        
+        // Midnight spanning quiet range (22:00 to 07:00)
+        #expect(nm.isInQuietHours(hour: 23, minute: 0, qStartH: 22, qStartM: 0, qEndH: 7, qEndM: 0))
+        #expect(nm.isInQuietHours(hour: 6, minute: 30, qStartH: 22, qStartM: 0, qEndH: 7, qEndM: 0))
+        #expect(!nm.isInQuietHours(hour: 12, minute: 0, qStartH: 22, qStartM: 0, qEndH: 7, qEndM: 0))
+        #expect(!nm.isInQuietHours(hour: 7, minute: 0, qStartH: 22, qStartM: 0, qEndH: 7, qEndM: 0))
+    }
+    
+    @Test func testNextReminderCalculation() async throws {
+        let nm = NotificationManager.shared
+        nm.notificationsEnabled = true
+        let formatted = nm.nextReminderFormatted
+        #expect(!formatted.isEmpty)
     }
     
     // MARK: - 21. Coat Colors and Ear Types Localization Tests

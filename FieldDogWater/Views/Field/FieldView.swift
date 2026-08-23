@@ -35,6 +35,7 @@ public struct FieldView: View {
             }
             .background(AppTheme.background.ignoresSafeArea())
             .navigationTitle(LocalizedStringKey("field_nav_title"))
+            .accessibilityIdentifier("Field")
             .sheet(item: $selectedFieldForDetail) { scene in
                 FieldDetailSheet(
                     scene: scene,
