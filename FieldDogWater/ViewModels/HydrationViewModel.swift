@@ -170,6 +170,17 @@ public final class HydrationViewModel: ObservableObject {
         userProfile?.longestStreak ?? 0
     }
     
+    public var unlockedDogsCount: Int {
+        if StoreKitManager.shared.isPremiumUnlocked {
+            return DogCatalog.allDogs.count
+        }
+        return DogCatalog.freeDogs.count
+    }
+    
+    public var totalDogsCount: Int {
+        DogCatalog.allDogs.count
+    }
+    
     // MARK: - Hydration Actions
     
     public func addWater(

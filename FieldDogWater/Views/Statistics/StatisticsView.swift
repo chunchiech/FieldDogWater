@@ -21,6 +21,9 @@ public struct StatisticsView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
+                    // MARK: - Today Hydration Quick Status
+                    todayOverviewCard
+                    
                     // MARK: - Companion Mascot & Pastoral Growth Summary
                     pastoralSummaryBanner
                     
@@ -70,6 +73,41 @@ public struct StatisticsView: View {
         }
     }
     
+    // MARK: - Today Hydration Quick Status Card
+    
+    private var todayOverviewCard: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(LocalizedStringKey("stats_today_intake_label"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text("\(Int(viewModel.todayEffectiveHydrationML))")
+                    .font(.title2.weight(.black))
+                    .foregroundStyle(AppTheme.waterBlue)
+                + Text(" / \(Int(viewModel.dailyGoalML)) \(String(localized: "unit_ml"))")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            
+            Spacer()
+            
+            VStack(alignment: .trailing, spacing: 4) {
+                Text(LocalizedStringKey("stats_today_progress_label"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text("\(viewModel.progressPercentageInt)%")
+                    .font(.title2.weight(.black))
+                    .foregroundStyle(viewModel.progress >= 1.0 ? AppTheme.paddyGreen : AppTheme.waterBlue)
+            }
+        }
+        .padding(14)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(AppTheme.cardSurface)
+                .shadow(color: Color.black.opacity(0.03), radius: 5, y: 2)
+        )
+    }
+    
     // MARK: - Companion Mascot & Field Growth Banner
     
     private var pastoralSummaryBanner: some View {
@@ -100,14 +138,26 @@ public struct StatisticsView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
                 
-                HStack(spacing: 4) {
-                    Image(systemName: "leaf.fill")
-                        .font(.caption2)
-                        .foregroundStyle(AppTheme.freshSprout)
+                HStack(spacing: 8) {
+                    HStack(spacing: 3) {
+                        Image(systemName: "leaf.fill")
+                            .font(.system(size: 10))
+                            .foregroundStyle(AppTheme.freshSprout)
+                        
+                        Text(String.localizedStringWithFormat(String(localized: "stats_field_growth_impact_format", defaultValue: "🌱 田野成長 +%lld%%"), growth))
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(AppTheme.paddyGreen)
+                    }
                     
-                    Text(String.localizedStringWithFormat(String(localized: "stats_field_growth_impact_format", defaultValue: "🌱 田野成長貢獻 +%lld%%"), growth))
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(AppTheme.paddyGreen)
+                    HStack(spacing: 3) {
+                        Image(systemName: "pawprint.fill")
+                            .font(.system(size: 10))
+                            .foregroundStyle(AppTheme.dogYellow)
+                        
+                        Text(String.localizedStringWithFormat(String(localized: "stats_dog_collection_format", defaultValue: "🐶 解鎖 %lld/%lld 隻"), viewModel.unlockedDogsCount, viewModel.totalDogsCount))
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(AppTheme.terracotta)
+                    }
                 }
             }
             

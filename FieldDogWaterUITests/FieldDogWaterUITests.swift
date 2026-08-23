@@ -51,15 +51,17 @@ final class FieldDogWaterUITests: XCTestCase {
         // 1. Handle Onboarding if first launch
         handleOnboardingIfNeeded(app)
         
-        // 2. Verify Tab Bar Presence (Today, Field, Dogs, Settings/Mine)
+        // 2. Verify Tab Bar Presence (Today, Field, Dogs, Statistics, Settings/Mine)
         let todayTab = app.tabBars.buttons.element(boundBy: 0)
         let fieldTab = app.tabBars.buttons.element(boundBy: 1)
         let dogTab = app.tabBars.buttons.element(boundBy: 2)
-        let settingsTab = app.tabBars.buttons.element(boundBy: 3)
+        let statsTab = app.tabBars.buttons.element(boundBy: 3)
+        let settingsTab = app.tabBars.buttons.element(boundBy: 4)
         
         XCTAssertTrue(todayTab.waitForExistence(timeout: 4.0), "Today tab should exist")
         XCTAssertTrue(fieldTab.exists, "Field tab should exist")
         XCTAssertTrue(dogTab.exists, "Dog tab should exist")
+        XCTAssertTrue(statsTab.exists, "Statistics tab should exist")
         XCTAssertTrue(settingsTab.exists, "Settings tab should exist")
         
         // 3. Test +250 ml tap
@@ -98,11 +100,15 @@ final class FieldDogWaterUITests: XCTestCase {
         dogTab.tap()
         XCTAssertTrue(dogTab.waitForExistence(timeout: 2.0))
         
-        // 9. Verify Settings/Mine Tab
+        // 9. Verify Statistics Tab
+        statsTab.tap()
+        XCTAssertTrue(statsTab.waitForExistence(timeout: 2.0))
+        
+        // 10. Verify Settings/Mine Tab
         settingsTab.tap()
         XCTAssertTrue(settingsTab.waitForExistence(timeout: 2.0))
         
-        // 10. Return to Today Tab
+        // 11. Return to Today Tab
         todayTab.tap()
         XCTAssertTrue(todayTab.waitForExistence(timeout: 2.0))
     }
@@ -122,7 +128,7 @@ final class FieldDogWaterUITests: XCTestCase {
         if settingsBtn.waitForExistence(timeout: 3.0) {
             settingsBtn.tap()
         } else {
-            app.tabBars.buttons.element(boundBy: 3).tap()
+            app.tabBars.buttons.element(boundBy: 4).tap()
         }
         
         // Tap PRO row in settings
@@ -160,7 +166,7 @@ final class FieldDogWaterUITests: XCTestCase {
         handleOnboardingIfNeeded(app)
         
         // Switch to Settings tab
-        let settingsTab = app.tabBars.buttons.element(boundBy: 3)
+        let settingsTab = app.tabBars.buttons.element(boundBy: 4)
         XCTAssertTrue(settingsTab.waitForExistence(timeout: 3.0))
         settingsTab.tap()
         

@@ -42,11 +42,18 @@ public struct MainTabView: View {
                         .tag(2)
                         .accessibilityIdentifier("Tab_Dogs")
                     
+                    StatisticsView(viewModel: viewModel)
+                        .tabItem {
+                            Label(LocalizedStringKey("tab_statistics"), systemImage: "chart.bar.fill")
+                        }
+                        .tag(3)
+                        .accessibilityIdentifier("Tab_Statistics")
+                    
                     SettingsView(viewModel: viewModel)
                         .tabItem {
                             Label(LocalizedStringKey("tab_mine"), systemImage: "gearshape.fill")
                         }
-                        .tag(3)
+                        .tag(4)
                         .accessibilityIdentifier("Tab_Settings")
                 }
                 .tint(AppTheme.waterBlue)

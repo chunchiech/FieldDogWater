@@ -661,4 +661,42 @@ struct FieldDogWaterTests {
         #expect(StatsTimeRange.thirtyDays.premiumRequired == true)
         #expect(StatsTimeRange.lifetime.premiumRequired == true)
     }
+    
+    // MARK: - 25. Deterministic Dog Unlocking & Field Stage Milestones
+    
+    @Test func testDeterministicDogUnlockingAndFieldMilestones() async throws {
+        // 1. Field Growth Stage Progression (0%, 25%, 50%, 75%, 100%)
+        #expect(FieldStage.from(progress: 0.0) == .wasteland)
+        #expect(FieldStage.from(progress: 0.15) == .wasteland)
+        #expect(FieldStage.from(progress: 0.25) == .tinySprouts)
+        #expect(FieldStage.from(progress: 0.50) == .growingPlants)
+        #expect(FieldStage.from(progress: 0.75) == .ricePaddy)
+        #expect(FieldStage.from(progress: 0.85) == .nearComplete)
+        #expect(FieldStage.from(progress: 1.0) == .lushParadise)
+        #expect(FieldStage.from(progress: 1.5) == .lushParadise)
+        
+        // 2. Deterministic Dog Catalog
+        let freeDogs = DogCatalog.freeDogs
+        #expect(freeDogs.count >= 6)
+        for dog in freeDogs {
+            #expect(dog.unlockedByDefault == true)
+            #expect(dog.premiumRequired == false)
+        }
+        
+        // 3. ViewModel Dog Count Helper
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: WaterRecord.self, UserProfile.self, configurations: config)
+        let vm = HydrationViewModel(modelContext: container.mainContext)
+        
+        let storeManager = StoreKitManager.shared
+        storeManager.setDebugPremiumState(unlocked: false)
+        #expect(vm.unlockedDogsCount == DogCatalog.freeDogs.count)
+        #expect(vm.totalDogsCount == DogCatalog.allDogs.count)
+        
+        storeManager.setDebugPremiumState(unlocked: true)
+        #expect(vm.unlockedDogsCount == DogCatalog.allDogs.count)
+        
+        // Reset debug state
+        storeManager.setDebugPremiumState(unlocked: false)
+    }
 }
