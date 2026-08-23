@@ -81,15 +81,14 @@ public struct StatisticsView: View {
                 Text(LocalizedStringKey("stats_today_intake_label"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text("\(Int(viewModel.todayEffectiveHydrationML))")
-                    .font(.title2.weight(.black))
-                    .foregroundStyle(AppTheme.waterBlue)
-                + Text(" / \(Int(viewModel.dailyGoalML)) ")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                + Text("unit_ml")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    Text("\(Int(viewModel.todayEffectiveHydrationML))")
+                        .font(.title2.weight(.black))
+                        .foregroundStyle(AppTheme.waterBlue)
+                    Text("/ \(Int(viewModel.dailyGoalML)) \(Text("unit_ml"))")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
             }
             
             Spacer()
