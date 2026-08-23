@@ -50,12 +50,35 @@ public struct FieldView: View {
     
     private var activeFieldHeroSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            FieldVectorSceneView(
-                scene: viewModel.currentField,
-                stage: viewModel.currentFieldStage,
-                progress: viewModel.progress,
-                height: 200
-            )
+            ZStack(alignment: .bottomTrailing) {
+                FieldVectorSceneView(
+                    scene: viewModel.currentField,
+                    stage: viewModel.currentFieldStage,
+                    progress: viewModel.progress,
+                    height: 200
+                )
+                
+                // Active Companion Mascot Badge
+                HStack(spacing: 6) {
+                    Image(viewModel.currentDog.assetImageName)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 36, height: 36)
+                        .clipShape(Circle())
+                    
+                    Text(viewModel.currentDog.displayName)
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.primary)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(
+                    Capsule()
+                        .fill(AppTheme.cardSurface)
+                        .shadow(color: Color.black.opacity(0.1), radius: 4, y: 2)
+                )
+                .padding(10)
+            }
             
             HStack {
                 VStack(alignment: .leading, spacing: 2) {

@@ -227,23 +227,13 @@ public struct HomeView: View {
                             }
                         }
                     } label: {
-                        if viewModel.currentDog.id == DogCatalog.defaultYellowDog.id {
-                            Image("DogHeroHappy")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 140, height: 140)
-                                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                                .scaleEffect(isDogTapped ? 1.15 : 1.0)
-                                .shadow(color: Color.black.opacity(0.15), radius: 6, y: 4)
-                        } else {
-                            DogVectorArtView(
-                                dog: viewModel.currentDog,
-                                mood: viewModel.currentDogMood,
-                                size: 140
-                            )
+                        Image(viewModel.currentDog.assetImageName)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 140, height: 140)
+                            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                             .scaleEffect(isDogTapped ? 1.15 : 1.0)
                             .shadow(color: Color.black.opacity(0.15), radius: 6, y: 4)
-                        }
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(LocalizedStringKey("accessibility_dog_artwork"))

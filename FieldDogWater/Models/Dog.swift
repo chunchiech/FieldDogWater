@@ -203,4 +203,36 @@ public struct Dog: Identifiable, Hashable, Codable {
         let key = "dog_desc_\(id)"
         return NSLocalizedString(key, value: description, comment: "")
     }
+    
+    public var assetImageName: String {
+        switch id {
+        case "dog_yellow":
+            return "DogHeroHappy"
+        case "dog_black":
+            return "DogBlackHero"
+        case "dog_white":
+            return "DogWhiteHero"
+        case "dog_spotted":
+            return "DogSpottedHero"
+        case "dog_yellow_white":
+            return "DogYellowWhiteHero"
+        case "dog_black_back":
+            return "DogBlackBackHero"
+        default:
+            switch coatColor {
+            case .black:
+                return "DogBlackHero"
+            case .white, .cream:
+                return "DogWhiteHero"
+            case .spotted:
+                return "DogSpottedHero"
+            case .yellowWhite:
+                return "DogYellowWhiteHero"
+            case .blackBack, .grayWolf:
+                return "DogBlackBackHero"
+            default:
+                return "DogHeroHappy"
+            }
+        }
+    }
 }

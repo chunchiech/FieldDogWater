@@ -54,20 +54,12 @@ public struct DogGalleryView: View {
             icon: "pawprint.fill"
         ) {
             HStack(spacing: 16) {
-                if viewModel.currentDog.id == DogCatalog.defaultYellowDog.id {
-                    Image("DogHeroHappy")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 90, height: 90)
-                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .shadow(color: Color.black.opacity(0.1), radius: 4, y: 2)
-                } else {
-                    DogVectorArtView(
-                        dog: viewModel.currentDog,
-                        mood: viewModel.currentDogMood,
-                        size: 90
-                    )
-                }
+                Image(viewModel.currentDog.assetImageName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 90, height: 90)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .shadow(color: Color.black.opacity(0.1), radius: 4, y: 2)
                 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
@@ -168,12 +160,11 @@ public struct DogGalleryView: View {
                                 .fill(AppTheme.cardSurface)
                                 .frame(width: 90, height: 90)
                                 .overlay(
-                                    DogVectorArtView(
-                                        dog: dog,
-                                        mood: isCurrent ? viewModel.currentDogMood : .cheerful,
-                                        size: 75,
-                                        isAnimated: false
-                                    )
+                                    Image(dog.assetImageName)
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: 75, height: 75)
+                                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                                 )
                                 .shadow(color: Color.black.opacity(0.03), radius: 4)
                             
@@ -228,12 +219,12 @@ public struct DogDetailSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 24) {
-                    // Dog Vector Artwork Stage
+                    // Dog 3D Artwork Stage
                     ZStack {
                         Circle()
                             .fill(
                                 RadialGradient(
-                                    colors: [dog.coatColor.primaryColor.opacity(0.25), Color.clear],
+                                    colors: [AppTheme.riceGold.opacity(0.25), Color.clear],
                                     center: .center,
                                     startRadius: 20,
                                     endRadius: 100
@@ -241,11 +232,12 @@ public struct DogDetailSheet: View {
                             )
                             .frame(width: 200, height: 200)
                         
-                        DogVectorArtView(
-                            dog: dog,
-                            mood: .excited,
-                            size: 160
-                        )
+                        Image(dog.assetImageName)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 160, height: 160)
+                            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                            .shadow(color: Color.black.opacity(0.12), radius: 8, y: 4)
                     }
                     .padding(.top, 12)
                     
