@@ -20,7 +20,8 @@ public struct RecordEditSheet: View {
     public init(record: WaterRecord, viewModel: HydrationViewModel) {
         self.record = record
         self.viewModel = viewModel
-        _amountText = State(initialValue: String(Int(record.amountML)))
+        let displayAmount = viewModel.volumeUnit.fromML(record.amountML)
+        _amountText = State(initialValue: String(format: "%.0f", displayAmount.rounded()))
         _selectedDrinkID = State(initialValue: record.drinkTypeID ?? "water")
         _recordDate = State(initialValue: record.timestamp)
         _note = State(initialValue: record.note ?? "")
@@ -31,10 +32,10 @@ public struct RecordEditSheet: View {
             Form {
                 Section(header: Text(LocalizedStringKey("record_amount_label"))) {
                     HStack {
-                        TextField(LocalizedStringKey("unit_ml"), text: $amountText)
-                            .keyboardType(.numberPad)
+                        TextField(viewModel.volumeUnit.symbol, text: $amountText)
+                            .keyboardType(.decimalPad)
                             .font(.title3.weight(.bold))
-                        Text(LocalizedStringKey("unit_ml"))
+                        Text(viewModel.volumeUnit.symbol)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -78,11 +79,12 @@ public struct RecordEditSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(LocalizedStringKey("btn_save")) {
-                        if let amount = Double(amountText), amount > 0 {
+                        if let enteredAmount = Double(amountText), enteredAmount > 0 {
                             AppHaptics.tap()
+                            let storageML = viewModel.volumeUnit.toML(enteredAmount)
                             viewModel.updateRecord(
                                 record: record,
-                                newAmount: amount,
+                                newAmount: storageML,
                                 newTimestamp: recordDate,
                                 newDrinkTypeID: selectedDrinkID,
                                 newNote: note.isEmpty ? nil : note

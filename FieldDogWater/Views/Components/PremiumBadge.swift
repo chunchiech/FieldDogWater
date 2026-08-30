@@ -33,7 +33,7 @@ public struct RarityTagView: View {
         HStack(spacing: 3) {
             Image(systemName: rarity.icon)
                 .font(.system(size: 8, weight: .bold))
-            Text(rarity.rawValue)
+            Text(rarity.title)
                 .font(.system(size: 10, weight: .semibold))
         }
         .padding(.horizontal, 7)

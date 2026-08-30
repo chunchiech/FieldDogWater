@@ -25,3 +25,6 @@ xcuserdata/
 # Swift Package Manager & Temporary files
 .build/
 .swiftpm/
+
+# Support repository clone
+FieldDogWater-Support/

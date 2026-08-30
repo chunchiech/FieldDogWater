@@ -54,7 +54,7 @@ public struct ChallengesView: View {
                                     }
                                 }
                                 
-                                Text("\(challenge.durationDays) Days · \(challenge.rewardBadge)")
+                                Text("\(challenge.durationDays) Days · \(challenge.displayRewardBadge)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }

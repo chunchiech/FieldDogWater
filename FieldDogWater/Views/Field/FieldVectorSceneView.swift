@@ -364,7 +364,7 @@ public struct FieldVectorSceneView: View {
                 Image(systemName: "sun.max.fill")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(AppTheme.riceGold)
-                Text("豐收之日")
+                Text(String(localized: "field_harvest_day", defaultValue: "Harvest Day"))
                     .font(.caption.weight(.bold))
                     .foregroundStyle(Color.primary)
             }

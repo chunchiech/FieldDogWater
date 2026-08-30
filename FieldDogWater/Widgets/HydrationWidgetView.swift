@@ -21,8 +21,8 @@ public struct HydrationWidgetEntry: TimelineEntry {
         todayAmountML: Double = 1250,
         dailyGoalML: Double = 2000,
         progress: Double = 0.625,
-        dogName: String = "旺財",
-        dogMoodText: String = "今天狀態很好！"
+        dogName: String = "Wang Chai",
+        dogMoodText: String = "Feeling energetic today!"
     ) {
         self.date = date
         self.todayAmountML = todayAmountML
@@ -103,7 +103,7 @@ public struct FieldDogWaterWidgetEntryView: View {
                     Image(systemName: "drop.fill")
                         .foregroundStyle(AppTheme.waterBlue)
                         .font(.caption)
-                    Text("田野犬喝水")
+                    Text(String(localized: "app_name", defaultValue: "FieldDog Water"))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.secondary)
                 }
@@ -112,7 +112,7 @@ public struct FieldDogWaterWidgetEntryView: View {
                     .font(.headline.weight(.black))
                     .foregroundStyle(.primary)
                 
-                Text("「\(entry.dogMoodText)」")
+                Text(LocaleHelper.isEnglish ? "\"\(entry.dogMoodText)\"" : "「\(entry.dogMoodText)」")
                     .font(.caption)
                     .foregroundStyle(AppTheme.paddyGreen)
                     .lineLimit(2)
@@ -138,7 +138,7 @@ public struct FieldDogWaterWidgetEntryView: View {
                     Image(systemName: "sparkles")
                         .font(.caption2)
                         .foregroundStyle(AppTheme.riceGold)
-                    Text("達成度 \(Int(entry.progress * 100))%")
+                    Text(String.localizedStringWithFormat(String(localized: "widget_progress_format", defaultValue: "Progress: %lld%%"), Int(entry.progress * 100)))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.primary)
                 }

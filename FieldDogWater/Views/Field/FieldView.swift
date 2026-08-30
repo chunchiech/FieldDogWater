@@ -105,7 +105,7 @@ public struct FieldView: View {
                         .font(.title3.weight(.black))
                         .foregroundStyle(AppTheme.paddyGreen)
                     
-                    Text("\(Int(viewModel.todayEffectiveHydrationML)) / \(Int(viewModel.dailyGoalML)) \(String(localized: "unit_ml"))")
+                    Text("\(viewModel.formatVolume(ml: viewModel.todayEffectiveHydrationML)) / \(viewModel.formatVolume(ml: viewModel.dailyGoalML))")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -197,7 +197,7 @@ public struct FieldView: View {
                         AppHaptics.tap()
                         selectedThemeFilter = theme
                     } label: {
-                        Text("\(theme.rawValue) (\(count))")
+                        Text("\(theme.title) (\(count))")
                             .font(.caption.weight(.bold))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
@@ -315,7 +315,7 @@ public struct FieldDetailSheet: View {
                             
                             Spacer()
                             
-                            Text(scene.theme.rawValue)
+                            Text(scene.theme.title)
                                 .font(.caption.weight(.semibold))
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)

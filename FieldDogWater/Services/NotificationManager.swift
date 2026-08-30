@@ -29,21 +29,30 @@ public struct ReminderSlot: Identifiable, Codable, Hashable {
 }
 
 public enum ReminderInterval: Int, CaseIterable, Identifiable {
-    case halfHour = 30
+    case thirtyMinutes = 30
     case oneHour = 60
-    case oneAndHalfHours = 90
     case twoHours = 120
-    case custom = 0
+    case threeHours = 180
+    case fourHours = 240
     
     public var id: Int { rawValue }
     
     public var title: String {
+        if LocaleHelper.isEnglish {
+            switch self {
+            case .thirtyMinutes: return "Every 30 minutes"
+            case .oneHour: return "Every 1 hour"
+            case .twoHours: return "Every 2 hours"
+            case .threeHours: return "Every 3 hours"
+            case .fourHours: return "Every 4 hours"
+            }
+        }
         switch self {
-        case .halfHour: return String(localized: "reminder_interval_30m", defaultValue: "30 分鐘")
-        case .oneHour: return String(localized: "reminder_interval_1h", defaultValue: "1 小時")
-        case .oneAndHalfHours: return String(localized: "reminder_interval_90m", defaultValue: "1.5 小時")
-        case .twoHours: return String(localized: "reminder_interval_2h", defaultValue: "2 小時")
-        case .custom: return String(localized: "reminder_interval_custom", defaultValue: "自訂間隔")
+        case .thirtyMinutes: return String(localized: "reminder_interval_30m", defaultValue: "Every 30 minutes")
+        case .oneHour: return String(localized: "reminder_interval_1h", defaultValue: "Every 1 hour")
+        case .twoHours: return String(localized: "reminder_interval_2h", defaultValue: "Every 2 hours")
+        case .threeHours: return String(localized: "reminder_interval_3h", defaultValue: "Every 3 hours")
+        case .fourHours: return String(localized: "reminder_interval_4h", defaultValue: "Every 4 hours")
         }
     }
 }
@@ -71,6 +80,13 @@ public final class NotificationManager: ObservableObject {
     @Published public var notificationsEnabled: Bool {
         didSet {
             UserDefaults.standard.set(notificationsEnabled, forKey: kEnabled)
+            if notificationsEnabled {
+                if isAuthorized {
+                    Task { await scheduleAllReminders() }
+                }
+            } else {
+                cancelAllReminders()
+            }
         }
     }
     
@@ -82,6 +98,9 @@ public final class NotificationManager: ObservableObject {
             UserDefaults.standard.set(h, forKey: kStartHour)
             UserDefaults.standard.set(m, forKey: kStartMinute)
             rebuildSlots()
+            if notificationsEnabled && isAuthorized {
+                Task { await scheduleAllReminders() }
+            }
         }
     }
     
@@ -93,6 +112,9 @@ public final class NotificationManager: ObservableObject {
             UserDefaults.standard.set(h, forKey: kEndHour)
             UserDefaults.standard.set(m, forKey: kEndMinute)
             rebuildSlots()
+            if notificationsEnabled && isAuthorized {
+                Task { await scheduleAllReminders() }
+            }
         }
     }
     
@@ -100,6 +122,9 @@ public final class NotificationManager: ObservableObject {
         didSet {
             UserDefaults.standard.set(intervalMinutes, forKey: kInterval)
             rebuildSlots()
+            if notificationsEnabled && isAuthorized {
+                Task { await scheduleAllReminders() }
+            }
         }
     }
     
@@ -107,6 +132,9 @@ public final class NotificationManager: ObservableObject {
         didSet {
             UserDefaults.standard.set(quietHoursEnabled, forKey: kQuietEnabled)
             rebuildSlots()
+            if notificationsEnabled && isAuthorized {
+                Task { await scheduleAllReminders() }
+            }
         }
     }
     
@@ -118,6 +146,9 @@ public final class NotificationManager: ObservableObject {
             UserDefaults.standard.set(h, forKey: kQuietStartHour)
             UserDefaults.standard.set(m, forKey: kQuietStartMinute)
             rebuildSlots()
+            if notificationsEnabled && isAuthorized {
+                Task { await scheduleAllReminders() }
+            }
         }
     }
     
@@ -129,6 +160,9 @@ public final class NotificationManager: ObservableObject {
             UserDefaults.standard.set(h, forKey: kQuietEndHour)
             UserDefaults.standard.set(m, forKey: kQuietEndMinute)
             rebuildSlots()
+            if notificationsEnabled && isAuthorized {
+                Task { await scheduleAllReminders() }
+            }
         }
     }
     
@@ -157,14 +191,14 @@ public final class NotificationManager: ObservableObject {
         let sMin = defaults.object(forKey: kStartMinute) as? Int ?? 0
         self.startTime = cal.date(bySettingHour: sHour, minute: sMin, second: 0, of: today) ?? today
         
-        // 3. End Time (Default 21:00)
-        let eHour = defaults.object(forKey: kEndHour) as? Int ?? 21
+        // 3. End Time (Default 22:00 / 10:00 PM)
+        let eHour = defaults.object(forKey: kEndHour) as? Int ?? 22
         let eMin = defaults.object(forKey: kEndMinute) as? Int ?? 0
         self.endTime = cal.date(bySettingHour: eHour, minute: eMin, second: 0, of: today) ?? today
         
-        // 4. Interval (Default 60 min)
-        let savedInterval = defaults.object(forKey: kInterval) as? Int ?? 60
-        self.intervalMinutes = savedInterval > 0 ? savedInterval : 60
+        // 4. Interval (Default 120 min / Every 2 hours)
+        let savedInterval = defaults.object(forKey: kInterval) as? Int ?? 120
+        self.intervalMinutes = savedInterval > 0 ? savedInterval : 120
         
         // 5. Quiet Hours (Default 22:00 -> 07:00)
         self.quietHoursEnabled = defaults.object(forKey: kQuietEnabled) != nil ? defaults.bool(forKey: kQuietEnabled) : true
@@ -290,24 +324,24 @@ public final class NotificationManager: ObservableObject {
     
     public var nextReminderFormatted: String {
         guard notificationsEnabled else {
-            return String(localized: "reminder_status_disabled", defaultValue: "提醒已關閉")
+            return String(localized: "reminder_status_disabled", defaultValue: "Reminders Disabled")
         }
         guard isAuthorized else {
-            return String(localized: "reminder_status_unauthorized", defaultValue: "未開啟通知權限")
+            return String(localized: "reminder_status_unauthorized", defaultValue: "Notifications Not Permitted")
         }
         guard let next = nextReminderTime else {
-            return String(localized: "reminder_status_none", defaultValue: "今日提醒已結束")
+            return String(localized: "reminder_status_none", defaultValue: "Reminders Done for Today")
         }
         
         let cal = Calendar.current
         let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
+        formatter.timeStyle = .short
         let timeStr = formatter.string(from: next)
         
         if cal.isDateInToday(next) {
-            return String(localized: "reminder_today_at", defaultValue: "今天 ") + timeStr
+            return (LocaleHelper.isEnglish ? "Today " : String(localized: "reminder_today_at", defaultValue: "Today ")) + timeStr
         } else {
-            return String(localized: "reminder_tomorrow_at", defaultValue: "明天 ") + timeStr
+            return (LocaleHelper.isEnglish ? "Tomorrow " : String(localized: "reminder_tomorrow_at", defaultValue: "Tomorrow ")) + timeStr
         }
     }
     
@@ -342,29 +376,29 @@ public final class NotificationManager: ObservableObject {
         
         guard notificationsEnabled && isAuthorized else { return }
         
-        let dName = dogName ?? String(localized: "dog_default_companion", defaultValue: "小狗夥伴")
+        let dName = dogName ?? String(localized: "dog_default_companion", defaultValue: "Puppy Companion")
         let intakeAmount = Int(recommendedIntakeML)
         
         let dynamicMessages: [(title: String, body: String)] = [
             (
-                String.localizedStringWithFormat(String(localized: "notif_morning_dynamic_title"), dName),
-                String.localizedStringWithFormat(String(localized: "notif_morning_dynamic_body"), intakeAmount)
+                String.localizedStringWithFormat(String(localized: "notif_morning_dynamic_title", defaultValue: "%@ is waiting by the rice paddy!"), dName),
+                String.localizedStringWithFormat(String(localized: "notif_morning_dynamic_body", defaultValue: "Good morning! Drink a glass of water (%lld ml) to start your day! ☀️💧"), intakeAmount)
             ),
             (
-                String.localizedStringWithFormat(String(localized: "notif_midday_dynamic_title"), dName),
-                String.localizedStringWithFormat(String(localized: "notif_midday_dynamic_body"), intakeAmount)
+                String.localizedStringWithFormat(String(localized: "notif_midday_dynamic_title", defaultValue: "%@ brought a fresh water bowl!"), dName),
+                String.localizedStringWithFormat(String(localized: "notif_midday_dynamic_body", defaultValue: "Time for midday hydration! Have %lld ml to refresh your mind. 🐾"), intakeAmount)
             ),
             (
-                String.localizedStringWithFormat(String(localized: "notif_afternoon_dynamic_title"), dName),
-                String.localizedStringWithFormat(String(localized: "notif_afternoon_dynamic_body"), intakeAmount)
+                String.localizedStringWithFormat(String(localized: "notif_afternoon_dynamic_title", defaultValue: "%@ is wagging its tail happily!"), dName),
+                String.localizedStringWithFormat(String(localized: "notif_afternoon_dynamic_body", defaultValue: "Afternoon hydration time! Drink %lld ml to keep energy high. ✨"), intakeAmount)
             ),
             (
-                String.localizedStringWithFormat(String(localized: "notif_evening_dynamic_title"), dName),
-                String.localizedStringWithFormat(String(localized: "notif_evening_dynamic_body"), intakeAmount)
+                String.localizedStringWithFormat(String(localized: "notif_evening_dynamic_title", defaultValue: "%@ welcomes you home from the field!"), dName),
+                String.localizedStringWithFormat(String(localized: "notif_evening_dynamic_body", defaultValue: "Evening is here. Take a sip of water (%lld ml) to nourish your body. 🌅"), intakeAmount)
             ),
             (
-                String.localizedStringWithFormat(String(localized: "notif_night_dynamic_title"), dName),
-                String.localizedStringWithFormat(String(localized: "notif_night_dynamic_body"), intakeAmount)
+                String.localizedStringWithFormat(String(localized: "notif_night_dynamic_title", defaultValue: "%@ is curling up for bedtime..."), dName),
+                String.localizedStringWithFormat(String(localized: "notif_night_dynamic_body", defaultValue: "Hydrate lightly (%lld ml) before rest for a sweet night's sleep. 🌙💤"), intakeAmount)
             )
         ]
         

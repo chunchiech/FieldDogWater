@@ -10,17 +10,24 @@ import Charts
 import Combine
 
 public enum StatsTimeRange: String, CaseIterable, Identifiable {
-    case sevenDays = "週 (7天)"
-    case thirtyDays = "月 (30天)"
-    case lifetime = "全部"
+    case sevenDays = "7days"
+    case thirtyDays = "30days"
+    case lifetime = "lifetime"
     
     public var id: String { rawValue }
     
     public var title: String {
+        if LocaleHelper.isEnglish {
+            switch self {
+            case .sevenDays: return "Week (7 Days)"
+            case .thirtyDays: return "Month (30 Days)"
+            case .lifetime: return "All Time"
+            }
+        }
         switch self {
-        case .sevenDays: return String(localized: "stats_range_week", defaultValue: "週 (7天)")
-        case .thirtyDays: return String(localized: "stats_range_month", defaultValue: "月 (30天)")
-        case .lifetime: return String(localized: "stats_range_lifetime", defaultValue: "全部")
+        case .sevenDays: return String(localized: "stats_range_week", defaultValue: "Week (7 Days)")
+        case .thirtyDays: return String(localized: "stats_range_month", defaultValue: "Month (30 Days)")
+        case .lifetime: return String(localized: "stats_range_lifetime", defaultValue: "All Time")
         }
     }
     
@@ -257,5 +264,217 @@ public final class StatisticsViewModel: ObservableObject {
         }
         
         return (current, max(current, longest))
+    }
+    
+    // MARK: - Calendar History Calculation & Matrix
+    
+    @Published public var currentCalendarMonth: Date = Calendar.current.startOfDay(for: Date())
+    
+    public func changeCalendarMonth(by months: Int) {
+        if let newMonth = Calendar.current.date(byAdding: .month, value: months, to: currentCalendarMonth) {
+            currentCalendarMonth = newMonth
+        }
+    }
+    
+    public func formattedMonthTitle(_ date: Date = Date(), calendar: Calendar = .current) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.locale = Locale.current
+        formatter.dateFormat = DateFormatter.dateFormat(fromTemplate: "yyyyMMMM", options: 0, locale: Locale.current)
+        return formatter.string(from: date)
+    }
+    
+    public func calendarMatrix(
+        for month: Date,
+        records: [WaterRecord],
+        dailyGoalML: Double,
+        calendar: Calendar = .current
+    ) -> [CalendarDayItem] {
+        let components = calendar.dateComponents([.year, .month], from: month)
+        guard let startOfMonth = calendar.date(from: components),
+              let monthRange = calendar.range(of: .day, in: .month, for: startOfMonth) else {
+            return []
+        }
+        
+        let startOfToday = calendar.startOfDay(for: Date())
+        
+        // Group all records by start of day
+        var dailyTotals: [Date: Double] = [:]
+        var dailyCounts: [Date: Int] = [:]
+        for r in records {
+            let day = calendar.startOfDay(for: r.timestamp)
+            dailyTotals[day, default: 0.0] += r.hydrationAmountML
+            dailyCounts[day, default: 0] += 1
+        }
+        
+        var items: [CalendarDayItem] = []
+        
+        // 1. Calculate leading padding days from previous month
+        let firstDayWeekday = calendar.component(.weekday, from: startOfMonth)
+        let firstWeekdayIndex = calendar.firstWeekday // 1 = Sunday, 2 = Monday
+        let leadingPadding = (firstDayWeekday - firstWeekdayIndex + 7) % 7
+        
+        for offset in (1...leadingPadding).reversed() {
+            if let prevDate = calendar.date(byAdding: .day, value: -offset, to: startOfMonth) {
+                let day = calendar.startOfDay(for: prevDate)
+                let amount = dailyTotals[day] ?? 0.0
+                let count = dailyCounts[day] ?? 0
+                let isToday = calendar.isDate(day, inSameDayAs: startOfToday)
+                let isFuture = day > startOfToday
+                
+                items.append(CalendarDayItem(
+                    date: day,
+                    dayNumber: calendar.component(.day, from: day),
+                    isCurrentMonth: false,
+                    isToday: isToday,
+                    isFuture: isFuture,
+                    effectiveHydrationML: amount,
+                    goalML: dailyGoalML,
+                    isGoalReached: amount >= dailyGoalML,
+                    recordCount: count
+                ))
+            }
+        }
+        
+        // 2. Add current month's days
+        for dayOffset in 0..<monthRange.count {
+            if let date = calendar.date(byAdding: .day, value: dayOffset, to: startOfMonth) {
+                let day = calendar.startOfDay(for: date)
+                let amount = dailyTotals[day] ?? 0.0
+                let count = dailyCounts[day] ?? 0
+                let isToday = calendar.isDate(day, inSameDayAs: startOfToday)
+                let isFuture = day > startOfToday
+                
+                items.append(CalendarDayItem(
+                    date: day,
+                    dayNumber: dayOffset + 1,
+                    isCurrentMonth: true,
+                    isToday: isToday,
+                    isFuture: isFuture,
+                    effectiveHydrationML: amount,
+                    goalML: dailyGoalML,
+                    isGoalReached: amount >= dailyGoalML,
+                    recordCount: count
+                ))
+            }
+        }
+        
+        // 3. Add trailing padding days from next month to round out the grid to full weeks (multiples of 7)
+        let remaining = (7 - (items.count % 7)) % 7
+        if remaining > 0, let lastDay = items.last?.date {
+            for offset in 1...remaining {
+                if let nextDate = calendar.date(byAdding: .day, value: offset, to: lastDay) {
+                    let day = calendar.startOfDay(for: nextDate)
+                    let amount = dailyTotals[day] ?? 0.0
+                    let count = dailyCounts[day] ?? 0
+                    let isToday = calendar.isDate(day, inSameDayAs: startOfToday)
+                    let isFuture = day > startOfToday
+                    
+                    items.append(CalendarDayItem(
+                        date: day,
+                        dayNumber: calendar.component(.day, from: day),
+                        isCurrentMonth: false,
+                        isToday: isToday,
+                        isFuture: isFuture,
+                        effectiveHydrationML: amount,
+                        goalML: dailyGoalML,
+                        isGoalReached: amount >= dailyGoalML,
+                        recordCount: count
+                    ))
+                }
+            }
+        }
+        
+        return items
+    }
+    
+    public func monthCompletedDays(
+        for month: Date,
+        records: [WaterRecord],
+        dailyGoalML: Double,
+        calendar: Calendar = .current
+    ) -> Int {
+        let items = calendarMatrix(for: month, records: records, dailyGoalML: dailyGoalML, calendar: calendar)
+        return items.filter { $0.isCurrentMonth && $0.isGoalReached }.count
+    }
+    
+    public func monthTotalIntakeML(
+        for month: Date,
+        records: [WaterRecord],
+        calendar: Calendar = .current
+    ) -> Double {
+        let calendar = Calendar.current
+        return records.filter {
+            calendar.isDate($0.timestamp, equalTo: month, toGranularity: .month)
+        }.reduce(0.0) { $0 + $1.hydrationAmountML }
+    }
+    
+    public func streakContribution(
+        records: [WaterRecord],
+        dailyGoalML: Double
+    ) -> Int {
+        let result = StreakManager.calculateStreak(records: records, dailyGoalML: dailyGoalML)
+        return result.currentStreak
+    }
+    
+    public func dayDetailSummary(
+        for date: Date,
+        records: [WaterRecord],
+        dailyGoalML: Double,
+        calendar: Calendar = .current
+    ) -> DayDetailSummary {
+        let dayRecords = records.filter { calendar.isDate($0.timestamp, inSameDayAs: date) }
+            .sorted(by: { $0.timestamp > $1.timestamp })
+        
+        let totalIntake = dayRecords.reduce(0.0) { $0 + $1.amountML }
+        let effectiveHydration = dayRecords.reduce(0.0) { $0 + $1.hydrationAmountML }
+        let isGoalReached = dailyGoalML > 0 && effectiveHydration >= dailyGoalML
+        let isToday = calendar.isDateInToday(date)
+        let isFuture = date > calendar.startOfDay(for: Date())
+        
+        return DayDetailSummary(
+            date: date,
+            totalIntakeML: totalIntake,
+            effectiveHydrationML: effectiveHydration,
+            dailyGoalML: dailyGoalML,
+            isGoalReached: isGoalReached,
+            isToday: isToday,
+            isFuture: isFuture,
+            records: dayRecords
+        )
+    }
+}
+
+public struct CalendarDayItem: Identifiable {
+    public var id: String { "\(date.timeIntervalSince1970)" }
+    public let date: Date
+    public let dayNumber: Int
+    public let isCurrentMonth: Bool
+    public let isToday: Bool
+    public let isFuture: Bool
+    public let effectiveHydrationML: Double
+    public let goalML: Double
+    public let isGoalReached: Bool
+    public let recordCount: Int
+    
+    public var progressRatio: Double {
+        guard goalML > 0 else { return 0.0 }
+        return min(1.0, effectiveHydrationML / goalML)
+    }
+}
+
+public struct DayDetailSummary {
+    public let date: Date
+    public let totalIntakeML: Double
+    public let effectiveHydrationML: Double
+    public let dailyGoalML: Double
+    public let isGoalReached: Bool
+    public let isToday: Bool
+    public let isFuture: Bool
+    public let records: [WaterRecord]
+    
+    public var progressPercentage: Int {
+        guard dailyGoalML > 0 else { return 0 }
+        return Int(((effectiveHydrationML / dailyGoalML) * 100).rounded())
     }
 }

@@ -101,10 +101,9 @@ FieldDogWater/
 ### 🛍️ 商品代碼 (Product IDs)
 | 商品 ID | 類型 | 價格定位 | 包含權益 |
 | :--- | :--- | :--- | :--- |
-| `com.fielddogwater.premium.monthly` | 自動續訂訂閱 | NT$ 90 / 月 | 解鎖全部 PRO 功能 |
-| `com.fielddogwater.premium.yearly` | 自動續訂訂閱 | NT$ 690 / 年 *(最划算推薦)* | 解鎖全部 PRO 功能 (約 64 折) |
-| `com.fielddogwater.premium.lifetime` | 非消耗性 (一次買斷) | NT$ 1,690 | 終生永久使用所有目前與未來內容 |
-| `com.fielddogwater.premium.lifetime` | 非消耗性 (一次買斷) | NT$ 1,690 | 終生永久使用所有目前與未來內容 |
+| `com.chunchieh.fielddogwater.monthly` | 自動續訂訂閱 | NT$ 90 / 月 | 解鎖全部 PRO 功能 |
+| `com.chunchieh.fielddogwater.annual` | 自動續訂訂閱 | NT$ 690 / 年 *(最划算推薦)* | 解鎖全部 PRO 功能 (約 64 折) |
+| `com.chunchieh.fielddogwater.lifetime` | 非消耗性 (一次買斷) | NT$ 1,690 | 終生永久使用所有目前與未來內容 |
 
 ### 🆓 免費版 vs 👑 PRO 版功能劃分
 - **免費版 (Free)**:
@@ -153,7 +152,7 @@ xcodebuild test-without-building \
   - 提供設定中「清除所有本機資料 (Reset All Local Data)」重置按鈕，並清楚說明解除安裝 App 即完全抹除本機資料。
   - 零第三方廣告 SDK、零分析追蹤 SDK、零跨 App 追蹤。
 - **StoreKit 2 內購與透明訂閱條款**:
-  - 支援月費 (`com.fielddogwater.premium.monthly`)、年費 (`com.fielddogwater.premium.yearly`) 與終身買斷 (`com.fielddogwater.premium.lifetime`)。
+  - 支援月費 (`com.chunchieh.fielddogwater.monthly`)、年費 (`com.chunchieh.fielddogwater.annual`) 與終身買斷 (`com.chunchieh.fielddogwater.lifetime`)。
   - 動態讀取 StoreKit 本地化價格，清楚標示自動續訂週期與取消規則，附有恢復購買 (Restore Purchases) 功能。
 - **內嵌隱私權政策 (In-App Privacy Policy)**:
   - 內建 `PrivacyPolicyView.swift`，於設定與付費牆均可一鍵閱覽。
@@ -168,9 +167,9 @@ xcodebuild test-without-building \
 | :--- | :---: | :--- |
 | **1. Apple Developer 帳號登入與憑證** | `MANUAL ACTION` | 開發者需登入 [developer.apple.com](https://developer.apple.com) 配置 App ID 簽署憑證與 Provisioning Profile。 |
 | **2. App Store Connect 建立 App 記錄** | `MANUAL ACTION` | **Bundle ID**: `com.andy.myai.FieldDogWater`<br>**主要語言**: 繁體中文 (Traditional Chinese) / 英文 (English)<br>**SKU**: 由開發者自訂（如 `FDW_IOS_001`）。 |
-| **3. In-App Purchase 商品與訂閱群組設定** | `MANUAL ACTION` | 在 App Store Connect「App 內購買項目」中手動新增：<br>1. 訂閱群組：`FieldDog PRO Subscriptions`<br>2. 月費訂閱：`com.fielddogwater.premium.monthly`<br>3. 年費訂閱：`com.fielddogwater.premium.yearly`<br>4. 非消耗性買斷：`com.fielddogwater.premium.lifetime`<br>*(需上傳審查螢幕截圖與定價等級)* |
+| **3. In-App Purchase 商品與訂閱群組設定** | `MANUAL ACTION` | 在 App Store Connect「App 內購買項目」中確認已建立：<br>1. 訂閱群組：`FieldDog PRO Subscriptions`<br>2. 月費訂閱：`com.chunchieh.fielddogwater.monthly`<br>3. 年費訂閱：`com.chunchieh.fielddogwater.annual`<br>4. 非消耗性買斷：`com.chunchieh.fielddogwater.lifetime` |
 | **4. App 隱私權問卷 (App Privacy Details)** | `MANUAL ACTION` | 在 App Store Connect 填寫問卷：<br>- **是否收集資料**: 選擇「我們不會從此 App 收集資料」。<br>- **無追蹤**: 勾選不使用追蹤 ID 或廣告識別碼。 |
-| **5. 隱私權政策與支援 URL (Privacy & Support URLs)** | `MANUAL ACTION` | 開發者需提供公開可訪問的網址：<br>- **Privacy Policy URL**: `https://fielddogwater.app/privacy` *(請替換為開發者實際主機)*<br>- **Support URL**: `https://fielddogwater.app/support` *(請替換為實際客服網址)* |
+| **5. 隱私權政策與支援 URL (Privacy & Support URLs)** | `MANUAL ACTION` | 開發者需提供公開可訪問的網址（例如 GitHub Pages）：<br>- **Privacy Policy URL**: `https://chunchiech.github.io/FieldDogWater-Support/privacy.html`<br>- **Support URL**: `https://chunchiech.github.io/FieldDogWater-Support/` |
 | **6. App Store 宣傳螢幕截圖 (Screenshots)** | `MANUAL ACTION` | 需準備 6.7 吋 iPhone (如 iPhone 17 Pro Max) 與 6.3 吋 iPhone 螢幕截圖，呈現：主畫面小狗喝水、田野成長、飲品庫、統計圖表與 PRO 功能。 |
 | **7. App Review 審查備註 (Review Notes)** | `MANUAL ACTION` | 可提供審查人員說明：<br>*"FieldDog Water is an on-device hydration habit tracker. No accounts or remote backends are used."* |
 

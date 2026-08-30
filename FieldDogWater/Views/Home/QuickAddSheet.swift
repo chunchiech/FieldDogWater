@@ -18,7 +18,18 @@ public struct QuickAddSheet: View {
     @State private var recordDate: Date = Date()
     @State private var selectedCategory: DrinkCategory = .water
     
-    private let quickPresets: [Double] = [150, 200, 250, 300, 350, 400, 500, 750]
+    public init(viewModel: HydrationViewModel) {
+        self.viewModel = viewModel
+        if viewModel.volumeUnit == .flOz {
+            _customAmountText = State(initialValue: "8")
+        } else {
+            _customAmountText = State(initialValue: "250")
+        }
+    }
+    
+    private var quickPresets: [Double] {
+        viewModel.volumeUnit.customSheetPresets
+    }
     
     public var body: some View {
         NavigationStack {
@@ -26,12 +37,12 @@ public struct QuickAddSheet: View {
                 // Section 1: Amount Selection
                 Section(header: Text(LocalizedStringKey("record_amount_label"))) {
                     HStack {
-                        TextField("250", text: $customAmountText)
-                            .keyboardType(.numberPad)
+                        TextField(viewModel.volumeUnit == .flOz ? "8" : "250", text: $customAmountText)
+                            .keyboardType(.decimalPad)
                             .font(.title2.weight(.bold))
                             .foregroundStyle(AppTheme.waterBlue)
                         
-                        Text(LocalizedStringKey("unit_ml"))
+                        Text(viewModel.volumeUnit.symbol)
                             .font(.headline)
                             .foregroundStyle(.secondary)
                     }
@@ -39,19 +50,20 @@ public struct QuickAddSheet: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(quickPresets, id: \.self) { preset in
+                                let presetInt = Int(preset)
                                 Button {
                                     AppHaptics.tap()
-                                    customAmountText = String(Int(preset))
+                                    customAmountText = String(presetInt)
                                 } label: {
-                                    Text("\(Int(preset)) \(String(localized: "unit_ml"))")
+                                    Text("\(presetInt) \(viewModel.volumeUnit.symbol)")
                                         .font(.subheadline.weight(.medium))
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 6)
                                         .background(
                                             Capsule()
-                                                .fill(customAmountText == String(Int(preset)) ? AppTheme.waterBlue : AppTheme.cardSurface)
+                                                .fill(customAmountText == String(presetInt) ? AppTheme.waterBlue : AppTheme.cardSurface)
                                         )
-                                        .foregroundStyle(customAmountText == String(Int(preset)) ? .white : .primary)
+                                        .foregroundStyle(customAmountText == String(presetInt) ? .white : .primary)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -177,7 +189,8 @@ public struct QuickAddSheet: View {
                     hydrationCoefficient: custom.hydrationCoefficient,
                     premiumRequired: false,
                     colorHex: "AB47BC",
-                    description: "自訂專屬飲品"
+                    description: LocaleHelper.isEnglish ? "Custom Drink" : "自訂專屬飲品",
+                    englishDescription: "Custom Drink"
                 )
             }
         }
@@ -185,14 +198,15 @@ public struct QuickAddSheet: View {
     }
     
     private func saveRecord() {
-        guard let amount = Double(customAmountText), amount > 0 else {
+        guard let enteredVal = Double(customAmountText), enteredVal > 0 else {
             dismiss()
             return
         }
+        let storageAmountML = viewModel.volumeUnit.toML(enteredVal)
         let drink = DrinkCatalog.drink(for: selectedDrinkID)
         let note = customNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : customNote
         viewModel.addWater(
-            amountML: amount,
+            amountML: storageAmountML,
             drinkType: drink,
             note: note,
             timestamp: recordDate

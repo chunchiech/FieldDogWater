@@ -7,18 +7,68 @@
 
 import SwiftUI
 
+public enum LocaleHelper {
+    /// Returns true when running in English (or non-Chinese) locale, guaranteeing zero Chinese text.
+    public static var isEnglish: Bool {
+        // 1. Check Bundle.main preferredLocalizations (the exact bundle localization iOS loaded for this app)
+        if let bundleLang = Bundle.main.preferredLocalizations.first?.lowercased() {
+            if bundleLang.hasPrefix("zh") { return false }
+            if bundleLang.hasPrefix("en") { return true }
+        }
+        
+        // 2. Check current locale language code
+        let currentCode = Locale.current.language.languageCode?.identifier.lowercased() ?? ""
+        if currentCode.hasPrefix("zh") { return false }
+        if currentCode.hasPrefix("en") { return true }
+        
+        // 3. Check preferredLanguages
+        if let first = Locale.preferredLanguages.first?.lowercased() {
+            if first.hasPrefix("zh") { return false }
+            if first.hasPrefix("en") { return true }
+        }
+        
+        // Default to English for international App Store release
+        return true
+    }
+    
+    public static var isChinese: Bool {
+        return !isEnglish
+    }
+}
+
 public enum DogRarity: String, CaseIterable, Codable {
-    case common = "普通"
-    case rare = "稀有"
-    case epic = "史詩"
-    case legendary = "傳奇"
+    case common = "common"
+    case rare = "rare"
+    case epic = "epic"
+    case legendary = "legendary"
+    
+    public var englishTitle: String {
+        switch self {
+        case .common: return "Common"
+        case .rare: return "Rare"
+        case .epic: return "Epic"
+        case .legendary: return "Legendary"
+        }
+    }
+    
+    public var chineseTitle: String {
+        switch self {
+        case .common: return "普通"
+        case .rare: return "稀有"
+        case .epic: return "史詩"
+        case .legendary: return "傳奇"
+        }
+    }
     
     public var title: String {
+        if LocaleHelper.isEnglish {
+            return englishTitle
+        }
         switch self {
-        case .common: return String(localized: "dog_rarity_common")
-        case .rare: return String(localized: "dog_rarity_rare")
-        case .epic: return String(localized: "dog_rarity_epic")
-        case .legendary: return String(localized: "dog_rarity_legendary")
+        case .common: return String(localized: "dog_rarity_common", defaultValue: "Common")
+        case .rare: return String(localized: "dog_rarity_rare", defaultValue: "Rare")
+        case .epic: return String(localized: "dog_rarity_epic", defaultValue: "Epic")
+        case .legendary: return String(localized: "dog_rarity_legendary", defaultValue: "Legendary")
         }
     }
     
@@ -42,29 +92,62 @@ public enum DogRarity: String, CaseIterable, Codable {
 }
 
 public enum DogCoatColor: String, Codable, CaseIterable {
-    case yellow = "黃毛"
-    case black = "黑毛"
-    case white = "白毛"
-    case spotted = "花斑"
-    case yellowWhite = "黃白相間"
-    case blackBack = "黑背黃身"
-    case redBrown = "赤褐"
-    case grayWolf = "灰狼色"
-    case cream = "奶油色"
-    case tigerStripe = "虎斑"
+    case yellow = "yellow"
+    case black = "black"
+    case white = "white"
+    case spotted = "spotted"
+    case yellowWhite = "yellowWhite"
+    case blackBack = "blackBack"
+    case redBrown = "redBrown"
+    case grayWolf = "grayWolf"
+    case cream = "cream"
+    case tigerStripe = "tigerStripe"
+    
+    public var englishTitle: String {
+        switch self {
+        case .yellow: return "Yellow"
+        case .black: return "Black"
+        case .white: return "White"
+        case .spotted: return "Spotted"
+        case .yellowWhite: return "Yellow & White"
+        case .blackBack: return "Black Back"
+        case .redBrown: return "Red-Brown"
+        case .grayWolf: return "Wolf Gray"
+        case .cream: return "Cream"
+        case .tigerStripe: return "Brindle"
+        }
+    }
+    
+    public var chineseTitle: String {
+        switch self {
+        case .yellow: return "黃毛"
+        case .black: return "黑毛"
+        case .white: return "白毛"
+        case .spotted: return "花斑"
+        case .yellowWhite: return "黃白相間"
+        case .blackBack: return "黑背黃身"
+        case .redBrown: return "赤褐"
+        case .grayWolf: return "灰狼色"
+        case .cream: return "奶油色"
+        case .tigerStripe: return "虎斑"
+        }
+    }
     
     public var title: String {
+        if LocaleHelper.isEnglish {
+            return englishTitle
+        }
         switch self {
-        case .yellow: return String(localized: "coat_color_yellow", defaultValue: "黃毛")
-        case .black: return String(localized: "coat_color_black", defaultValue: "黑毛")
-        case .white: return String(localized: "coat_color_white", defaultValue: "白毛")
-        case .spotted: return String(localized: "coat_color_spotted", defaultValue: "花斑")
-        case .yellowWhite: return String(localized: "coat_color_yellow_white", defaultValue: "黃白相間")
-        case .blackBack: return String(localized: "coat_color_black_back", defaultValue: "黑背黃身")
-        case .redBrown: return String(localized: "coat_color_red_brown", defaultValue: "赤褐")
-        case .grayWolf: return String(localized: "coat_color_gray_wolf", defaultValue: "灰狼色")
-        case .cream: return String(localized: "coat_color_cream", defaultValue: "奶油色")
-        case .tigerStripe: return String(localized: "coat_color_tiger_stripe", defaultValue: "虎斑")
+        case .yellow: return String(localized: "coat_color_yellow", defaultValue: "Yellow")
+        case .black: return String(localized: "coat_color_black", defaultValue: "Black")
+        case .white: return String(localized: "coat_color_white", defaultValue: "White")
+        case .spotted: return String(localized: "coat_color_spotted", defaultValue: "Spotted")
+        case .yellowWhite: return String(localized: "coat_color_yellow_white", defaultValue: "Yellow & White")
+        case .blackBack: return String(localized: "coat_color_black_back", defaultValue: "Black Back")
+        case .redBrown: return String(localized: "coat_color_red_brown", defaultValue: "Red-Brown")
+        case .grayWolf: return String(localized: "coat_color_gray_wolf", defaultValue: "Wolf Gray")
+        case .cream: return String(localized: "coat_color_cream", defaultValue: "Cream")
+        case .tigerStripe: return String(localized: "coat_color_tiger_stripe", defaultValue: "Brindle")
         }
     }
     
@@ -100,17 +183,38 @@ public enum DogCoatColor: String, Codable, CaseIterable {
 }
 
 public enum DogEarType: String, Codable, CaseIterable {
-    case prick = "直立耳"
-    case floppy = "垂耳"
-    case semiPrick = "半折耳"
-    case round = "圓耳"
+    case prick = "prick"
+    case floppy = "floppy"
+    case semiPrick = "semiPrick"
+    case round = "round"
+    
+    public var englishTitle: String {
+        switch self {
+        case .prick: return "Prick Ears"
+        case .floppy: return "Floppy Ears"
+        case .semiPrick: return "Semi-Prick Ears"
+        case .round: return "Round Ears"
+        }
+    }
+    
+    public var chineseTitle: String {
+        switch self {
+        case .prick: return "直立耳"
+        case .floppy: return "垂耳"
+        case .semiPrick: return "半折耳"
+        case .round: return "圓耳"
+        }
+    }
     
     public var title: String {
+        if LocaleHelper.isEnglish {
+            return englishTitle
+        }
         switch self {
-        case .prick: return String(localized: "ear_type_prick", defaultValue: "直立耳")
-        case .floppy: return String(localized: "ear_type_floppy", defaultValue: "垂耳")
-        case .semiPrick: return String(localized: "ear_type_semi_prick", defaultValue: "半折耳")
-        case .round: return String(localized: "ear_type_round", defaultValue: "圓耳")
+        case .prick: return String(localized: "ear_type_prick", defaultValue: "Prick Ears")
+        case .floppy: return String(localized: "ear_type_floppy", defaultValue: "Floppy Ears")
+        case .semiPrick: return String(localized: "ear_type_semi_prick", defaultValue: "Semi-Prick Ears")
+        case .round: return String(localized: "ear_type_round", defaultValue: "Round Ears")
         }
     }
 }
@@ -135,13 +239,23 @@ public enum DogMood: CaseIterable {
     }
     
     public var dialogue: String {
+        if LocaleHelper.isEnglish {
+            switch self {
+            case .veryThirsty: return "So thirsty! Water please... 🥺"
+            case .wakingUp: return "Good start! The field is waking up 🐶"
+            case .energizing: return "Feeling energized! Keep hydrating 🐕"
+            case .cheerful: return "Almost there! You are doing amazing ✨"
+            case .excited: return "Just one more sip to reach today's goal! 🎉"
+            case .fullyHydrated: return "Goal achieved! The golden field is shining 🌾👑"
+            }
+        }
         switch self {
-        case .veryThirsty: return String(localized: "dog_mood_very_thirsty")
-        case .wakingUp: return String(localized: "dog_mood_waking_up")
-        case .energizing: return String(localized: "dog_mood_energizing")
-        case .cheerful: return String(localized: "dog_mood_cheerful")
-        case .excited: return String(localized: "dog_mood_excited")
-        case .fullyHydrated: return String(localized: "dog_mood_fully_hydrated")
+        case .veryThirsty: return String(localized: "dog_mood_very_thirsty", defaultValue: "So thirsty! Water please... 🥺")
+        case .wakingUp: return String(localized: "dog_mood_waking_up", defaultValue: "Good start! The field is waking up 🐶")
+        case .energizing: return String(localized: "dog_mood_energizing", defaultValue: "Feeling energized! Keep hydrating 🐕")
+        case .cheerful: return String(localized: "dog_mood_cheerful", defaultValue: "Almost there! You are doing amazing ✨")
+        case .excited: return String(localized: "dog_mood_excited", defaultValue: "Just one more sip to reach today's goal! 🎉")
+        case .fullyHydrated: return String(localized: "dog_mood_fully_hydrated", defaultValue: "Goal achieved! The golden field is shining 🌾👑")
         }
     }
     
@@ -162,6 +276,7 @@ public struct Dog: Identifiable, Hashable, Codable {
     public let name: String
     public let englishName: String
     public let description: String
+    public let englishDescription: String
     public let coatColor: DogCoatColor
     public let earType: DogEarType
     public let collarColorHex: String
@@ -174,6 +289,7 @@ public struct Dog: Identifiable, Hashable, Codable {
         name: String,
         englishName: String,
         description: String,
+        englishDescription: String = "",
         coatColor: DogCoatColor,
         earType: DogEarType = .prick,
         collarColorHex: String = "E74C3C",
@@ -185,6 +301,7 @@ public struct Dog: Identifiable, Hashable, Codable {
         self.name = name
         self.englishName = englishName
         self.description = description
+        self.englishDescription = englishDescription
         self.coatColor = coatColor
         self.earType = earType
         self.collarColorHex = collarColorHex
@@ -194,12 +311,17 @@ public struct Dog: Identifiable, Hashable, Codable {
     }
     
     public var displayName: String {
+        if LocaleHelper.isEnglish {
+            return englishName.isEmpty ? name : englishName
+        }
         let key = "dog_name_\(id)"
-        let fallback = Locale.current.language.languageCode?.identifier == "en" ? englishName : name
-        return NSLocalizedString(key, value: fallback, comment: "")
+        return NSLocalizedString(key, value: name, comment: "")
     }
     
     public var displayDescription: String {
+        if LocaleHelper.isEnglish {
+            return englishDescription.isEmpty ? description : englishDescription
+        }
         let key = "dog_desc_\(id)"
         return NSLocalizedString(key, value: description, comment: "")
     }

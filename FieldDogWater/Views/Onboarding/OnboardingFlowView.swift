@@ -11,331 +11,539 @@ public struct OnboardingFlowView: View {
     @ObservedObject var viewModel: HydrationViewModel
     @State private var currentStep: Int = 0
     
-    @State private var weightKg: Double = 60.0
+    // Step 1: Weight & Sex
+    @State private var selectedWeightUnit: WeightUnit = .kg
+    @State private var weightValue: Double = 60.0
+    @State private var selectedSex: BiologicalSex = .unspecified
+    
+    // Step 2: Activity Level
     @State private var selectedActivity: ActivityLevel = .moderate
-    @State private var customGoal: Double = 2000.0
-    @State private var selectedDogID: String = DogCatalog.defaultYellowDog.id
+    
+    // Step 3: Personalized Goal & Notifications
+    @State private var calculatedGoalML: Double = 2100.0
+    @State private var isEditingGoal: Bool = false
     @State private var enableNotifications: Bool = true
+    
+    public init(viewModel: HydrationViewModel) {
+        self.viewModel = viewModel
+        let defaultUnit = WeightUnit.defaultUnit
+        _selectedWeightUnit = State(initialValue: defaultUnit)
+        if defaultUnit == .lbs {
+            _weightValue = State(initialValue: 132.0)
+        } else {
+            _weightValue = State(initialValue: 60.0)
+        }
+    }
+    
+    private var weightInKg: Double {
+        selectedWeightUnit.toKg(weightValue)
+    }
     
     public var body: some View {
         ZStack {
             AppTheme.background.ignoresSafeArea()
             
-            VStack(spacing: 20) {
+            VStack(spacing: 0) {
                 // Top Progress indicator & Skip button
-                HStack(spacing: 12) {
-                    HStack(spacing: 6) {
-                        ForEach(0..<4) { step in
-                            Capsule()
-                                .fill(step <= currentStep ? AppTheme.paddyGreen : Color(uiColor: .tertiarySystemFill))
-                                .frame(height: 4)
-                        }
-                    }
-                    
-                    Button(LocalizedStringKey("btn_skip")) {
-                        finishOnboarding()
-                    }
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 12)
-                
-                Spacer()
+                topNavigationBar
+                    .padding(.horizontal, 24)
+                    .padding(.top, 12)
+                    .padding(.bottom, 8)
                 
                 // Step Content
                 TabView(selection: $currentStep) {
-                    welcomeStep.tag(0)
-                    goalSettingStep.tag(1)
-                    remindersStep.tag(2)
-                    dogSelectStep.tag(3)
+                    step1WeightView.tag(0)
+                    step2ActivityView.tag(1)
+                    step3GoalView.tag(2)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
+                .animation(.spring(response: 0.35, dampingFraction: 0.8), value: currentStep)
                 
-                Spacer()
-                
-                // Bottom Button
-                HStack {
-                    if currentStep > 0 {
-                        Button(LocalizedStringKey("btn_back")) {
-                            withAnimation {
-                                currentStep -= 1
-                            }
-                        }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 16)
-                    }
-                    
-                    Spacer()
-                    
-                    Button {
-                        handleNextStep()
-                    } label: {
-                        Text(currentStep == 3 ? LocalizedStringKey("onboarding_start_button") : LocalizedStringKey("btn_next"))
-                            .font(.headline.weight(.bold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 28)
-                            .padding(.vertical, 14)
-                            .background(
-                                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .fill(AppTheme.paddyGradient)
-                                    .shadow(color: AppTheme.paddyGreen.opacity(0.3), radius: 6, y: 3)
-                            )
-                    }
+                // Bottom Actions
+                bottomActionBar
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 20)
+            }
+        }
+        .onAppear {
+            updateCalculatedGoal()
+        }
+    }
+    
+    // MARK: - Top Navigation Bar
+    
+    private var topNavigationBar: some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 6) {
+                ForEach(0..<3) { step in
+                    Capsule()
+                        .fill(step <= currentStep ? AppTheme.paddyGreen : Color(uiColor: .tertiarySystemFill))
+                        .frame(height: 4)
                 }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 20)
             }
-        }
-    }
-    
-    // MARK: - Step 0: Welcome
-    
-    private var welcomeStep: some View {
-        VStack(spacing: 20) {
-            Image("DogOnboardingWelcome")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 170, height: 170)
-                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                .shadow(color: Color.black.opacity(0.12), radius: 10, y: 5)
             
-            VStack(spacing: 8) {
-                Text(LocalizedStringKey("onboarding_welcome_title"))
-                    .font(.title.weight(.black))
-                    .foregroundStyle(.primary)
-                
-                Text(LocalizedStringKey("onboarding_welcome_subtitle"))
+            Button {
+                AppHaptics.tap()
+                finishWithDefaultGoal()
+            } label: {
+                Text(LocalizedStringKey("btn_skip"))
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.paddyGreen)
-            }
-            
-            VStack(alignment: .leading, spacing: 12) {
-                onboardingFeatureRow(icon: "drop.fill", color: AppTheme.waterBlue, title: String(localized: "onboarding_feature_track_title"), desc: String(localized: "onboarding_feature_track_desc"))
-                onboardingFeatureRow(icon: "dog.fill", color: AppTheme.dogYellow, title: String(localized: "onboarding_feature_dog_title"), desc: String(localized: "onboarding_feature_dog_desc"))
-                onboardingFeatureRow(icon: "leaf.fill", color: AppTheme.freshSprout, title: String(localized: "onboarding_feature_field_title"), desc: String(localized: "onboarding_feature_field_desc"))
-            }
-            .padding(18)
-            .background(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(AppTheme.cardSurface)
-            )
-            .padding(.horizontal, 24)
-        }
-    }
-    
-    // MARK: - Step 1: Goal Setting
-    
-    private var goalSettingStep: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "scalemass.fill")
-                .font(.system(size: 48))
-                .foregroundStyle(AppTheme.paddyGreen)
-            
-            VStack(spacing: 4) {
-                Text(LocalizedStringKey("onboarding_goal_title"))
-                    .font(.title2.weight(.black))
-                Text(LocalizedStringKey("onboarding_goal_subtitle"))
-                    .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            
-            VStack(spacing: 16) {
-                HStack {
-                    Text(LocalizedStringKey("onboarding_weight_label"))
-                    Spacer()
-                    Text("\(Int(weightKg)) \(String(localized: "unit_kg"))")
-                        .font(.headline.weight(.bold))
-                        .foregroundStyle(AppTheme.waterBlue)
+            .accessibilityIdentifier("onboarding_skip_button")
+        }
+    }
+    
+    // MARK: - Step 1: Weight & Biological Sex
+    
+    private var step1WeightView: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 20) {
+                // Wang Chai Avatar Header
+                Image("DogOnboardingWelcome")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 110, height: 110)
+                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .shadow(color: Color.black.opacity(0.1), radius: 8, y: 4)
+                
+                // Titles
+                VStack(spacing: 6) {
+                    Text(LocalizedStringKey("onboarding_step1_title"))
+                        .font(.title2.weight(.black))
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.primary)
+                    
+                    Text(LocalizedStringKey("onboarding_step1_subtitle"))
+                        .font(.subheadline)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 16)
                 }
                 
-                Slider(value: $weightKg, in: 35...130, step: 1)
-                    .tint(AppTheme.waterBlue)
-                
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(LocalizedStringKey("onboarding_activity_label"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                // Weight Input Card
+                VStack(spacing: 16) {
+                    // Unit Segmented Picker (kg / lbs)
+                    Picker("", selection: $selectedWeightUnit) {
+                        ForEach(WeightUnit.allCases) { unit in
+                            Text(unit.displayName).tag(unit)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .onChange(of: selectedWeightUnit) { oldUnit, newUnit in
+                        if oldUnit == .kg && newUnit == .lbs {
+                            weightValue = (weightValue * WeightUnit.kgToLbsFactor).rounded()
+                        } else if oldUnit == .lbs && newUnit == .kg {
+                            weightValue = (weightValue * WeightUnit.lbsToKgFactor).rounded()
+                        }
+                        updateCalculatedGoal()
+                    }
                     
-                    Picker("", selection: $selectedActivity) {
-                        ForEach(ActivityLevel.allCases) { level in
-                            Text(level.title).tag(level)
+                    // Large Weight Display & Stepper
+                    HStack(spacing: 16) {
+                        Button {
+                            AppHaptics.tap()
+                            if selectedWeightUnit == .kg {
+                                weightValue = max(30.0, weightValue - 1.0)
+                            } else {
+                                weightValue = max(66.0, weightValue - 2.0)
+                            }
+                            updateCalculatedGoal()
+                        } label: {
+                            Image(systemName: "minus.circle.fill")
+                                .font(.system(size: 34))
+                                .foregroundStyle(AppTheme.waterBlue)
+                        }
+                        
+                        Spacer()
+                        
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text("\(Int(weightValue))")
+                                .font(.system(size: 46, weight: .black, design: .rounded))
+                                .foregroundStyle(.primary)
+                            Text(selectedWeightUnit.symbol)
+                                .font(.title3.weight(.bold))
+                                .foregroundStyle(.secondary)
+                        }
+                        
+                        Spacer()
+                        
+                        Button {
+                            AppHaptics.tap()
+                            if selectedWeightUnit == .kg {
+                                weightValue = min(200.0, weightValue + 1.0)
+                            } else {
+                                weightValue = min(440.0, weightValue + 2.0)
+                            }
+                            updateCalculatedGoal()
+                        } label: {
+                            Image(systemName: "plus.circle.fill")
+                                .font(.system(size: 34))
+                                .foregroundStyle(AppTheme.waterBlue)
+                        }
+                    }
+                    .padding(.horizontal, 8)
+                    
+                    // Slider
+                    if selectedWeightUnit == .kg {
+                        Slider(value: $weightValue, in: 30...180, step: 1)
+                            .tint(AppTheme.waterBlue)
+                            .onChange(of: weightValue) { _, _ in updateCalculatedGoal() }
+                    } else {
+                        Slider(value: $weightValue, in: 66...400, step: 1)
+                            .tint(AppTheme.waterBlue)
+                            .onChange(of: weightValue) { _, _ in updateCalculatedGoal() }
+                    }
+                }
+                .padding(18)
+                .background(
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(AppTheme.cardSurface)
+                        .shadow(color: Color.black.opacity(0.04), radius: 8, y: 3)
+                )
+                .padding(.horizontal, 24)
+                
+                // Optional Biological Sex Section
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(LocalizedStringKey("onboarding_sex_label"))
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 4)
+                    
+                    Picker("", selection: $selectedSex) {
+                        ForEach(BiologicalSex.allCases) { sex in
+                            Text(sex.title).tag(sex)
                         }
                     }
                     .pickerStyle(.segmented)
                 }
+                .padding(.horizontal, 24)
                 
-                let target = HydrationCalculator.estimateDailyGoal(weightKg: weightKg, activity: selectedActivity)
-                
-                Divider()
-                
-                HStack {
-                    Text(LocalizedStringKey("onboarding_recommended_goal"))
+                // Secondary Action: Use Default Goal
+                Button {
+                    AppHaptics.tap()
+                    finishWithDefaultGoal()
+                } label: {
+                    Text(LocalizedStringKey("onboarding_use_default_goal"))
                         .font(.subheadline.weight(.medium))
-                    Spacer()
-                    Text("\(Int(target)) \(String(localized: "unit_ml"))")
-                        .font(.title2.weight(.black))
-                        .foregroundStyle(AppTheme.paddyGreen)
+                        .foregroundStyle(AppTheme.waterBlue)
+                        .underline()
                 }
+                .padding(.top, 4)
+                .padding(.bottom, 12)
             }
-            .padding(20)
-            .background(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(AppTheme.cardSurface)
-            )
-            .padding(.horizontal, 24)
-            
-            Text(HydrationCalculator.medicalDisclaimer)
-                .font(.system(size: 10))
-                .foregroundStyle(.tertiary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 28)
+            .padding(.top, 8)
         }
     }
     
-    // MARK: - Step 2: Reminders
+    // MARK: - Step 2: Activity Level
     
-    private var remindersStep: some View {
-        VStack(spacing: 20) {
-            Image("DogReminderAlarm")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 90, height: 90)
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .shadow(color: Color.black.opacity(0.08), radius: 6, y: 3)
-            
-            VStack(spacing: 4) {
-                Text(LocalizedStringKey("onboarding_reminder_title"))
-                    .font(.title2.weight(.black))
-                Text(LocalizedStringKey("onboarding_reminder_subtitle"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            
-            VStack(alignment: .leading, spacing: 14) {
-                reminderSampleCard(time: "08:30", text: String(localized: "notif_morning_body"))
-                reminderSampleCard(time: "14:00", text: String(localized: "notif_afternoon_body"))
-                reminderSampleCard(time: "19:00", text: String(localized: "notif_evening_body"))
-            }
-            .padding(18)
-            .background(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(AppTheme.cardSurface)
-            )
-            .padding(.horizontal, 24)
-        }
-    }
-    
-    private func reminderSampleCard(time: String, text: String) -> some View {
-        HStack(spacing: 12) {
-            Text(time)
-                .font(.subheadline.weight(.black))
-                .foregroundStyle(AppTheme.paddyGreen)
-            
-            Text(text)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
-            
-            Spacer()
-        }
-    }
-    
-    // MARK: - Step 3: Dog Selection
-    
-    private var dogSelectStep: some View {
-        VStack(spacing: 16) {
-            VStack(spacing: 4) {
-                Text(LocalizedStringKey("onboarding_dog_title"))
-                    .font(.title2.weight(.black))
-                Text(LocalizedStringKey("onboarding_dog_subtitle"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 14) {
-                    ForEach(DogCatalog.freeDogs) { dog in
-                        let isSelected = selectedDogID == dog.id
-                        Button {
-                            AppHaptics.tap()
-                            selectedDogID = dog.id
-                        } label: {
-                            VStack(spacing: 8) {
-                                DogVisualView(
-                                    dog: dog,
-                                    mood: .cheerful,
-                                    size: 80,
-                                    isAnimated: false
-                                )
-                                
-                                Text(dog.displayName)
-                                    .font(.subheadline.weight(.bold))
-                                    .foregroundStyle(.primary)
-                                
-                                Text(dog.coatColor.title)
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .padding(14)
-                            .frame(width: 140)
-                            .background(
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .fill(AppTheme.cardSurface)
-                                )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .stroke(isSelected ? AppTheme.paddyGreen : Color.clear, lineWidth: 2.5)
-                            )
-                        }
-                        .buttonStyle(.plain)
-                    }
+    private var step2ActivityView: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 20) {
+                // Header
+                VStack(spacing: 6) {
+                    Text(LocalizedStringKey("onboarding_step2_title"))
+                        .font(.title2.weight(.black))
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.primary)
+                    
+                    Text(LocalizedStringKey("onboarding_step2_subtitle"))
+                        .font(.subheadline)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 16)
+                }
+                .padding(.top, 12)
+                
+                // Activity Options (3 Cards)
+                VStack(spacing: 14) {
+                    activityOptionCard(
+                        level: .sedentary,
+                        icon: "chair.lounge.fill",
+                        iconColor: AppTheme.riceGold
+                    )
+                    
+                    activityOptionCard(
+                        level: .moderate,
+                        icon: "figure.walk",
+                        iconColor: AppTheme.waterBlue
+                    )
+                    
+                    activityOptionCard(
+                        level: .veryActive,
+                        icon: "figure.run",
+                        iconColor: AppTheme.paddyGreen
+                    )
                 }
                 .padding(.horizontal, 24)
-                .padding(.vertical, 8)
             }
         }
     }
     
-    private func onboardingFeatureRow(icon: String, color: Color, title: String, desc: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.title3)
-                .foregroundStyle(color)
-                .frame(width: 32)
+    private func activityOptionCard(level: ActivityLevel, icon: String, iconColor: Color) -> some View {
+        let isSelected = selectedActivity == level
+        
+        return Button {
+            AppHaptics.tap()
+            selectedActivity = level
+            updateCalculatedGoal()
+        } label: {
+            HStack(spacing: 16) {
+                ZStack {
+                    Circle()
+                        .fill(iconColor.opacity(0.15))
+                        .frame(width: 48, height: 48)
+                    
+                    Image(systemName: icon)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(iconColor)
+                }
+                
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack {
+                        Text(level.title)
+                            .font(.headline.weight(.bold))
+                            .foregroundStyle(.primary)
+                        
+                        Spacer()
+                        
+                        Text(level.badgeFactorText)
+                            .font(.caption2.weight(.bold))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(
+                                Capsule()
+                                    .fill(isSelected ? AppTheme.paddyGreen.opacity(0.15) : Color(uiColor: .tertiarySystemFill))
+                            )
+                            .foregroundStyle(isSelected ? AppTheme.paddyGreen : .secondary)
+                    }
+                    
+                    Text(level.subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                }
+            }
+            .padding(16)
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(AppTheme.cardSurface)
+                    .shadow(color: Color.black.opacity(0.03), radius: 6, y: 2)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .stroke(isSelected ? AppTheme.paddyGreen : Color.clear, lineWidth: 2)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+    
+    // MARK: - Step 3: Personalized Goal & Notifications
+    
+    private var step3GoalView: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 12) {
+                // 3D Wang Chai Visual
+                DogVisualView(
+                    dog: DogCatalog.defaultYellowDog,
+                    mood: .fullyHydrated,
+                    size: 75,
+                    isAnimated: true
+                )
+                
+                // Titles
+                VStack(spacing: 6) {
+                    Text(LocalizedStringKey("onboarding_step3_title"))
+                        .font(.title2.weight(.black))
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.primary)
+                    
+                    Text(LocalizedStringKey("onboarding_step3_message"))
+                        .font(.subheadline)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 20)
+                }
+                
+                // Goal Card with inline edit / stepper
+                VStack(spacing: 12) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(LocalizedStringKey("onboarding_recommended_goal"))
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                            
+                            Text(viewModel.formatVolume(ml: calculatedGoalML))
+                                .font(.system(size: 38, weight: .black, design: .rounded))
+                                .foregroundStyle(AppTheme.paddyGreen)
+                        }
+                        
+                        Spacer()
+                        
+                        Button {
+                            AppHaptics.tap()
+                            withAnimation {
+                                isEditingGoal.toggle()
+                            }
+                        } label: {
+                            Image(systemName: isEditingGoal ? "checkmark.circle.fill" : "pencil.circle.fill")
+                                .font(.system(size: 30))
+                                .foregroundStyle(AppTheme.waterBlue)
+                        }
+                    }
+                    
+                    if isEditingGoal {
+                        Divider()
+                        
+                        VStack(spacing: 8) {
+                            HStack {
+                                Text(LocalizedStringKey("home_btn_custom"))
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(.secondary)
+                                Spacer()
+                                Text(viewModel.formatVolume(ml: calculatedGoalML))
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(AppTheme.waterBlue)
+                            }
+                            
+                            Slider(value: $calculatedGoalML, in: 1000...4500, step: 50)
+                                .tint(AppTheme.paddyGreen)
+                        }
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                    }
+                }
+                .padding(18)
+                .background(
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(AppTheme.cardSurface)
+                        .shadow(color: Color.black.opacity(0.04), radius: 8, y: 3)
+                )
+                .padding(.horizontal, 24)
+                
+                // Notifications Card
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 14) {
+                        Image("DogReminderAlarm")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 44, height: 44)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(LocalizedStringKey("onboarding_notifications_title"))
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(.primary)
+                            
+                            Text(LocalizedStringKey("onboarding_notifications_subtitle"))
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                        
+                        Spacer()
+                        
+                        Toggle("", isOn: $enableNotifications)
+                            .labelsHidden()
+                            .tint(AppTheme.paddyGreen)
+                    }
+                    
+                    Text(LocalizedStringKey("onboarding_notifications_settings_hint"))
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                        .padding(.horizontal, 2)
+                }
+                .padding(16)
+                .background(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .fill(AppTheme.cardSurface)
+                        .shadow(color: Color.black.opacity(0.03), radius: 6, y: 2)
+                )
+                .padding(.horizontal, 24)
+            }
+            .padding(.top, 4)
+        }
+    }
+    
+    // MARK: - Bottom Action Bar
+    
+    private var bottomActionBar: some View {
+        HStack {
+            if currentStep > 0 {
+                Button {
+                    AppHaptics.tap()
+                    withAnimation {
+                        currentStep -= 1
+                    }
+                } label: {
+                    Text(LocalizedStringKey("btn_back"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                }
+            }
             
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.subheadline.weight(.bold))
-                Text(desc)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+            Spacer()
+            
+            Button {
+                handlePrimaryAction()
+            } label: {
+                HStack(spacing: 8) {
+                    Text(currentStep == 2 ? LocalizedStringKey("onboarding_cta_start") : LocalizedStringKey("btn_next"))
+                        .font(.headline.weight(.bold))
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 28)
+                .padding(.vertical, 14)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(AppTheme.paddyGradient)
+                        .shadow(color: AppTheme.paddyGreen.opacity(0.3), radius: 6, y: 3)
+                )
             }
+            .accessibilityIdentifier("onboarding_primary_button")
         }
     }
     
-    private func handleNextStep() {
+    // MARK: - Calculation & Actions
+    
+    private func updateCalculatedGoal() {
+        let kg = selectedWeightUnit.toKg(weightValue)
+        let estimated = HydrationCalculator.estimateDailyGoal(weightKg: kg, activity: selectedActivity)
+        calculatedGoalML = estimated
+    }
+    
+    private func handlePrimaryAction() {
         AppHaptics.tap()
-        if currentStep < 3 {
+        if currentStep < 2 {
             withAnimation {
                 currentStep += 1
             }
         } else {
-            finishOnboarding()
+            completeOnboardingFlow()
         }
     }
     
-    private func finishOnboarding() {
-        AppHaptics.tap()
-        let finalGoal = HydrationCalculator.estimateDailyGoal(weightKg: weightKg, activity: selectedActivity)
-        viewModel.updateDailyGoal(finalGoal)
-        viewModel.selectDog(selectedDogID)
+    private func finishWithDefaultGoal() {
+        let defaultGoal = HydrationCalculator.defaultDailyGoalML
+        viewModel.updateDailyGoal(defaultGoal)
+        viewModel.updateWeight(value: 60.0, unit: .kg)
+        viewModel.activityLevel = .moderate
+        viewModel.biologicalSex = .unspecified
+        viewModel.completeOnboarding()
+    }
+    
+    private func completeOnboardingFlow() {
+        viewModel.updateDailyGoal(calculatedGoalML)
+        viewModel.updateWeight(value: weightValue, unit: selectedWeightUnit)
+        viewModel.activityLevel = selectedActivity
+        viewModel.biologicalSex = selectedSex
         viewModel.completeOnboarding()
         
         if enableNotifications {
             Task {
                 _ = await NotificationManager.shared.requestAuthorization()
+                await NotificationManager.shared.scheduleAllReminders(dogName: viewModel.currentDog.displayName)
             }
         }
     }

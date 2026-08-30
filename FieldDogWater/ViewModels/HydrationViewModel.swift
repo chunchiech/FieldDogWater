@@ -42,6 +42,15 @@ public final class HydrationViewModel: ObservableObject {
                 self?.addWater(amountML: amount, drinkType: drink)
             }
         }
+        
+        // Listen to StoreKit premium changes to trigger UI re-renders
+        StoreKitManager.shared.$isPremiumUnlocked
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] isUnlocked in
+                print("[StoreKit DEBUG] HydrationViewModel observed isPremiumUnlocked=\(isUnlocked). Triggering objectWillChange.")
+                self?.objectWillChange.send()
+            }
+            .store(in: &cancellables)
     }
     
     public func setModelContext(_ context: ModelContext) {
@@ -55,13 +64,23 @@ public final class HydrationViewModel: ObservableObject {
         do {
             let profiles = try context.fetch(descriptor)
             if let existing = profiles.first {
+                if CommandLine.arguments.contains("-ResetOnboarding") {
+                    existing.onboardingCompleted = false
+                    try? context.save()
+                }
                 self.userProfile = existing
             } else {
                 let newProfile = UserProfile(
                     dailyGoalML: 2000.0,
                     dogID: DogCatalog.defaultYellowDog.id,
                     fieldID: FieldCatalog.defaultField.id,
-                    onboardingCompleted: true
+                    notificationsEnabled: true,
+                    onboardingCompleted: false,
+                    weightKg: 60.0,
+                    weightUnitRaw: WeightUnit.defaultUnit.rawValue,
+                    biologicalSexRaw: nil,
+                    activityLevel: "moderate",
+                    volumeUnitRaw: VolumeUnit.defaultUnit.rawValue
                 )
                 context.insert(newProfile)
                 try? context.save()
@@ -181,15 +200,129 @@ public final class HydrationViewModel: ObservableObject {
         DogCatalog.allDogs.count
     }
     
+    // MARK: - Unit & Personalization Accessors
+    
+    public var volumeUnit: VolumeUnit {
+        get { userProfile?.volumeUnit ?? VolumeUnit.defaultUnit }
+        set {
+            guard let context = modelContext, let profile = userProfile else { return }
+            profile.volumeUnit = newValue
+            try? context.save()
+            self.objectWillChange.send()
+        }
+    }
+    
+    public var weightUnit: WeightUnit {
+        get { userProfile?.weightUnit ?? WeightUnit.defaultUnit }
+        set {
+            guard let context = modelContext, let profile = userProfile else { return }
+            profile.weightUnit = newValue
+            try? context.save()
+            self.objectWillChange.send()
+        }
+    }
+    
+    public var weightKg: Double {
+        get { userProfile?.weightKg ?? 60.0 }
+        set {
+            guard let context = modelContext, let profile = userProfile else { return }
+            profile.weightKg = newValue
+            try? context.save()
+            self.objectWillChange.send()
+        }
+    }
+    
+    public var activityLevel: ActivityLevel {
+        get { userProfile?.activityLevelEnum ?? .moderate }
+        set {
+            guard let context = modelContext, let profile = userProfile else { return }
+            profile.activityLevelEnum = newValue
+            try? context.save()
+            self.objectWillChange.send()
+        }
+    }
+    
+    public var biologicalSex: BiologicalSex {
+        get { userProfile?.biologicalSex ?? .unspecified }
+        set {
+            guard let context = modelContext, let profile = userProfile else { return }
+            profile.biologicalSex = newValue
+            try? context.save()
+            self.objectWillChange.send()
+        }
+    }
+    
+    public func updateVolumeUnit(_ unit: VolumeUnit) {
+        self.volumeUnit = unit
+    }
+    
+    public func updateWeight(value: Double, unit: WeightUnit) {
+        self.weightUnit = unit
+        self.weightKg = unit.toKg(value)
+    }
+    
+    public func formatVolume(ml: Double, includeUnit: Bool = true, fractionDigits: Int = 0) -> String {
+        volumeUnit.format(ml: ml, includeUnit: includeUnit, fractionDigits: fractionDigits)
+    }
+    
+    public func formatVolumeNumber(ml: Double, fractionDigits: Int = 0) -> String {
+        volumeUnit.format(ml: ml, includeUnit: false, fractionDigits: fractionDigits)
+    }
+    
+    public func recalculateRecommendedGoal() -> Double {
+        HydrationCalculator.estimateDailyGoal(weightKg: weightKg, activity: activityLevel)
+    }
+    
+    // MARK: - Date Query Helpers & Retroactive Checks
+    
+    public func isDateRetroactive(_ date: Date) -> Bool {
+        EntitlementService.shared.isDateRetroactive(date)
+    }
+    
+    public func canPerformRetroactiveLog(for date: Date) -> Bool {
+        EntitlementService.shared.canPerformRetroactiveLog(for: date, userProfile: userProfile)
+    }
+    
+    public func remainingFreeRetroactiveLogs(for month: Date = Date()) -> Int {
+        EntitlementService.shared.remainingFreeRetroactiveLogs(for: month, userProfile: userProfile)
+    }
+    
+    public func records(for date: Date) -> [WaterRecord] {
+        let calendar = Calendar.current
+        return allRecords.filter { calendar.isDate($0.timestamp, inSameDayAs: date) }
+            .sorted(by: { $0.timestamp > $1.timestamp })
+    }
+    
+    public func effectiveHydration(for date: Date) -> Double {
+        records(for: date).reduce(0.0) { $0 + $1.hydrationAmountML }
+    }
+    
+    public func totalIntake(for date: Date) -> Double {
+        records(for: date).reduce(0.0) { $0 + $1.amountML }
+    }
+    
+    public func isGoalReached(for date: Date) -> Bool {
+        guard dailyGoalML > 0 else { return false }
+        return effectiveHydration(for: date) >= dailyGoalML
+    }
+    
     // MARK: - Hydration Actions
     
+    @discardableResult
     public func addWater(
         amountML: Double,
         drinkType: DrinkType? = nil,
         note: String? = nil,
         timestamp: Date = Date()
-    ) {
-        guard let context = modelContext, amountML > 0 else { return }
+    ) -> Bool {
+        guard let context = modelContext, amountML > 0 else { return false }
+        
+        let isRetroactive = isDateRetroactive(timestamp)
+        if isRetroactive && !canPerformRetroactiveLog(for: timestamp) {
+            AppHaptics.warning()
+            showPaywallSheet = true
+            return false
+        }
         
         let drink = drinkType ?? DrinkCatalog.defaultWater
         let effectiveML = amountML * drink.hydrationCoefficient
@@ -203,18 +336,35 @@ public final class HydrationViewModel: ObservableObject {
         )
         
         context.insert(record)
+        
+        if isRetroactive {
+            EntitlementService.shared.recordRetroactiveLogUsed(on: Date(), userProfile: userProfile)
+        }
+        
         try? context.save()
         
         // Dynamic puppy feedback dialogue
         let newProgress = (todayEffectiveHydrationML + effectiveML) / dailyGoalML
-        if newProgress >= 1.0 {
-            lastFeedbackDialogue = String(localized: "dog_feedback_hydrated", defaultValue: "好棒！小狗喝飽飽，元氣滿滿！🐶💧")
-        } else if newProgress >= 0.8 {
-            lastFeedbackDialogue = String(localized: "dog_feedback_almost_there", defaultValue: "再一點點就達成今天目標！加油！✨")
-        } else if newProgress >= 0.4 {
-            lastFeedbackDialogue = String(localized: "dog_feedback_field_growing", defaultValue: "田野又長大一點了 🌱")
+        if LocaleHelper.isEnglish {
+            if newProgress >= 1.0 {
+                lastFeedbackDialogue = "Awesome! Puppy is fully hydrated and full of energy! 🐶💧"
+            } else if newProgress >= 0.8 {
+                lastFeedbackDialogue = "Almost there! Keep going to reach today's goal! ✨"
+            } else if newProgress >= 0.4 {
+                lastFeedbackDialogue = "The field is growing a little more 🌱"
+            } else {
+                lastFeedbackDialogue = "Woof! Great hydration today! 🐾"
+            }
         } else {
-            lastFeedbackDialogue = String(localized: "dog_feedback_great_job", defaultValue: "汪！今天喝得很好！🐾")
+            if newProgress >= 1.0 {
+                lastFeedbackDialogue = String(localized: "dog_feedback_hydrated", defaultValue: "Puppy is fully hydrated and full of energy! 🐶💧")
+            } else if newProgress >= 0.8 {
+                lastFeedbackDialogue = String(localized: "dog_feedback_almost_there", defaultValue: "Almost reached today goal! Keep it up! ✨")
+            } else if newProgress >= 0.4 {
+                lastFeedbackDialogue = String(localized: "dog_feedback_field_growing", defaultValue: "The field is growing taller! 🌱")
+            } else {
+                lastFeedbackDialogue = String(localized: "dog_feedback_great_job", defaultValue: "Woof! Great hydration today! 🐾")
+            }
         }
         
         // Haptics & UI Animation
@@ -235,7 +385,7 @@ public final class HydrationViewModel: ObservableObject {
         fetchAllData(context: context)
         
         // Check goal completion celebration
-        if progress >= 1.0 && (todayEffectiveHydrationML - effectiveML) < dailyGoalML {
+        if !isRetroactive && progress >= 1.0 && (todayEffectiveHydrationML - effectiveML) < dailyGoalML {
             AppHaptics.goalReached()
             withAnimation(.spring()) {
                 showCelebrationModal = true
@@ -244,6 +394,7 @@ public final class HydrationViewModel: ObservableObject {
         
         // Check and award achievements
         checkAchievements()
+        return true
     }
     
     public func deleteRecord(_ record: WaterRecord) {
@@ -427,7 +578,7 @@ public final class HydrationViewModel: ObservableObject {
             todayAmountML: todayEffectiveHydrationML,
             dailyGoalML: dailyGoalML,
             progress: progress,
-            dogName: currentDog.name,
+            dogName: currentDog.displayName,
             dogMoodText: currentDogMood.dialogue,
             lastUpdated: Date()
         )

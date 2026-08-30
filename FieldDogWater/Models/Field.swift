@@ -27,37 +27,65 @@ public enum FieldStage: CaseIterable {
     }
     
     public var stageName: String {
+        if LocaleHelper.isEnglish {
+            switch self {
+            case .wasteland: return "Barren Field"
+            case .tinySprouts: return "Tiny Sprouts"
+            case .growingPlants: return "Growing Plants"
+            case .ricePaddy: return "Rice Paddy"
+            case .nearComplete: return "Ripening Field"
+            case .lushParadise: return "Lush Paradise"
+            }
+        }
         switch self {
-        case .wasteland: return String(localized: "field_stage_wasteland")
-        case .tinySprouts: return String(localized: "field_stage_tiny_sprouts")
-        case .growingPlants: return String(localized: "field_stage_growing_plants")
-        case .ricePaddy: return String(localized: "field_stage_rice_paddy")
-        case .nearComplete: return String(localized: "field_stage_near_complete")
-        case .lushParadise: return String(localized: "field_stage_lush_paradise")
+        case .wasteland: return String(localized: "field_stage_wasteland", defaultValue: "Barren Field")
+        case .tinySprouts: return String(localized: "field_stage_tiny_sprouts", defaultValue: "Tiny Sprouts")
+        case .growingPlants: return String(localized: "field_stage_growing_plants", defaultValue: "Growing Plants")
+        case .ricePaddy: return String(localized: "field_stage_rice_paddy", defaultValue: "Rice Paddy")
+        case .nearComplete: return String(localized: "field_stage_near_complete", defaultValue: "Ripening Field")
+        case .lushParadise: return String(localized: "field_stage_lush_paradise", defaultValue: "Lush Paradise")
         }
     }
     
     public var description: String {
-        switch self {
-        case .wasteland: return String(localized: "field_stage_wasteland")
-        case .tinySprouts: return String(localized: "field_stage_tiny_sprouts")
-        case .growingPlants: return String(localized: "field_stage_growing_plants")
-        case .ricePaddy: return String(localized: "field_stage_rice_paddy")
-        case .nearComplete: return String(localized: "field_stage_near_complete")
-        case .lushParadise: return String(localized: "field_stage_lush_paradise")
-        }
+        stageName
     }
 }
 
 public enum FieldTheme: String, Codable, CaseIterable {
-    case paddy = "稻田"
-    case wheat = "麥浪"
-    case tea = "茶園"
-    case river = "溪畔"
-    case flower = "花海"
-    case bamboo = "竹林"
-    case orchard = "果園"
-    case terrace = "梯田"
+    case paddy = "paddy"
+    case wheat = "wheat"
+    case tea = "tea"
+    case river = "river"
+    case flower = "flower"
+    case bamboo = "bamboo"
+    case orchard = "orchard"
+    case terrace = "terrace"
+    
+    public var title: String {
+        if LocaleHelper.isEnglish {
+            switch self {
+            case .paddy: return "Paddy"
+            case .wheat: return "Wheat"
+            case .tea: return "Tea Garden"
+            case .river: return "Riverside"
+            case .flower: return "Flower Sea"
+            case .bamboo: return "Bamboo"
+            case .orchard: return "Orchard"
+            case .terrace: return "Terraces"
+            }
+        }
+        switch self {
+        case .paddy: return String(localized: "field_theme_paddy", defaultValue: "Paddy")
+        case .wheat: return String(localized: "field_theme_wheat", defaultValue: "Wheat")
+        case .tea: return String(localized: "field_theme_tea", defaultValue: "Tea Garden")
+        case .river: return String(localized: "field_theme_river", defaultValue: "Riverside")
+        case .flower: return String(localized: "field_theme_flower", defaultValue: "Flower Sea")
+        case .bamboo: return String(localized: "field_theme_bamboo", defaultValue: "Bamboo")
+        case .orchard: return String(localized: "field_theme_orchard", defaultValue: "Orchard")
+        case .terrace: return String(localized: "field_theme_terrace", defaultValue: "Terraces")
+        }
+    }
 }
 
 public struct FieldScene: Identifiable, Hashable, Codable {
@@ -65,6 +93,7 @@ public struct FieldScene: Identifiable, Hashable, Codable {
     public let name: String
     public let englishName: String
     public let description: String
+    public let englishDescription: String
     public let theme: FieldTheme
     public let skyColorHex: String
     public let groundColorHex: String
@@ -76,6 +105,7 @@ public struct FieldScene: Identifiable, Hashable, Codable {
         name: String,
         englishName: String,
         description: String,
+        englishDescription: String = "",
         theme: FieldTheme = .paddy,
         skyColorHex: String = "81D4FA",
         groundColorHex: String = "4CAF50",
@@ -86,6 +116,7 @@ public struct FieldScene: Identifiable, Hashable, Codable {
         self.name = name
         self.englishName = englishName
         self.description = description
+        self.englishDescription = englishDescription
         self.theme = theme
         self.skyColorHex = skyColorHex
         self.groundColorHex = groundColorHex
@@ -94,12 +125,17 @@ public struct FieldScene: Identifiable, Hashable, Codable {
     }
     
     public var displayName: String {
+        if LocaleHelper.isEnglish {
+            return englishName.isEmpty ? name : englishName
+        }
         let key = "field_name_\(id)"
-        let fallback = Locale.current.language.languageCode?.identifier == "en" ? englishName : name
-        return NSLocalizedString(key, value: fallback, comment: "")
+        return NSLocalizedString(key, value: name, comment: "")
     }
     
     public var displayDescription: String {
+        if LocaleHelper.isEnglish {
+            return englishDescription.isEmpty ? description : englishDescription
+        }
         let key = "field_desc_\(id)"
         return NSLocalizedString(key, value: description, comment: "")
     }

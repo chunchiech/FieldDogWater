@@ -12,8 +12,9 @@ public struct PremiumPaywallView: View {
     @ObservedObject var storeManager = StoreKitManager.shared
     @Environment(\.dismiss) private var dismiss
     
-    @State private var selectedProductID: String = StoreKitManager.yearlyID
+    @State private var selectedProductID: String = StoreKitManager.annualID
     @State private var showingAlert = false
+    @State private var alertTitle = ""
     @State private var alertMessage = ""
     @State private var showPrivacyPolicy = false
     
@@ -60,33 +61,80 @@ public struct PremiumPaywallView: View {
                             .fill(AppTheme.cardSurface)
                     )
                     
-                    // MARK: - Pricing Options (Monthly / Yearly / Lifetime)
+                    // MARK: - Pricing Options (Monthly / Annual / Lifetime)
                     VStack(spacing: 12) {
-                        // Yearly Option (Recommended / Best Value)
+                        // Annual Option (Recommended / Best Value)
+                        let annualBadge: String? = {
+                            if storeManager.hasLifetimePro { return nil }
+                            if storeManager.activeSubscriptionID == StoreKitManager.annualID || storeManager.activeSubscriptionID == StoreKitManager.yearlyID {
+                                return String(localized: "paywall_current_plan_badge", defaultValue: "Current Plan")
+                            }
+                            if storeManager.activeSubscriptionID == StoreKitManager.monthlyID {
+                                return String(localized: "paywall_upgrade_annual_badge", defaultValue: "Upgrade to Annual")
+                            }
+                            return String(localized: "paywall_best_value_badge", defaultValue: "Best Value")
+                        }()
+                        let annualSubText: String = {
+                            if storeManager.activeSubscriptionID == StoreKitManager.annualID || storeManager.activeSubscriptionID == StoreKitManager.yearlyID {
+                                return String(localized: "paywall_active_annual_subtext", defaultValue: "Active Annual Subscription")
+                            }
+                            return String(localized: "paywall_yearly_subtext", defaultValue: "Auto-renews yearly, cancel anytime")
+                        }()
                         pricingCard(
-                            id: StoreKitManager.yearlyID,
-                            title: String(localized: "paywall_plan_yearly"),
-                            badge: String(localized: "paywall_best_value_badge"),
-                            priceFallback: "NT$ 690 / 年",
-                            subText: String(localized: "paywall_yearly_subtext", defaultValue: "每年自動續訂，可隨時取消")
+                            id: StoreKitManager.annualID,
+                            title: String(localized: "paywall_plan_yearly", defaultValue: "Annual Pro"),
+                            badge: annualBadge,
+                            priceFallback: "NT$ 690 / yr",
+                            subText: annualSubText
                         )
                         
                         // Monthly Option
+                        let monthlyBadge: String? = {
+                            if storeManager.hasLifetimePro { return nil }
+                            if storeManager.activeSubscriptionID == StoreKitManager.monthlyID {
+                                return String(localized: "paywall_current_plan_badge", defaultValue: "Current Plan")
+                            }
+                            if storeManager.activeSubscriptionID == StoreKitManager.annualID || storeManager.activeSubscriptionID == StoreKitManager.yearlyID {
+                                return String(localized: "paywall_downgrade_monthly_badge", defaultValue: "Downgrade to Monthly")
+                            }
+                            return nil
+                        }()
+                        let monthlySubText: String = {
+                            if storeManager.activeSubscriptionID == StoreKitManager.monthlyID {
+                                return String(localized: "paywall_active_monthly_subtext", defaultValue: "Active Monthly Subscription")
+                            }
+                            if storeManager.activeSubscriptionID == StoreKitManager.annualID || storeManager.activeSubscriptionID == StoreKitManager.yearlyID {
+                                return String(localized: "paywall_downgrade_monthly_subtext", defaultValue: "Takes effect after current billing cycle")
+                            }
+                            return String(localized: "paywall_monthly_subtext", defaultValue: "Auto-renews monthly, cancel anytime")
+                        }()
                         pricingCard(
                             id: StoreKitManager.monthlyID,
-                            title: String(localized: "paywall_plan_monthly"),
-                            badge: nil,
-                            priceFallback: "NT$ 90 / 月",
-                            subText: String(localized: "paywall_monthly_subtext", defaultValue: "每月自動續訂，可隨時取消")
+                            title: String(localized: "paywall_plan_monthly", defaultValue: "Monthly Pro"),
+                            badge: monthlyBadge,
+                            priceFallback: "NT$ 90 / mo",
+                            subText: monthlySubText
                         )
                         
                         // Lifetime Option
+                        let lifetimeBadge: String? = {
+                            if storeManager.hasLifetimePro {
+                                return String(localized: "paywall_lifetime_unlocked_badge", defaultValue: "Lifetime Unlocked")
+                            }
+                            return String(localized: "paywall_lifetime_badge", defaultValue: "Lifetime")
+                        }()
+                        let lifetimeSubText: String = {
+                            if storeManager.hasLifetimePro {
+                                return String(localized: "paywall_lifetime_owned_subtext", defaultValue: "All PRO features permanently unlocked")
+                            }
+                            return String(localized: "paywall_lifetime_subtext", defaultValue: "One-time purchase, lifetime access to all features")
+                        }()
                         pricingCard(
                             id: StoreKitManager.lifetimeID,
-                            title: String(localized: "paywall_plan_lifetime"),
-                            badge: String(localized: "paywall_lifetime_badge"),
+                            title: String(localized: "paywall_plan_lifetime", defaultValue: "Lifetime Pro"),
+                            badge: lifetimeBadge,
                             priceFallback: "NT$ 1,690",
-                            subText: String(localized: "paywall_lifetime_subtext", defaultValue: "一次性買斷，終身享有所有功能")
+                            subText: lifetimeSubText
                         )
                     }
                     
@@ -94,10 +142,26 @@ public struct PremiumPaywallView: View {
                     Button {
                         handlePurchase()
                     } label: {
-                        HStack {
+                        HStack(spacing: 8) {
                             if storeManager.isLoading {
                                 ProgressView()
                                     .tint(.white)
+                            } else if storeManager.hasLifetimePro {
+                                Image(systemName: "checkmark.seal.fill")
+                                Text(String(localized: "paywall_btn_lifetime_unlocked", defaultValue: "Lifetime Pro Already Unlocked"))
+                                    .font(.headline.weight(.bold))
+                            } else if storeManager.checkDuplicatePurchase(for: selectedProductID).isBlocked {
+                                Image(systemName: "checkmark.circle.fill")
+                                Text(String(localized: "paywall_already_subscribed_title", defaultValue: "Already Subscribed"))
+                                    .font(.headline.weight(.bold))
+                            } else if selectedProductID == StoreKitManager.annualID && storeManager.activeSubscriptionID == StoreKitManager.monthlyID {
+                                Image(systemName: "arrow.up.circle.fill")
+                                Text(String(localized: "paywall_btn_upgrade_annual", defaultValue: "Upgrade to Annual"))
+                                    .font(.headline.weight(.bold))
+                            } else if selectedProductID == StoreKitManager.monthlyID && (storeManager.activeSubscriptionID == StoreKitManager.annualID || storeManager.activeSubscriptionID == StoreKitManager.yearlyID) {
+                                Image(systemName: "arrow.down.circle.fill")
+                                Text(String(localized: "paywall_btn_downgrade_monthly", defaultValue: "Downgrade to Monthly"))
+                                    .font(.headline.weight(.bold))
                             } else {
                                 Text(LocalizedStringKey("paywall_subscribe_button"))
                                     .font(.headline.weight(.bold))
@@ -108,12 +172,12 @@ public struct PremiumPaywallView: View {
                         .padding(.vertical, 16)
                         .background(
                             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .fill(AppTheme.premiumGradient)
-                                .shadow(color: Color.orange.opacity(0.35), radius: 8, y: 4)
+                                .fill(storeManager.hasLifetimePro ? AnyShapeStyle(Color.secondary.opacity(0.4)) : AnyShapeStyle(AppTheme.premiumGradient))
+                                .shadow(color: storeManager.hasLifetimePro ? Color.clear : Color.orange.opacity(0.35), radius: 8, y: 4)
                         )
                     }
                     .accessibilityIdentifier("paywall_purchase_button")
-                    .disabled(storeManager.isLoading)
+                    .disabled(storeManager.isLoading || storeManager.hasLifetimePro)
                     
                     // MARK: - Subscription Terms & Cancellation Notice
                     VStack(spacing: 6) {
@@ -131,11 +195,13 @@ public struct PremiumPaywallView: View {
                             Task {
                                 await storeManager.restorePurchases()
                                 if storeManager.isPremiumUnlocked {
-                                    alertMessage = String(localized: "paywall_restore_success", defaultValue: "PRO 權限已成功恢復！")
+                                    alertTitle = String(localized: "settings_section_pro", defaultValue: "PRO")
+                                    alertMessage = String(localized: "paywall_restore_success", defaultValue: "PRO access restored successfully!")
                                     showingAlert = true
                                     dismiss()
                                 } else {
-                                    alertMessage = String(localized: "paywall_restore_none", defaultValue: "未找到有效的購買或訂閱紀錄。")
+                                    alertTitle = String(localized: "settings_section_pro", defaultValue: "PRO")
+                                    alertMessage = String(localized: "paywall_restore_none", defaultValue: "No valid purchase or subscription found.")
                                     showingAlert = true
                                 }
                             }
@@ -147,7 +213,7 @@ public struct PremiumPaywallView: View {
                         .foregroundStyle(.secondary)
                         
                         HStack(spacing: 14) {
-                            Link(destination: URL(string: "https://fielddogwater.app/terms")!) {
+                            Link(destination: URL(string: "https://chunchiech.github.io/FieldDogWater-Support/terms.html")!) {
                                 Text(LocalizedStringKey("settings_terms_of_service"))
                                     .underline()
                             }
@@ -183,13 +249,37 @@ public struct PremiumPaywallView: View {
                     }
                 }
             }
-            .alert(LocalizedStringKey("settings_section_pro"), isPresented: $showingAlert) {
-                Button(LocalizedStringKey("btn_confirm"), role: .cancel) { }
+            .alert(alertTitle.isEmpty ? String(localized: "settings_section_pro", defaultValue: "PRO") : alertTitle, isPresented: $showingAlert) {
+                Button(LocalizedStringKey("btn_ok"), role: .cancel) { }
             } message: {
                 Text(alertMessage)
             }
             .sheet(isPresented: $showPrivacyPolicy) {
                 PrivacyPolicyView()
+            }
+            .onAppear {
+                if storeManager.hasLifetimePro {
+                    selectedProductID = StoreKitManager.lifetimeID
+                } else if let activeID = storeManager.activeSubscriptionID {
+                    selectedProductID = activeID
+                }
+            }
+            .task {
+                if storeManager.products.isEmpty {
+                    await storeManager.loadProducts()
+                }
+                await storeManager.updatePurchasedProducts()
+                if storeManager.hasLifetimePro {
+                    selectedProductID = StoreKitManager.lifetimeID
+                } else if let activeID = storeManager.activeSubscriptionID {
+                    selectedProductID = activeID
+                }
+            }
+            .onChange(of: storeManager.isPremiumUnlocked) { _, isUnlocked in
+                if isUnlocked {
+                    print("[StoreKit DEBUG] Paywall observed isPremiumUnlocked == true, auto-dismissing paywall.")
+                    dismiss()
+                }
             }
         }
     }
@@ -272,28 +362,40 @@ public struct PremiumPaywallView: View {
     }
     
     private func handlePurchase() {
-        guard let product = storeManager.products.first(where: { $0.id == selectedProductID }) else {
-            #if DEBUG
-            storeManager.setDebugPremiumState(unlocked: true)
-            alertMessage = String(localized: "paywall_debug_unlocked", defaultValue: "PRO 已解鎖 (測試模式)")
+        let duplicateStatus = storeManager.checkDuplicatePurchase(for: selectedProductID)
+        if duplicateStatus.isBlocked {
+            print("[StoreKit DEBUG] Paywall handlePurchase blocked duplicate purchase: \(duplicateStatus)")
+            alertTitle = duplicateStatus.alertTitle
+            alertMessage = duplicateStatus.alertMessage
             showingAlert = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                dismiss()
-            }
-            #else
-            alertMessage = String(localized: "paywall_connecting_store", defaultValue: "正在連線至 App Store...")
-            showingAlert = true
-            #endif
             return
         }
         
         Task {
+            if storeManager.products.isEmpty {
+                await storeManager.loadProducts()
+            }
+            
+            guard let product = storeManager.products.first(where: { $0.id == selectedProductID }) else {
+                print("[StoreKit DEBUG] Product \(selectedProductID) not in storeManager.products. Available: \(storeManager.products.map { $0.id })")
+                alertTitle = String(localized: "settings_section_pro")
+                alertMessage = String(localized: "store_err_product_not_found", defaultValue: "Subscription product not found.")
+                showingAlert = true
+                return
+            }
+            
             do {
                 let success = try await storeManager.purchase(product)
-                if success {
+                print("[StoreKit DEBUG] Paywall handlePurchase purchase completed: success=\(success), isPremiumUnlocked=\(storeManager.isPremiumUnlocked)")
+                if success || storeManager.isPremiumUnlocked {
                     dismiss()
                 }
             } catch {
+                if let storeErr = error as? StoreError, storeErr == .userCancelled {
+                    print("[StoreKit DEBUG] User cancelled purchase")
+                    return
+                }
+                alertTitle = String(localized: "settings_section_pro")
                 alertMessage = error.localizedDescription
                 showingAlert = true
             }

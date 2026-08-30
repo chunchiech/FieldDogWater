@@ -35,7 +35,8 @@ public struct HomeView: View {
                     WaterProgressCircleView(
                         progress: viewModel.progress,
                         currentML: viewModel.todayEffectiveHydrationML,
-                        goalML: viewModel.dailyGoalML
+                        goalML: viewModel.dailyGoalML,
+                        unit: viewModel.volumeUnit
                     )
                     .padding(.vertical, 4)
                     
@@ -144,7 +145,7 @@ public struct HomeView: View {
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(AppTheme.riceGold)
                     
-                    Text("\(String(localized: "home_next_reminder_label", defaultValue: "下次提醒")): \(notificationManager.nextReminderFormatted)")
+                    Text("\(String(localized: "home_next_reminder_label", defaultValue: "Next Reminder")): \(notificationManager.nextReminderFormatted)")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
@@ -207,12 +208,22 @@ public struct HomeView: View {
                         }
                         
                         let dogName = viewModel.currentDog.displayName
-                        let randomDialogue = [
-                            String.localizedStringWithFormat(String(localized: "notif_afternoon_dynamic_title"), dogName),
-                            viewModel.currentDogMood.dialogue,
-                            String(localized: "dog_feedback_field_growing", defaultValue: "田野又長大一點了 🌱"),
-                            String(localized: "dog_feedback_great_job", defaultValue: "汪！今天喝得很好！🐾")
-                        ].randomElement()
+                        let randomDialogue: String?
+                        if LocaleHelper.isEnglish {
+                            randomDialogue = [
+                                "\(dogName) is wagging its tail happily!",
+                                viewModel.currentDogMood.dialogue,
+                                "The field is growing a little more 🌱",
+                                "Woof! Great hydration today! 🐾"
+                            ].randomElement()
+                        } else {
+                            randomDialogue = [
+                                String.localizedStringWithFormat(String(localized: "notif_afternoon_dynamic_title", defaultValue: "%@ is wagging its tail happily!"), dogName),
+                                viewModel.currentDogMood.dialogue,
+                                String(localized: "dog_feedback_field_growing", defaultValue: "The field is growing taller! 🌱"),
+                                String(localized: "dog_feedback_great_job", defaultValue: "Woof! Great hydration today! 🐾")
+                            ].randomElement()
+                        }
                         
                         customDogTapDialogue = randomDialogue
                         
@@ -320,9 +331,11 @@ public struct HomeView: View {
     
     private var quickAddActionGrid: some View {
         HStack(spacing: 12) {
-            quickAddButton(amount: 250)
-            quickAddButton(amount: 350)
-            quickAddButton(amount: 500)
+            let presets = viewModel.volumeUnit.quickAddPresets
+            ForEach(0..<presets.count, id: \.self) { index in
+                let preset = presets[index]
+                quickAddPresetButton(display: preset.display, ml: preset.ml, label: preset.label)
+            }
             
             // Custom button
             Button {
@@ -350,14 +363,14 @@ public struct HomeView: View {
         }
     }
     
-    private func quickAddButton(amount: Double) -> some View {
+    private func quickAddPresetButton(display: String, ml: Double, label: String) -> some View {
         Button {
-            viewModel.addWater(amountML: amount, drinkType: selectedDrinkType)
+            viewModel.addWater(amountML: ml, drinkType: selectedDrinkType)
         } label: {
             VStack(spacing: 4) {
-                Text("+\(Int(amount))")
+                Text(display)
                     .font(.headline.weight(.black))
-                Text(LocalizedStringKey("unit_ml"))
+                Text(viewModel.volumeUnit.symbol)
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(.secondary)
             }
@@ -375,8 +388,8 @@ public struct HomeView: View {
             .foregroundStyle(AppTheme.waterBlue)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(String.localizedStringWithFormat(String(localized: "accessibility_quick_add_format"), Int(amount)))
-        .accessibilityIdentifier("quick_add_\(Int(amount))")
+        .accessibilityLabel(label)
+        .accessibilityIdentifier("quick_add_\(Int(ml))")
     }
     
     // MARK: - Today Status Card
@@ -430,7 +443,7 @@ public struct HomeView: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                 
-                                Text("+\(Int(record.amountML)) \(String(localized: "unit_ml"))")
+                                Text("+\(viewModel.formatVolume(ml: record.amountML))")
                                     .font(.caption.weight(.bold))
                                     .foregroundStyle(AppTheme.waterBlue)
                             }

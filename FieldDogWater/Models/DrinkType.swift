@@ -8,31 +8,45 @@
 import SwiftUI
 
 public enum DrinkCategory: String, CaseIterable, Identifiable, Codable {
-    case water = "水類"
-    case tea = "茶飲"
-    case coffee = "咖啡"
-    case dairy = "奶類與植物奶"
-    case juice = "果蔬汁"
-    case sparkling = "氣泡與汽水"
-    case sports = "運動與補給"
-    case herbal = "養生花草"
-    case specialty = "特色飲品"
-    case custom = "自訂飲品"
+    case water = "water"
+    case tea = "tea"
+    case coffee = "coffee"
+    case dairy = "dairy"
+    case juice = "juice"
+    case sparkling = "sparkling"
+    case sports = "sports"
+    case herbal = "herbal"
+    case specialty = "specialty"
+    case custom = "custom"
     
     public var id: String { rawValue }
     
     public var title: String {
+        if LocaleHelper.isEnglish {
+            switch self {
+            case .water: return "Water"
+            case .tea: return "Tea"
+            case .coffee: return "Coffee"
+            case .dairy: return "Dairy & Plant-Based"
+            case .juice: return "Fruit & Veggie Juice"
+            case .sparkling: return "Sparkling & Soda"
+            case .sports: return "Sports & Energy"
+            case .herbal: return "Herbal & Wellness"
+            case .specialty: return "Specialty"
+            case .custom: return "Custom Drink"
+            }
+        }
         switch self {
-        case .water: return String(localized: "drink_category_water")
-        case .tea: return String(localized: "drink_category_tea")
-        case .coffee: return String(localized: "drink_category_coffee")
-        case .dairy: return String(localized: "drink_category_dairy")
-        case .juice: return String(localized: "drink_category_juice")
-        case .sparkling: return String(localized: "drink_category_sparkling")
-        case .sports: return String(localized: "drink_category_sports")
-        case .herbal: return String(localized: "drink_category_herbal")
-        case .specialty: return String(localized: "drink_category_specialty")
-        case .custom: return String(localized: "drink_category_custom")
+        case .water: return String(localized: "drink_category_water", defaultValue: "Water")
+        case .tea: return String(localized: "drink_category_tea", defaultValue: "Tea")
+        case .coffee: return String(localized: "drink_category_coffee", defaultValue: "Coffee")
+        case .dairy: return String(localized: "drink_category_dairy", defaultValue: "Dairy & Plant-Based")
+        case .juice: return String(localized: "drink_category_juice", defaultValue: "Fruit & Veggie Juice")
+        case .sparkling: return String(localized: "drink_category_sparkling", defaultValue: "Sparkling & Soda")
+        case .sports: return String(localized: "drink_category_sports", defaultValue: "Sports & Energy")
+        case .herbal: return String(localized: "drink_category_herbal", defaultValue: "Herbal & Wellness")
+        case .specialty: return String(localized: "drink_category_specialty", defaultValue: "Specialty")
+        case .custom: return String(localized: "drink_category_custom", defaultValue: "Custom Drink")
         }
     }
     
@@ -62,6 +76,7 @@ public struct DrinkType: Identifiable, Hashable, Codable {
     public let premiumRequired: Bool
     public let colorHex: String
     public let description: String
+    public let englishDescription: String
     
     public init(
         id: String,
@@ -72,7 +87,8 @@ public struct DrinkType: Identifiable, Hashable, Codable {
         hydrationCoefficient: Double,
         premiumRequired: Bool = false,
         colorHex: String = "3399FF",
-        description: String = ""
+        description: String = "",
+        englishDescription: String = ""
     ) {
         self.id = id
         self.name = name
@@ -83,6 +99,7 @@ public struct DrinkType: Identifiable, Hashable, Codable {
         self.premiumRequired = premiumRequired
         self.colorHex = colorHex
         self.description = description
+        self.englishDescription = englishDescription
     }
     
     public var effectiveHydrationRatio: Double {
@@ -90,12 +107,18 @@ public struct DrinkType: Identifiable, Hashable, Codable {
     }
     
     public var displayName: String {
+        if LocaleHelper.isEnglish {
+            return englishName.isEmpty ? name : englishName
+        }
         let key = "drink_name_\(id)"
-        let fallback = Locale.current.language.languageCode?.identifier == "en" ? englishName : name
-        return NSLocalizedString(key, value: fallback, comment: "")
+        return NSLocalizedString(key, value: name, comment: "")
     }
     
     public var displayDescription: String {
-        description
+        if LocaleHelper.isEnglish {
+            return englishDescription.isEmpty ? (description.isEmpty ? englishName : description) : englishDescription
+        }
+        let key = "drink_desc_\(id)"
+        return NSLocalizedString(key, value: description.isEmpty ? name : description, comment: "")
     }
 }

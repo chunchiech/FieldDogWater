@@ -7,49 +7,82 @@
 
 import Foundation
 
-public enum ActivityLevel: String, CaseIterable, Identifiable {
-    case sedentary = "輕度活動 (久坐辦公)"
-    case moderate = "中度活動 (日常通勤/輕運動)"
-    case active = "高度活動 (規律運動/健身)"
-    case veryActive = "高強度活動 (勞力密集/運動員)"
+public enum ActivityLevel: String, CaseIterable, Identifiable, Codable {
+    case sedentary = "sedentary"
+    case moderate = "moderate"
+    case veryActive = "veryActive"
     
     public var id: String { rawValue }
     
-    public var title: String {
+    /// Hydration factor in ml per kg of body weight
+    public var factorMLPerKg: Double {
         switch self {
-        case .sedentary: return String(localized: "activity_sedentary")
-        case .moderate: return String(localized: "activity_moderate")
-        case .active: return String(localized: "activity_active")
-        case .veryActive: return String(localized: "activity_very_active")
+        case .sedentary: return 30.0
+        case .moderate: return 35.0
+        case .veryActive: return 40.0
         }
     }
     
-    public var extraML: Double {
-        switch self {
-        case .sedentary: return 0.0
-        case .moderate: return 350.0
-        case .active: return 700.0
-        case .veryActive: return 1100.0
+    public var title: String {
+        if LocaleHelper.isEnglish {
+            switch self {
+            case .sedentary: return "Sedentary"
+            case .moderate: return "Moderately Active"
+            case .veryActive: return "Highly Active"
+            }
         }
+        switch self {
+        case .sedentary: return String(localized: "activity_sedentary", defaultValue: "Sedentary")
+        case .moderate: return String(localized: "activity_moderate", defaultValue: "Moderately Active")
+        case .veryActive: return String(localized: "activity_very_active", defaultValue: "Highly Active")
+        }
+    }
+    
+    public var subtitle: String {
+        if LocaleHelper.isEnglish {
+            switch self {
+            case .sedentary: return "Mostly sitting, with light movement"
+            case .moderate: return "Frequently walking, occasional exercise"
+            case .veryActive: return "Regular workouts, running, or outdoor work"
+            }
+        }
+        switch self {
+        case .sedentary: return String(localized: "activity_sedentary_desc", defaultValue: "Mostly sitting, with light movement")
+        case .moderate: return String(localized: "activity_moderate_desc", defaultValue: "Frequently walking, occasional exercise")
+        case .veryActive: return String(localized: "activity_very_active_desc", defaultValue: "Regular workouts, running, or outdoor work")
+        }
+    }
+    
+    public var badgeFactorText: String {
+        "\(Int(factorMLPerKg)) ml/kg"
     }
 }
 
 public struct HydrationCalculator {
+    public static let defaultDailyGoalML: Double = 2000.0
+    public static let defaultWeightKg: Double = 60.0
+    public static let defaultActivityLevel: ActivityLevel = .moderate
+    
     public static var medicalDisclaimer: String {
-        String(localized: "calculator_disclaimer")
+        if LocaleHelper.isEnglish {
+            return "This hydration goal estimate is calculated for general daily well-being only and does not constitute medical advice. Please consult your physician or healthcare provider for specific clinical, medical, or dietary requirements."
+        }
+        return String(localized: "calculator_disclaimer", defaultValue: "This hydration goal estimate is calculated for general daily well-being only and does not constitute medical advice. Please consult your physician or healthcare provider for specific clinical, medical, or dietary requirements.")
     }
     
-    /// Calculate general recommended daily hydration in mL
-    /// - Parameters:
-    ///   - weightKg: Body weight in kilograms (default 60 kg)
-    ///   - activity: Activity level enum
-    /// - Returns: Recommended intake in mL (rounded to nearest 50 ml)
+    /// Calculate recommended daily hydration in mL: weightKg * activityFactor
+    /// Biological sex is NOT used in the formula for version 1.0.
     public static func estimateDailyGoal(weightKg: Double, activity: ActivityLevel) -> Double {
-        let clampedWeight = max(30.0, min(180.0, weightKg))
-        let base = clampedWeight * 33.0
-        let total = base + activity.extraML
-        // Round to nearest 50 mL
+        let clampedWeight = max(20.0, min(300.0, weightKg))
+        let total = clampedWeight * activity.factorMLPerKg
+        // Round to nearest 50 mL for neat, friendly goal
         let rounded = (total / 50.0).rounded() * 50.0
-        return max(1200.0, min(4500.0, rounded))
+        return max(1000.0, min(5000.0, rounded))
+    }
+    
+    /// Exact calculation without rounding
+    public static func calculateExactGoal(weightKg: Double, activity: ActivityLevel) -> Double {
+        let clampedWeight = max(20.0, min(300.0, weightKg))
+        return clampedWeight * activity.factorMLPerKg
     }
 }

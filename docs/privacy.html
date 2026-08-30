@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-title-zh="隱私權政策 (Privacy Policy) - FieldDogWater" data-title-en="Privacy Policy - FieldDogWater">隱私權政策 (Privacy Policy) - FieldDogWater</title>
+  <meta name="description" content="FieldDogWater 官方隱私權政策。我們高度重視您的隱私，App 採用純本機優先儲存架構，零遠端追蹤。Official Privacy Policy for FieldDogWater.">
+  <meta name="theme-color" content="#2B8CEE">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var qLang = params.get('lang');
+        var sLang = localStorage.getItem('fdw_preferred_lang');
+        var lang = 'zh-Hant';
+        if (qLang === 'en' || qLang === 'zh-Hant') {
+          lang = qLang;
+        } else if (sLang === 'en' || sLang === 'zh-Hant') {
+          lang = sLang;
+        } else if (navigator.language && !navigator.language.toLowerCase().startsWith('zh')) {
+          lang = 'en';
+        }
+        document.documentElement.setAttribute('lang', lang);
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- Site Navigation Header -->
+  <header class="site-header">
+    <div class="container nav-container">
+      <a href="index.html" class="brand-link" aria-label="FieldDogWater">
+        <div class="brand-icon">💧</div>
+        <div class="brand-title-group">
+          <span class="brand-title">FieldDogWater</span>
+          <span class="brand-subtitle lang-zh">田野犬喝水 隱私權政策</span>
+          <span class="brand-subtitle lang-en">Privacy Policy</span>
+        </div>
+      </a>
+      
+      <div class="nav-right-wrapper">
+        <nav aria-label="Main Navigation">
+          <ul class="nav-links">
+            <li><a href="index.html"><span class="lang-zh">首頁</span><span class="lang-en">Home</span></a></li>
+            <li><a href="index.html#features"><span class="lang-zh">功能介紹</span><span class="lang-en">Features</span></a></li>
+            <li><a href="index.html#faq"><span class="lang-zh">常見問題</span><span class="lang-en">FAQ</span></a></li>
+            <li><a href="index.html#support"><span class="lang-zh">技術支援</span><span class="lang-en">Support</span></a></li>
+            <li><a href="privacy.html" class="active"><span class="lang-zh">隱私權政策</span><span class="lang-en">Privacy</span></a></li>
+            <li><a href="terms.html"><span class="lang-zh">服務條款</span><span class="lang-en">Terms</span></a></li>
+          </ul>
+        </nav>
+
+        <!-- Language Switcher Toggle -->
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="zh-Hant" onclick="setLanguage('zh-Hant')" aria-pressed="true">繁體中文</button>
+          <button type="button" class="lang-btn" data-lang="en" onclick="setLanguage('en')" aria-pressed="false">English</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Privacy Policy Content -->
+  <main class="legal-page">
+    <div class="container">
+      <div class="legal-header">
+        <div class="badge">
+          <span>🔒</span>
+          <span class="lang-zh">官方隱私權保護承諾 · 本機優先與透明宣告</span>
+          <span class="lang-en">Official Privacy Commitment · Local-First Architecture</span>
+        </div>
+        <h1 class="hero-title">
+          <span class="lang-zh">FieldDogWater 隱私權政策</span>
+          <span class="lang-en">FieldDogWater Privacy Policy</span>
+        </h1>
+        <p class="legal-date">
+          <span class="lang-zh">最近修訂與生效日期：2026 年 8 月 25 日</span>
+          <span class="lang-en">Last Updated & Effective Date: August 25, 2026</span>
+        </p>
+      </div>
+
+      <div class="legal-content">
+        <!-- 核心原則 Callout -->
+        <div class="callout blue">
+          <p>
+            <strong class="lang-zh">隱私核心原則：</strong>
+            <strong class="lang-en">Core Privacy Principle:</strong>
+            <span class="lang-zh">
+              FieldDogWater 致力於捍衛您的個人隱私。本應用程式<strong>不收集、不上傳、不追蹤，亦絕不販售</strong>您的任何個人識別資料。App 採用純本機資料儲存架構，您的所有飲水與習慣數據皆完整保存在您的 iOS 裝置本機端。
+            </span>
+            <span class="lang-en">
+              FieldDogWater is built on strict respect for your personal privacy. We <strong>do not collect, transmit, track, or sell</strong> your personally identifiable information. The App operates on a local-first model where your hydration records and preferences stay securely on your iOS device.
+            </span>
+          </p>
+        </div>
+
+        <!-- 1. 資料收集與處理方式 -->
+        <section class="legal-section">
+          <h2>
+            <span>1.</span>
+            <span class="lang-zh">資料收集與處理方式 (Data Collection & Processing)</span>
+            <span class="lang-en">Data Collection & Processing</span>
+          </h2>
+          <div class="lang-zh">
+            <p>FieldDogWater 是一款以「使用者容錯、純粹陪伴與個人隱私安全」為核心考量的習慣養成工具。本 App <strong>不會收集或傳輸任何個人識別資訊 (Personally Identifiable Information, PII)</strong> 至任何遠端伺服器。</p>
+            <p>以下為本 App 運作時在您裝置本機端處理的數據類型：</p>
+            <ul>
+              <li><strong>飲水紀錄：</strong> 您所輸入的飲水時間、飲品類別、容量（毫升）與備註。</li>
+              <li><strong>個人習慣偏好：</strong> 每日飲水目標（毫升）、提醒時段與頻率、勿擾區間設定。</li>
+              <li><strong>遊戲化與養成進度：</strong> 田野成長進度、狗狗夥伴解鎖狀態、連續打卡天數（Streak）及成就達成紀錄。</li>
+              <li><strong>目標計算選填資料：</strong> 若您使用飲水目標計算器，所輸入的體重與活動量級別僅於本機計算建議飲水量，絕不上傳。</li>
+            </ul>
+            <div class="callout">
+              <p>上述所有資料皆透過 Apple 原生 <strong>SwiftData</strong> 框架直接儲存於您手機的本機沙盒（Sandbox）空間中，無任何雲端伺服器備份。</p>
+            </div>
+          </div>
+          <div class="lang-en">
+            <p>FieldDogWater is designed as an on-device personal hydration wellness companion. The App <strong>does not collect, upload, or transmit any Personally Identifiable Information (PII)</strong> to external servers.</p>
+            <p>The following data is processed exclusively on your local iOS device:</p>
+            <ul>
+              <li><strong>Hydration Logs:</strong> Water intake amounts (in mL), beverage types (water, tea, coffee, juice, etc.), timestamps, and optional notes.</li>
+              <li><strong>User Preferences:</strong> Daily hydration targets, reminder frequency, and quiet hour schedules.</li>
+              <li><strong>Companion & Field Progression:</strong> Selected puppy companions, unlocked countryside fields, continuous streaks, and achievement badges.</li>
+              <li><strong>Optional Estimator Inputs:</strong> Body weight and physical activity levels entered in the goal calculator are computed purely on-device and never transmitted.</li>
+            </ul>
+            <div class="callout">
+              <p>All data is stored directly within your device sandbox using Apple's native <strong>SwiftData</strong> persistence framework.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. 帳號與登入系統 -->
+        <section class="legal-section">
+          <h2>
+            <span>2.</span>
+            <span class="lang-zh">帳號系統與身分驗證 (User Accounts)</span>
+            <span class="lang-en">User Accounts & Authentication</span>
+          </h2>
+          <div class="lang-zh">
+            <p>FieldDogWater <strong>不需要建立帳號、註冊或登入</strong>即可使用所有功能。我們不會向您索取姓名、電話號碼、電子郵件地址或社群帳號資訊。</p>
+          </div>
+          <div class="lang-en">
+            <p>FieldDogWater <strong>does not require account creation, registration, or sign-in</strong>. We do not ask for or store your name, phone number, email address, or social login profiles.</p>
+          </div>
+        </section>
+
+        <!-- 3. 本機推播提醒 -->
+        <section class="legal-section">
+          <h2>
+            <span>3.</span>
+            <span class="lang-zh">定時提醒與通知 (Local Notifications)</span>
+            <span class="lang-en">Hydration Reminders & Local Notifications</span>
+          </h2>
+          <div class="lang-zh">
+            <p>App 的喝水提醒功能純粹透過 Apple iOS 系統內建的 <strong>UserNotifications</strong> 架構於您的裝置本機排程：</p>
+            <ul>
+              <li>我們<strong>不營運任何遠端推播伺服器 (APNs Server)</strong>。提醒通知的觸發與排程完全在您的 iPhone / iPad 本機系統端執行，不涉及任何網路傳輸。</li>
+              <li>您隨時可於 App 內「設定」調整提醒間隔與勿擾時段，或在 iOS「設定」>「通知」中關閉推播權限。</li>
+            </ul>
+          </div>
+          <div class="lang-en">
+            <p>Hydration notifications in FieldDogWater are scheduled and triggered strictly on-device using Apple's <strong>UserNotifications</strong> framework:</p>
+            <ul>
+              <li>We <strong>do not operate remote Apple Push Notification service (APNs) servers</strong>. All reminder timers are scheduled locally by your iOS operating system without transmitting data over the network.</li>
+              <li>You can modify notification intervals and quiet hours in App Settings or disable notifications at any time in iOS Settings > Notifications.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 4. 第三方服務與廣告追蹤 -->
+        <section class="legal-section">
+          <h2>
+            <span>4.</span>
+            <span class="lang-zh">第三方服務、廣告與分析工具 (Third-Party Services & Tracking)</span>
+            <span class="lang-en">Third-Party SDKs, Ads & Analytics</span>
+          </h2>
+          <div class="lang-zh">
+            <p>我們堅持乾淨純粹的健康養成體驗：</p>
+            <ul>
+              <li><strong>無廣告 SDK：</strong> App 內絕不包含任何第三方廣告聯播網或廣告識別碼 (IDFA) 追蹤。</li>
+              <li><strong>無第三方分析工具：</strong> App 未整合 Google Analytics、Firebase、Facebook SDK、Adjust、AppsFlyer 或任何使用者行為追蹤 SDK。</li>
+              <li><strong>無 Cookie 與外部追蹤：</strong> 本官方網站及 App 均不使用 Cookie 或網路追蹤器。</li>
+            </ul>
+          </div>
+          <div class="lang-en">
+            <p>We believe in an uninterrupted, tracker-free wellness experience:</p>
+            <ul>
+              <li><strong>Zero Advertising SDKs:</strong> No third-party ad networks or Identifier for Advertisers (IDFA) tracking.</li>
+              <li><strong>Zero Behavioral Analytics:</strong> We do not integrate Google Analytics, Firebase, Facebook SDK, Adjust, AppsFlyer, or other behavioral tracking frameworks.</li>
+              <li><strong>Zero Cookies & Web Trackers:</strong> This support website and the App do not place or read tracking cookies.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 5. 內購與訂閱處理 -->
+        <section class="legal-section">
+          <h2>
+            <span>5.</span>
+            <span class="lang-zh">應用程式內購買與訂閱 (In-App Purchases & Subscriptions)</span>
+            <span class="lang-en">In-App Purchases & StoreKit 2</span>
+          </h2>
+          <div class="lang-zh">
+            <p>FieldDogWater 提供的 PRO 進階功能購買與自動續訂訂閱，全部經由 Apple 官方 <strong>StoreKit 2</strong> 機制完成交易：</p>
+            <ul>
+              <li>所有交易流程、付款處理與信用卡資訊均由 Apple 嚴密加密管理，開發者<strong>無法接觸或存取您的付款帳號或財務資料</strong>。</li>
+              <li>App 僅透過 Apple 原生 API 驗證當前 Apple ID 是否持有有效之 PRO 權益以解鎖對應功能。</li>
+            </ul>
+          </div>
+          <div class="lang-en">
+            <p>All in-app purchases and auto-renewable subscriptions for FieldDog PRO are processed securely via Apple's native <strong>StoreKit 2</strong> APIs:</p>
+            <ul>
+              <li>Payment details and financial transactions are encrypted and handled exclusively by Apple. The developer <strong>never receives or has access to your credit card or billing data</strong>.</li>
+              <li>The App only queries Apple's cryptographic receipt and transaction status to grant PRO entitlement on your device.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 6. 資料儲存、備份與刪除 -->
+        <section class="legal-section">
+          <h2>
+            <span>6.</span>
+            <span class="lang-zh">資料保存、重置與刪除 (Data Retention & Deletion)</span>
+            <span class="lang-en">Data Retention, Reset & Deletion</span>
+          </h2>
+          <div class="lang-zh">
+            <ul>
+              <li><strong>手動編輯與刪除：</strong> 您可隨時在 App 的歷史紀錄中刪除單筆飲水數據。</li>
+              <li><strong>一鍵清除所有本機資料：</strong> App 的「設定」頁面提供「清除所有本機資料」功能，可立即清空本機 SwiftData 資料庫並重置為初始狀態。</li>
+              <li><strong>解除安裝 App：</strong> 若您將 FieldDogWater 從 iOS 裝置中解除安裝，儲存於該沙盒的所有本機資料將會由 iOS 系統完全清除（除非您透過個人 iCloud 進行了整機系統備份）。</li>
+            </ul>
+          </div>
+          <div class="lang-en">
+            <ul>
+              <li><strong>Individual Record Deletion:</strong> You can inspect and delete single hydration logs directly from the History list.</li>
+              <li><strong>Reset All Local Data:</strong> App Settings includes a dedicated "Reset All Local Data" button that completely wipes local SwiftData stores and restores the App to default state.</li>
+              <li><strong>App Uninstallation:</strong> Deleting FieldDogWater from your device causes iOS to permanently delete all local sandbox data files (unless retained in your personal iCloud full device backup).</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 7. 兒童隱私保護 -->
+        <section class="legal-section">
+          <h2>
+            <span>7.</span>
+            <span class="lang-zh">兒童隱私保護 (Children's Privacy)</span>
+            <span class="lang-en">Children's Privacy</span>
+          </h2>
+          <div class="lang-zh">
+            <p>FieldDogWater 不會主動收集 13 歲（或您所在司法管轄區規定之相應法定年齡）以下兒童的個人識別資訊。由於本 App 無帳號系統且資料純本機儲存，適合全年齡層安心使用。</p>
+          </div>
+          <div class="lang-en">
+            <p>FieldDogWater does not knowingly collect personal information from children under the age of 13 (or the applicable age limit in your jurisdiction). Since the App operates without user accounts and stores data strictly on-device, it is safe for users of all ages.</p>
+          </div>
+        </section>
+
+        <!-- 8. 隱私權政策之修訂 -->
+        <section class="legal-section">
+          <h2>
+            <span>8.</span>
+            <span class="lang-zh">隱私權政策修訂 (Policy Updates)</span>
+            <span class="lang-en">Changes to This Privacy Policy</span>
+          </h2>
+          <div class="lang-zh">
+            <p>我們可能會適時修訂本隱私權政策以配合產品功能演進或符合最新法規要求。修訂後的版本將直接發布於此網頁並更新頂部的「最近修訂日期」。建議您定期查閱以掌握最新資訊。</p>
+          </div>
+          <div class="lang-en">
+            <p>We may update this Privacy Policy from time to time to reflect product enhancements or legal compliance. Any changes will be posted on this page with an updated revision date. We encourage you to review this policy periodically.</p>
+          </div>
+        </section>
+
+        <!-- 9. 聯絡開發者 -->
+        <section class="legal-section">
+          <h2>
+            <span>9.</span>
+            <span class="lang-zh">聯絡我們 (Contact Us)</span>
+            <span class="lang-en">Contact Information</span>
+          </h2>
+          <div class="lang-zh">
+            <p>如果您對本隱私權政策或 FieldDogWater 的資料處理有任何疑問、意見或隱私相關請求，歡迎透過官方電子郵件聯絡開發團隊：</p>
+            <div class="email-box">
+              <span>聯絡信箱：</span>
+              <a href="mailto:chunchiech@gmail.com">chunchiech@gmail.com</a>
+            </div>
+          </div>
+          <div class="lang-en">
+            <p>If you have any questions, comments, or inquiries regarding this Privacy Policy or our privacy practices, please contact us at:</p>
+            <div class="email-box">
+              <span>Support Email:</span>
+              <a href="mailto:chunchiech@gmail.com">chunchiech@gmail.com</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <ul class="footer-links">
+        <li><a href="index.html"><span class="lang-zh">首頁</span><span class="lang-en">Home</span></a></li>
+        <li><a href="index.html#features"><span class="lang-zh">功能介紹</span><span class="lang-en">Features</span></a></li>
+        <li><a href="index.html#faq"><span class="lang-zh">常見問題</span><span class="lang-en">FAQ</span></a></li>
+        <li><a href="index.html#support"><span class="lang-zh">技術支援</span><span class="lang-en">Support</span></a></li>
+        <li><a href="privacy.html" class="active"><span class="lang-zh">隱私權政策</span><span class="lang-en">Privacy Policy</span></a></li>
+        <li><a href="terms.html"><span class="lang-zh">服務條款 (EULA)</span><span class="lang-en">Terms of Service</span></a></li>
+      </ul>
+      <p class="footer-copy">
+        &copy; 2026 FieldDogWater. All rights reserved. | <span class="lang-zh">田野犬喝水 官方網站</span><span class="lang-en">Official Website</span>
+      </p>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

@@ -259,9 +259,9 @@ public struct DogDetailSheet: View {
                         
                         // Dog Traits
                         HStack(spacing: 12) {
-                            traitPill(title: "Coat", value: dog.coatColor.rawValue)
-                            traitPill(title: "Ears", value: dog.earType.rawValue)
-                            traitPill(title: "Loyalty", value: "100%")
+                            traitPill(title: String(localized: "dog_trait_coat", defaultValue: "Coat"), value: dog.coatColor.title)
+                            traitPill(title: String(localized: "dog_trait_ears", defaultValue: "Ears"), value: dog.earType.title)
+                            traitPill(title: String(localized: "dog_trait_loyalty", defaultValue: "Loyalty"), value: "100%")
                         }
                         .padding(.horizontal)
                     }

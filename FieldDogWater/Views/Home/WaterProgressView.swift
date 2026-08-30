@@ -11,7 +11,22 @@ public struct WaterProgressCircleView: View {
     public let progress: Double
     public let currentML: Double
     public let goalML: Double
+    public var unit: VolumeUnit = .ml
     public var size: CGFloat = 220
+    
+    public init(
+        progress: Double,
+        currentML: Double,
+        goalML: Double,
+        unit: VolumeUnit = .ml,
+        size: CGFloat = 220
+    ) {
+        self.progress = progress
+        self.currentML = currentML
+        self.goalML = goalML
+        self.unit = unit
+        self.size = size
+    }
     
     public var body: some View {
         ZStack {
@@ -47,12 +62,12 @@ public struct WaterProgressCircleView: View {
             
             // Center Metrics
             VStack(spacing: 4) {
-                Text("\(Int(currentML))")
+                Text(unit.format(ml: currentML, includeUnit: false))
                     .font(.system(size: 38, weight: .black, design: .rounded))
                     .foregroundStyle(Color.primary)
                     .contentTransition(.numericText())
                 
-                Text("/ \(Int(goalML)) \(String(localized: "unit_ml"))")
+                Text("/ \(unit.format(ml: goalML, includeUnit: true))")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                 
@@ -75,6 +90,6 @@ public struct WaterProgressCircleView: View {
         .frame(width: size, height: size)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(LocalizedStringKey("accessibility_water_progress"))
-        .accessibilityValue("\(Int(currentML)) of \(Int(goalML)) ml, \(Int((progress * 100).rounded())) percent")
+        .accessibilityValue("\(unit.format(ml: currentML)) of \(unit.format(ml: goalML)), \(Int((progress * 100).rounded())) percent")
     }
 }

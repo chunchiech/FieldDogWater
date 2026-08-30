@@ -22,8 +22,8 @@ public struct WatchHydrationData: Codable {
         todayAmountML: Double = 0.0,
         dailyGoalML: Double = 2000.0,
         progress: Double = 0.0,
-        dogName: String = "大黃",
-        dogMoodText: String = "汪……今天好渴……",
+        dogName: String = "Wang Chai",
+        dogMoodText: String = "Woof... feeling thirsty today...",
         lastUpdated: Date = Date()
     ) {
         self.todayAmountML = todayAmountML

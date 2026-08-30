@@ -24,6 +24,8 @@ public struct SettingsView: View {
     @State private var showAchievementsView = false
     @State private var restoreAlertMessage = ""
     @State private var showRestoreAlert = false
+    @State private var showRecalculateAlert = false
+    @State private var recalculatedGoalCandidate: Double = 2000.0
     
     public var body: some View {
         NavigationStack {
@@ -113,40 +115,6 @@ public struct SettingsView: View {
                     .padding(.vertical, 2)
                     
                     if notificationManager.notificationsEnabled {
-                        // Next Reminder Preview Pill
-                        HStack {
-                            Image(systemName: "clock.badge.checkmark.fill")
-                                .foregroundStyle(AppTheme.riceGold)
-                            Text(LocalizedStringKey("reminder_next_title"))
-                            Spacer()
-                            Text(notificationManager.nextReminderFormatted)
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(AppTheme.paddyGreen)
-                        }
-                        
-                        // Reminder Interval Picker
-                        Picker(LocalizedStringKey("reminder_interval_label"), selection: Binding(
-                            get: {
-                                if [30, 60, 90, 120].contains(notificationManager.intervalMinutes) {
-                                    return notificationManager.intervalMinutes
-                                } else {
-                                    return 60
-                                }
-                            },
-                            set: { newVal in
-                                notificationManager.intervalMinutes = newVal
-                                Task {
-                                    await notificationManager.scheduleAllReminders(dogName: viewModel.currentDog.displayName)
-                                }
-                            }
-                        )) {
-                            Text(LocalizedStringKey("reminder_interval_30m")).tag(30)
-                            Text(LocalizedStringKey("reminder_interval_1h")).tag(60)
-                            Text(LocalizedStringKey("reminder_interval_90m")).tag(90)
-                            Text(LocalizedStringKey("reminder_interval_2h")).tag(120)
-                        }
-                        .accessibilityIdentifier("reminder_interval")
-                        
                         // Start Time
                         DatePicker(
                             LocalizedStringKey("reminder_start_label"),
@@ -171,6 +139,35 @@ public struct SettingsView: View {
                             Task {
                                 await notificationManager.scheduleAllReminders(dogName: viewModel.currentDog.displayName)
                             }
+                        }
+                        
+                        // Reminder Interval Picker
+                        Picker(LocalizedStringKey("reminder_interval_label"), selection: Binding(
+                            get: {
+                                notificationManager.intervalMinutes
+                            },
+                            set: { newVal in
+                                notificationManager.intervalMinutes = newVal
+                                Task {
+                                    await notificationManager.scheduleAllReminders(dogName: viewModel.currentDog.displayName)
+                                }
+                            }
+                        )) {
+                            ForEach(ReminderInterval.allCases) { interval in
+                                Text(interval.title).tag(interval.rawValue)
+                            }
+                        }
+                        .accessibilityIdentifier("reminder_interval")
+                        
+                        // Next Reminder Preview Pill
+                        HStack {
+                            Image(systemName: "clock.badge.checkmark.fill")
+                                .foregroundStyle(AppTheme.riceGold)
+                            Text(LocalizedStringKey("reminder_next_title"))
+                            Spacer()
+                            Text(notificationManager.nextReminderFormatted)
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(AppTheme.paddyGreen)
                         }
                         
                         // Quiet Hours Toggle
@@ -209,23 +206,74 @@ public struct SettingsView: View {
                         HStack {
                             Text(LocalizedStringKey("reminder_recommended_amount_label"))
                             Spacer()
-                            Text("\(Int(notificationManager.recommendedIntakeML)) \(String(localized: "unit_ml"))")
+                            Text(viewModel.formatVolume(ml: notificationManager.recommendedIntakeML))
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(AppTheme.waterBlue)
                         }
                     }
                 }
                 
-                // MARK: - Section 3: Daily Hydration Goal
-                Section(header: Text(LocalizedStringKey("settings_section_goal"))) {
+                // MARK: - Section 3: Personalization & Units
+                Section(header: Text(LocalizedStringKey("settings_personal_profile"))) {
+                    // Volume Unit Picker
+                    Picker(LocalizedStringKey("settings_volume_unit"), selection: Binding(
+                        get: { viewModel.volumeUnit },
+                        set: { newUnit in
+                            viewModel.updateVolumeUnit(newUnit)
+                        }
+                    )) {
+                        ForEach(VolumeUnit.allCases) { unit in
+                            Text(unit.displayName).tag(unit)
+                        }
+                    }
+                    .accessibilityIdentifier("settings_volume_unit_picker")
+                    
+                    // Daily Goal Display
                     HStack {
                         Text(LocalizedStringKey("settings_daily_goal_label"))
                         Spacer()
-                        Text("\(Int(viewModel.dailyGoalML)) \(String(localized: "unit_ml"))")
+                        Text(viewModel.formatVolume(ml: viewModel.dailyGoalML))
                             .font(.headline.weight(.bold))
                             .foregroundStyle(AppTheme.waterBlue)
                     }
                     
+                    // Weight
+                    HStack {
+                        Text(LocalizedStringKey("settings_weight_label"))
+                        Spacer()
+                        Text(viewModel.weightUnit.format(kg: viewModel.weightKg))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    
+                    // Activity Level
+                    Picker(LocalizedStringKey("settings_activity_label"), selection: Binding(
+                        get: { viewModel.activityLevel },
+                        set: { newLevel in
+                            viewModel.activityLevel = newLevel
+                        }
+                    )) {
+                        ForEach(ActivityLevel.allCases) { level in
+                            Text(level.title).tag(level)
+                        }
+                    }
+                    
+                    // Recalculate Personalized Goal Button
+                    Button {
+                        AppHaptics.tap()
+                        recalculatedGoalCandidate = viewModel.recalculateRecommendedGoal()
+                        showRecalculateAlert = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "arrow.triangle.2.circlepath")
+                                .foregroundStyle(AppTheme.waterBlue)
+                            Text(LocalizedStringKey("settings_recalculate_goal"))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                        }
+                    }
+                    
+                    // Detailed Calculator Sheet Button
                     Button {
                         AppHaptics.tap()
                         showGoalCalculator = true
@@ -366,7 +414,7 @@ public struct SettingsView: View {
                     }
                 }
                 
-                // MARK: - Section 7: Data & Privacy Management
+                // MARK: - Section 6: Data & Privacy Management
                 Section(header: Text(LocalizedStringKey("settings_section_data_management")), footer: Text(LocalizedStringKey("settings_reset_data_footer")).font(.caption2)) {
                     Button(role: .destructive) {
                         showResetDataAlert = true
@@ -380,7 +428,7 @@ public struct SettingsView: View {
                     }
                 }
                 
-                // MARK: - Section 8: About & Legal
+                // MARK: - Section 7: About & Legal
                 Section(header: Text(LocalizedStringKey("settings_section_about"))) {
                     HStack {
                         Text(LocalizedStringKey("settings_version_label"))
@@ -393,9 +441,9 @@ public struct SettingsView: View {
                         Task {
                             await storeManager.restorePurchases()
                             if storeManager.isPremiumUnlocked {
-                                restoreAlertMessage = String(localized: "paywall_restore_success", defaultValue: "PRO 權限已成功恢復！")
+                                restoreAlertMessage = String(localized: "paywall_restore_success", defaultValue: "PRO access restored successfully!")
                             } else {
-                                restoreAlertMessage = String(localized: "paywall_restore_none", defaultValue: "未找到有效的購買或訂閱紀錄。")
+                                restoreAlertMessage = String(localized: "paywall_restore_none", defaultValue: "No valid purchase or subscription found.")
                             }
                             showRestoreAlert = true
                         }
@@ -425,7 +473,7 @@ public struct SettingsView: View {
                         }
                     }
                     
-                    Link(destination: URL(string: "https://fielddogwater.app/terms")!) {
+                    Link(destination: URL(string: "https://chunchiech.github.io/FieldDogWater-Support/terms.html")!) {
                         HStack {
                             Image(systemName: "doc.text.fill")
                                 .foregroundStyle(AppTheme.waterBlue)
@@ -511,6 +559,15 @@ public struct SettingsView: View {
                 Button(LocalizedStringKey("btn_done"), role: .cancel) { }
             } message: {
                 Text(restoreAlertMessage)
+            }
+            .alert(LocalizedStringKey("settings_recalculate_alert_title"), isPresented: $showRecalculateAlert) {
+                Button(LocalizedStringKey("btn_cancel"), role: .cancel) { }
+                Button(LocalizedStringKey("settings_apply_goal")) {
+                    AppHaptics.tap()
+                    viewModel.updateDailyGoal(recalculatedGoalCandidate)
+                }
+            } message: {
+                Text(String.localizedStringWithFormat(String(localized: "settings_recalculate_alert_message", defaultValue: "Based on your weight and activity level, your recommended daily goal is %@. Would you like to apply this goal?"), viewModel.formatVolume(ml: recalculatedGoalCandidate)))
             }
         }
         .accessibilityIdentifier("Settings")

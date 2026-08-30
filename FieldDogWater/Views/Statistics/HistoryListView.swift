@@ -41,12 +41,8 @@ public struct HistoryListView: View {
                         ForEach(records) { record in
                             let drink = DrinkCatalog.drink(for: record.drinkTypeID)
                             Button {
-                                if storeManager.isPremiumUnlocked {
-                                    editingRecord = record
-                                } else {
-                                    AppHaptics.warning()
-                                    viewModel.showPaywallSheet = true
-                                }
+                                AppHaptics.tap()
+                                editingRecord = record
                             } label: {
                                 HStack(spacing: 12) {
                                     Image(systemName: drink.icon)
@@ -55,17 +51,9 @@ public struct HistoryListView: View {
                                         .frame(width: 28)
                                     
                                     VStack(alignment: .leading, spacing: 2) {
-                                        HStack {
-                                            Text(drink.displayName)
-                                                .font(.body.weight(.semibold))
-                                                .foregroundStyle(.primary)
-                                            
-                                            if !storeManager.isPremiumUnlocked {
-                                                Image(systemName: "lock.fill")
-                                                    .font(.system(size: 10))
-                                                    .foregroundStyle(.secondary)
-                                            }
-                                        }
+                                        Text(drink.displayName)
+                                            .font(.body.weight(.semibold))
+                                            .foregroundStyle(.primary)
                                         
                                         if let note = record.note, !note.isEmpty {
                                             Text(note)
@@ -77,7 +65,7 @@ public struct HistoryListView: View {
                                     Spacer()
                                     
                                     VStack(alignment: .trailing, spacing: 2) {
-                                        Text("+\(Int(record.amountML)) \(String(localized: "unit_ml"))")
+                                        Text("+\(viewModel.formatVolume(ml: record.amountML))")
                                             .font(.body.weight(.bold))
                                             .foregroundStyle(AppTheme.waterBlue)
                                         
@@ -90,13 +78,9 @@ public struct HistoryListView: View {
                             .buttonStyle(.plain)
                         }
                         .onDelete { indexSet in
-                            if storeManager.isPremiumUnlocked {
-                                for index in indexSet {
-                                    viewModel.deleteRecord(records[index])
-                                }
-                            } else {
-                                AppHaptics.warning()
-                                viewModel.showPaywallSheet = true
+                            AppHaptics.tap()
+                            for index in indexSet {
+                                viewModel.deleteRecord(records[index])
                             }
                         }
                     }
