@@ -14,6 +14,7 @@ public struct QuickAddSheet: View {
     
     @State private var customAmountText: String = "250"
     @State private var selectedDrinkID: String = "water"
+    @State private var selectedDrink: DrinkType = DrinkCatalog.defaultWater
     @State private var customNote: String = ""
     @State private var recordDate: Date = Date()
     @State private var selectedCategory: DrinkCategory = .water
@@ -112,6 +113,7 @@ public struct QuickAddSheet: View {
                             } else {
                                 AppHaptics.tap()
                                 selectedDrinkID = drink.id
+                                selectedDrink = drink
                             }
                         } label: {
                             HStack(spacing: 12) {
@@ -186,7 +188,7 @@ public struct QuickAddSheet: View {
                     englishName: custom.name,
                     icon: custom.icon,
                     category: .custom,
-                    hydrationCoefficient: custom.hydrationCoefficient,
+                    hydrationCoefficient: custom.hydrationFactor,
                     premiumRequired: false,
                     colorHex: "AB47BC",
                     description: LocaleHelper.isEnglish ? "Custom Drink" : "自訂專屬飲品",
@@ -203,7 +205,7 @@ public struct QuickAddSheet: View {
             return
         }
         let storageAmountML = viewModel.volumeUnit.toML(enteredVal)
-        let drink = DrinkCatalog.drink(for: selectedDrinkID)
+        let drink = (selectedDrink.id == selectedDrinkID) ? selectedDrink : viewModel.drink(for: selectedDrinkID)
         let note = customNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : customNote
         viewModel.addWater(
             amountML: storageAmountML,

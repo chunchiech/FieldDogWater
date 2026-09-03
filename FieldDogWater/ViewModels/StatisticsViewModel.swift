@@ -118,8 +118,14 @@ public final class StatisticsViewModel: ObservableObject {
         var grandTotal: Double = 0.0
         
         for record in filtered {
-            let drink = DrinkCatalog.drink(for: record.drinkTypeID)
-            let catName = drink.category.title
+            let catName: String
+            if let found = DrinkCatalog.allDrinks.first(where: { $0.id == record.drinkTypeID }) {
+                catName = found.category.title
+            } else if record.drinkName != nil {
+                catName = DrinkCategory.custom.title
+            } else {
+                catName = DrinkCatalog.drink(for: record.drinkTypeID).category.title
+            }
             categoryTotals[catName, default: 0.0] += record.amountML
             grandTotal += record.amountML
         }

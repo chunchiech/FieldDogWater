@@ -15,6 +15,7 @@ public struct RetroactiveAddSheet: View {
     
     @State private var amountText: String = "250"
     @State private var selectedDrinkID: String = "water"
+    @State private var selectedDrink: DrinkType = DrinkCatalog.defaultWater
     @State private var selectedTime: Date
     @State private var note: String = ""
     @State private var selectedCategory: DrinkCategory = .water
@@ -151,6 +152,7 @@ public struct RetroactiveAddSheet: View {
                             } else {
                                 AppHaptics.tap()
                                 selectedDrinkID = drink.id
+                                selectedDrink = drink
                             }
                         } label: {
                             HStack(spacing: 12) {
@@ -237,7 +239,7 @@ public struct RetroactiveAddSheet: View {
                     englishName: custom.name,
                     icon: custom.icon,
                     category: .custom,
-                    hydrationCoefficient: custom.hydrationCoefficient,
+                    hydrationCoefficient: custom.hydrationFactor,
                     premiumRequired: false,
                     colorHex: "AB47BC",
                     description: LocaleHelper.isEnglish ? "Custom Drink" : "自訂專屬飲品",
@@ -268,7 +270,7 @@ public struct RetroactiveAddSheet: View {
         combinedComponents.minute = timeComponents.minute
         
         let recordTimestamp = calendar.date(from: combinedComponents) ?? targetDate
-        let drink = DrinkCatalog.drink(for: selectedDrinkID)
+        let drink = (selectedDrink.id == selectedDrinkID) ? selectedDrink : viewModel.drink(for: selectedDrinkID)
         let noteText = note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : note
         
         let success = viewModel.addWater(

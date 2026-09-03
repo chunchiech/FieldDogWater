@@ -23,13 +23,19 @@ public final class CustomDrink {
         icon: String = "cup.and.saucer.fill",
         category: String = "Custom",
         hydrationCoefficient: Double = 1.0,
+        hydrationFactor: Double? = nil,
         createdAt: Date = Date()
     ) {
         self.id = id
         self.name = name
         self.icon = icon
         self.category = category
-        self.hydrationCoefficient = hydrationCoefficient
+        self.hydrationCoefficient = hydrationFactor ?? hydrationCoefficient
         self.createdAt = createdAt
+    }
+    
+    public var hydrationFactor: Double {
+        get { hydrationCoefficient }
+        set { hydrationCoefficient = newValue }
     }
 }

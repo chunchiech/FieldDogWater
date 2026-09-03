@@ -42,12 +42,25 @@ public struct RecordEditSheet: View {
                 
                 Section(header: Text(LocalizedStringKey("record_drink_type"))) {
                     Picker(LocalizedStringKey("record_drink_type"), selection: $selectedDrinkID) {
-                        ForEach(DrinkCatalog.allDrinks) { drink in
-                            HStack {
-                                Image(systemName: drink.icon)
-                                Text(drink.displayName)
+                        if !viewModel.customDrinks.isEmpty {
+                            Section(header: Text(LocalizedStringKey("drink_category_custom"))) {
+                                ForEach(viewModel.customDrinks) { custom in
+                                    HStack {
+                                        Image(systemName: custom.icon)
+                                        Text(custom.name)
+                                    }
+                                    .tag(custom.id)
+                                }
                             }
-                            .tag(drink.id)
+                        }
+                        Section {
+                            ForEach(DrinkCatalog.allDrinks) { drink in
+                                HStack {
+                                    Image(systemName: drink.icon)
+                                    Text(drink.displayName)
+                                }
+                                .tag(drink.id)
+                            }
                         }
                     }
                 }

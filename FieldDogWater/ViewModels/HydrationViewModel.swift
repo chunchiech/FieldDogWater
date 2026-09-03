@@ -38,7 +38,7 @@ public final class HydrationViewModel: ObservableObject {
         // Listen to Watch water additions
         WatchConnectivityManager.shared.onWaterAddedFromWatch = { [weak self] amount, drinkTypeID in
             Task { @MainActor in
-                let drink = DrinkCatalog.drink(for: drinkTypeID)
+                let drink = self?.drink(for: drinkTypeID) ?? DrinkCatalog.drink(for: drinkTypeID)
                 self?.addWater(amountML: amount, drinkType: drink)
             }
         }
@@ -306,12 +306,54 @@ public final class HydrationViewModel: ObservableObject {
         return effectiveHydration(for: date) >= dailyGoalML
     }
     
+    // MARK: - Drink Resolution Helpers
+    
+    public func drink(for id: String?) -> DrinkType {
+        guard let id = id else { return DrinkCatalog.defaultWater }
+        if let custom = customDrinks.first(where: { $0.id == id }) {
+            return DrinkType(
+                id: custom.id,
+                name: custom.name,
+                englishName: custom.name,
+                icon: custom.icon,
+                category: .custom,
+                hydrationCoefficient: custom.hydrationFactor,
+                premiumRequired: false,
+                colorHex: "AB47BC",
+                description: LocaleHelper.isEnglish ? "Custom Drink" : "自訂專屬飲品",
+                englishDescription: "Custom Drink"
+            )
+        }
+        return DrinkCatalog.drink(for: id)
+    }
+    
+    public func drink(for record: WaterRecord) -> DrinkType {
+        if let name = record.drinkName, !name.isEmpty {
+            let icon = record.drinkIcon ?? "cup.and.saucer.fill"
+            let factor = record.hydrationFactor ?? (record.amountML > 0 ? (record.hydrationAmountML / record.amountML) : 1.0)
+            return DrinkType(
+                id: record.drinkTypeID ?? UUID().uuidString,
+                name: name,
+                englishName: name,
+                icon: icon,
+                category: .custom,
+                hydrationCoefficient: factor,
+                premiumRequired: false,
+                colorHex: "AB47BC",
+                description: LocaleHelper.isEnglish ? "Custom Drink" : "自訂專屬飲品",
+                englishDescription: "Custom Drink"
+            )
+        }
+        return drink(for: record.drinkTypeID)
+    }
+    
     // MARK: - Hydration Actions
     
     @discardableResult
     public func addWater(
         amountML: Double,
         drinkType: DrinkType? = nil,
+        customDrink: CustomDrink? = nil,
         note: String? = nil,
         timestamp: Date = Date()
     ) -> Bool {
@@ -324,15 +366,40 @@ public final class HydrationViewModel: ObservableObject {
             return false
         }
         
-        let drink = drinkType ?? DrinkCatalog.defaultWater
-        let effectiveML = amountML * drink.hydrationCoefficient
+        let drink: DrinkType
+        if let custom = customDrink {
+            drink = DrinkType(
+                id: custom.id,
+                name: custom.name,
+                englishName: custom.name,
+                icon: custom.icon,
+                category: .custom,
+                hydrationCoefficient: custom.hydrationFactor,
+                premiumRequired: false,
+                colorHex: "AB47BC",
+                description: LocaleHelper.isEnglish ? "Custom Drink" : "自訂專屬飲品",
+                englishDescription: "Custom Drink"
+            )
+        } else {
+            drink = drinkType ?? DrinkCatalog.defaultWater
+        }
+        
+        let factor = drink.hydrationCoefficient
+        let effectiveML = amountML * factor
+        
+        let isCustom = customDrink != nil || drink.category == .custom || !DrinkCatalog.allDrinks.contains { $0.id == drink.id }
+        let recordDrinkName = isCustom ? drink.displayName : nil
+        let recordDrinkIcon = isCustom ? drink.icon : nil
         
         let record = WaterRecord(
             amountML: amountML,
             timestamp: timestamp,
             drinkTypeID: drink.id,
             hydrationAmountML: effectiveML,
-            note: note
+            note: note,
+            drinkName: recordDrinkName,
+            drinkIcon: recordDrinkIcon,
+            hydrationFactor: factor
         )
         
         context.insert(record)
@@ -397,6 +464,48 @@ public final class HydrationViewModel: ObservableObject {
         return true
     }
     
+    @discardableResult
+    public func addRecord(
+        amountML: Double? = nil,
+        volume: Double? = nil,
+        drinkType: DrinkType? = nil,
+        customDrink: CustomDrink? = nil,
+        note: String? = nil,
+        timestamp: Date = Date()
+    ) -> WaterRecord? {
+        let amount = volume ?? amountML ?? 0.0
+        guard amount > 0 else { return nil }
+        guard addWater(
+            amountML: amount,
+            drinkType: drinkType,
+            customDrink: customDrink,
+            note: note,
+            timestamp: timestamp
+        ) else { return nil }
+        
+        return todayRecords.first { $0.timestamp == timestamp && $0.amountML == amount } ?? allRecords.first
+    }
+    
+    @discardableResult
+    public func addRecord(
+        customDrink: CustomDrink,
+        volume: Double = 400,
+        note: String? = nil,
+        timestamp: Date = Date()
+    ) -> WaterRecord? {
+        addRecord(volume: volume, customDrink: customDrink, note: note, timestamp: timestamp)
+    }
+    
+    @discardableResult
+    public func addRecord(
+        drinkType: DrinkType,
+        volume: Double = 250,
+        note: String? = nil,
+        timestamp: Date = Date()
+    ) -> WaterRecord? {
+        addRecord(volume: volume, drinkType: drinkType, note: note, timestamp: timestamp)
+    }
+    
     public func deleteRecord(_ record: WaterRecord) {
         guard let context = modelContext else { return }
         context.delete(record)
@@ -412,10 +521,14 @@ public final class HydrationViewModel: ObservableObject {
         newNote: String?
     ) {
         guard let context = modelContext else { return }
-        let drink = DrinkCatalog.drink(for: newDrinkTypeID)
+        let drink = drink(for: newDrinkTypeID)
+        let isCustom = drink.category == .custom || !DrinkCatalog.allDrinks.contains { $0.id == drink.id }
         record.amountML = newAmount
         record.timestamp = newTimestamp
         record.drinkTypeID = newDrinkTypeID
+        record.drinkName = isCustom ? drink.displayName : nil
+        record.drinkIcon = isCustom ? drink.icon : nil
+        record.hydrationFactor = drink.hydrationCoefficient
         record.hydrationAmountML = newAmount * drink.hydrationCoefficient
         record.note = newNote
         try? context.save()

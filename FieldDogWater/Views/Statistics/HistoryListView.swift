@@ -39,19 +39,19 @@ public struct HistoryListView: View {
                     Section(header: Text(formatSectionHeader(day))) {
                         let records = groupedRecords[day] ?? []
                         ForEach(records) { record in
-                            let drink = DrinkCatalog.drink(for: record.drinkTypeID)
+                            let drink = viewModel.drink(for: record)
                             Button {
                                 AppHaptics.tap()
                                 editingRecord = record
                             } label: {
                                 HStack(spacing: 12) {
-                                    Image(systemName: drink.icon)
+                                    Image(systemName: record.displayDrinkIcon)
                                         .font(.title3)
                                         .foregroundStyle(Color(hex: drink.colorHex))
                                         .frame(width: 28)
                                     
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(drink.displayName)
+                                        Text(record.displayDrinkName)
                                             .font(.body.weight(.semibold))
                                             .foregroundStyle(.primary)
                                         

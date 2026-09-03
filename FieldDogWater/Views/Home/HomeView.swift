@@ -428,13 +428,13 @@ public struct HomeView: View {
                     // Recent 3 records
                     VStack(spacing: 8) {
                         ForEach(viewModel.todayRecords.prefix(3)) { record in
-                            let drink = DrinkCatalog.drink(for: record.drinkTypeID)
+                            let drink = viewModel.drink(for: record)
                             HStack(spacing: 8) {
-                                Image(systemName: drink.icon)
+                                Image(systemName: record.displayDrinkIcon)
                                     .font(.caption)
                                     .foregroundStyle(Color(hex: drink.colorHex))
                                 
-                                Text(drink.displayName)
+                                Text(record.displayDrinkName)
                                     .font(.caption.weight(.medium))
                                 
                                 Spacer()

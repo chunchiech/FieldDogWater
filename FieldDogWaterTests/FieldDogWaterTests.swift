@@ -1401,6 +1401,85 @@ struct FieldDogWaterTests {
         #expect(storeManager.isPremiumUnlocked == false)
         #expect(entitlement.isPremium == false)
     }
+    
+    // MARK: - 39. Custom Drink Record Creation, Hydration Calculation and Display Verification Tests
+    
+    @Test func testCustomDrinkRecordCreationAndCalculations() async throws {
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: WaterRecord.self, UserProfile.self, CustomDrink.self, configurations: config)
+        let context = container.mainContext
+        let vm = HydrationViewModel(modelContext: context)
+        
+        // 1. Create Custom Drink
+        let customDrink = CustomDrink(
+            name: "辣椒水",
+            icon: "flame.fill",
+            category: "custom",
+            hydrationFactor: 0.85
+        )
+        context.insert(customDrink)
+        try context.save()
+        vm.fetchAllData(context: context)
+        
+        // [Test 1] 呼叫 addRecord(), 確認 record.drinkName == "辣椒水"
+        guard let record = vm.addRecord(customDrink: customDrink, volume: 400) else {
+            Issue.record("Failed to add custom drink record")
+            return
+        }
+        #expect(record.drinkName == "辣椒水")
+        
+        // [Test 2] 確認 record.hydrationFactor == 0.85
+        #expect(record.hydrationFactor == 0.85)
+        #expect(record.displayHydrationFactor == 0.85)
+        
+        // [Test 3] 確認 record.volume == 400
+        #expect(record.volume == 400)
+        #expect(record.amountML == 400)
+        
+        // [Test 4] 確認 effectiveAmount == 340
+        #expect(record.effectiveAmount == 340)
+        #expect(record.hydrationAmountML == 340)
+        #expect(vm.todayEffectiveHydrationML == 340)
+        
+        // [Test 5] TodayView / shared row: 顯示「辣椒水」不能顯示「白開水」
+        let todayResolvedDrink = vm.drink(for: record)
+        #expect(record.displayDrinkName == "辣椒水")
+        #expect(todayResolvedDrink.displayName == "辣椒水")
+        #expect(record.displayDrinkName != "白開水")
+        #expect(todayResolvedDrink.displayName != "白開水")
+        
+        // [Test 6] HistoryView: 顯示「辣椒水」
+        let historyRecords = vm.records(for: record.timestamp)
+        #expect(historyRecords.first?.displayDrinkName == "辣椒水")
+        
+        // [Test 7] Icon: 使用自訂飲品所選 Icon
+        #expect(record.drinkIcon == "flame.fill")
+        #expect(record.displayDrinkIcon == "flame.fill")
+        #expect(todayResolvedDrink.icon == "flame.fill")
+        
+        // [Test 8] 舊有白開水紀錄：仍然顯示「白開水」
+        let legacyRecord = WaterRecord(amountML: 250, drinkTypeID: "water")
+        context.insert(legacyRecord)
+        try context.save()
+        
+        #expect(legacyRecord.displayDrinkName == "白開水")
+        #expect(legacyRecord.displayDrinkIcon == "drop.fill")
+        #expect(legacyRecord.displayHydrationFactor == 1.0)
+        #expect(legacyRecord.hydrationAmountML == 250)
+        
+        // [Test 9] 一般內建飲品係數不能被這次修改破壞
+        #expect(DrinkCatalog.defaultWater.hydrationCoefficient == 1.0)
+        #expect(DrinkCatalog.sparklingWater.hydrationCoefficient == 0.98)
+        #expect(DrinkCatalog.greenTea.hydrationCoefficient == 0.95)
+        #expect(DrinkCatalog.blackCoffee.hydrationCoefficient == 0.85)
+        
+        // Test normal addition of built-in drinks
+        let teaRecord = vm.addRecord(drinkType: DrinkCatalog.greenTea, volume: 500)
+        #expect(teaRecord?.drinkTypeID == "tea")
+        #expect(teaRecord?.displayDrinkName == DrinkCatalog.greenTea.displayName)
+        #expect(teaRecord?.hydrationFactor == 0.95)
+        #expect(teaRecord?.effectiveAmount == 475)
+    }
 }
 
 

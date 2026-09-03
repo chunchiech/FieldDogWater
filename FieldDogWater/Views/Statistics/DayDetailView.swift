@@ -309,7 +309,7 @@ public struct DayDetailView: View {
     }
     
     private func recordRow(_ record: WaterRecord) -> some View {
-        let drink = DrinkCatalog.drink(for: record.drinkTypeID)
+        let drink = viewModel.drink(for: record)
         
         return Button {
             AppHaptics.tap()
@@ -317,7 +317,7 @@ public struct DayDetailView: View {
         } label: {
             HStack(spacing: 14) {
                 // Beverage Icon
-                Image(systemName: drink.icon)
+                Image(systemName: record.displayDrinkIcon)
                     .font(.title3)
                     .foregroundStyle(Color(hex: drink.colorHex))
                     .frame(width: 36, height: 36)
@@ -329,7 +329,7 @@ public struct DayDetailView: View {
                 // Drink info & note
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        Text(drink.displayName)
+                        Text(record.displayDrinkName)
                             .font(.body.weight(.bold))
                             .foregroundStyle(.primary)
                         
