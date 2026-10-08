@@ -1,0 +1,20 @@
+*.iml
+.gradle
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Keystores & sensitive signing credentials
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# Module-level build outputs (module .gitignore was missing, so app/build/ was untracked-able)
+app/build/
+.kotlin/
