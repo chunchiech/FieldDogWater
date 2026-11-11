@@ -30,6 +30,7 @@ data class OnboardingUiState(
     val activityLevel: ActivityLevel = ActivityLevel.MODERATE,
     val estimatedGoalMl: Double = 2100.0,
     val isEditingGoal: Boolean = false,
+    val enableNotifications: Boolean = true,
     val isCompleted: Boolean = false
 ) {
     val weightInKg: Double
@@ -111,6 +112,10 @@ class OnboardingViewModel(
 
     fun toggleEditingGoal() {
         _uiState.update { it.copy(isEditingGoal = !it.isEditingGoal) }
+    }
+
+    fun onToggleNotifications(enabled: Boolean) {
+        _uiState.update { it.copy(enableNotifications = enabled) }
     }
 
     fun finishWithDefaultGoal(onSuccess: () -> Unit = {}) {

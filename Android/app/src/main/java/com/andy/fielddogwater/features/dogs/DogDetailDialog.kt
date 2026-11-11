@@ -13,11 +13,14 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -27,14 +30,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.andy.fielddogwater.R
 import com.andy.fielddogwater.domain.model.DogMood
 import com.andy.fielddogwater.domain.model.DogUnlockStatus
+import com.andy.fielddogwater.domain.model.is3DCollectible
 import com.andy.fielddogwater.ui.components.AppButton
 import com.andy.fielddogwater.ui.components.DogOutlineView
 import com.andy.fielddogwater.ui.components.DogVisualView
@@ -70,32 +76,57 @@ fun DogDetailDialog(
                 .navigationBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // 1. Large Mascot Visual Hero
-            Box(
-                modifier = Modifier
-                    .size(160.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(
-                        if (isUnlocked) AppTheme.waterLight.copy(alpha = 0.35f) else Color(0xFFF0F4F2)
-                    )
-                    .border(
-                        1.dp,
-                        if (isUnlocked) AppTheme.waterBlue.copy(alpha = 0.2f) else Color(0xFFC9DDE0),
-                        RoundedCornerShape(20.dp)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                if (isUnlocked) {
+            // 1. Artwork Stage (2D Dog or 3D Miniature Showcase matching iOS)
+            if (dog.is3DCollectible) {
+                Box(
+                    modifier = Modifier
+                        .size(236.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(
+                            Brush.radialGradient(
+                                colors = listOf(
+                                    AppTheme.riceGold.copy(alpha = 0.25f),
+                                    MaterialTheme.colorScheme.surface
+                                )
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
                     DogVisualView(
                         dog = dog,
-                        mood = DogMood.CHEERFUL,
-                        size = 140.dp
+                        mood = DogMood.EXCITED,
+                        size = 220.dp,
+                        isAnimated = false
                     )
-                } else {
-                    DogOutlineView(
-                        dog = dog,
-                        size = 110.dp
-                    )
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(196.dp)
+                        .clip(CircleShape)
+                        .background(
+                            Brush.radialGradient(
+                                colors = listOf(
+                                    AppTheme.riceGold.copy(alpha = 0.22f),
+                                    Color.Transparent
+                                )
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (isUnlocked) {
+                        DogVisualView(
+                            dog = dog,
+                            mood = DogMood.EXCITED,
+                            size = 146.dp,
+                            isAnimated = true
+                        )
+                    } else {
+                        DogOutlineView(
+                            dog = dog,
+                            size = 124.dp
+                        )
+                    }
                 }
             }
 
@@ -107,26 +138,64 @@ fun DogDetailDialog(
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = if (isUnlocked) stringResource(CatalogStrings.dogNameRes(dog.id)) else stringResource(R.string.dog_mystery_name), // localized via CatalogStrings
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
+                    text = if (isUnlocked) stringResource(CatalogStrings.dogNameRes(dog.id)) else stringResource(R.string.dog_mystery_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Black,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 RarityTagView(rarity = dog.rarity)
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
+            // Dog Description
             Text(
-                text = stringResource(R.string.dog_meta_format, stringResource(R.string.dog_breed_pastoral), stringResource(CatalogStrings.dogCoatTitleRes(dog.coatColor)), stringResource(CatalogStrings.dogEarTitleRes(dog.earType))), // localized via CatalogStrings
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = if (isUnlocked) stringResource(CatalogStrings.dogDescRes(dog.id)) else stringResource(R.string.dog_adopt_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 16.dp)
             )
 
             Spacer(modifier = Modifier.height(14.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
+            Spacer(modifier = Modifier.height(14.dp))
 
-            // 3. Away Dog Notice
+            // 3. Trait Pills: Breed, Coat, Ears
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                TraitPill(title = stringResource(R.string.dog_trait_breed), value = stringResource(R.string.dog_breed_pastoral))
+                TraitPill(title = stringResource(R.string.dog_trait_coat), value = stringResource(CatalogStrings.dogCoatTitleRes(dog.coatColor)))
+                TraitPill(title = stringResource(R.string.dog_trait_ears), value = stringResource(CatalogStrings.dogEarTitleRes(dog.earType)))
+            }
+
+            if (isUnlocked && stringResource(CatalogStrings.dogFeatureRes(dog.id)).isNotBlank()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AutoAwesome,
+                        contentDescription = null,
+                        tint = AppTheme.riceGold,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.dog_trait_features_format, stringResource(CatalogStrings.dogFeatureRes(dog.id))),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // 4. Away Dog Notice
             if (isAway) {
                 Box(
                     modifier = Modifier
@@ -152,53 +221,6 @@ fun DogDetailDialog(
                     }
                 }
                 Spacer(modifier = Modifier.height(14.dp))
-            }
-
-            // 4. Description & Details Card
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .padding(16.dp)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (isUnlocked) {
-                        Text(
-                            text = dog.description, // localized via CatalogStrings
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        if (stringResource(CatalogStrings.dogFeatureRes(dog.id)).isNotBlank()) {
-                            Text(
-                                text = stringResource(R.string.dog_features_format, stringResource(CatalogStrings.dogFeatureRes(dog.id))), // localized via CatalogStrings
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Medium,
-                                color = AppTheme.paddyGreen
-                            )
-                        }
-                    } else {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Filled.Lock,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.dog_not_adopted),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        Text(
-                            text = stringResource(R.string.dog_adopt_hint),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -275,6 +297,30 @@ fun DogDetailDialog(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun TraitPill(title: String, value: String) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+            .padding(horizontal = 14.dp, vertical = 6.dp)
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }

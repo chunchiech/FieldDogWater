@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.andy.fielddogwater.domain.model.Dog
@@ -115,11 +117,25 @@ fun DogVectorArtView(
             val s = this@Canvas.size.minDimension
             val bY = breatheDp.dp.toPx()
 
-            drawGlow(ios, s)
-            drawTail(primary, secondary, s, tailAngle)
-            drawBody(dog, primary, secondary, collar, s, bY)
-            drawHead(dog, ios, primary, secondary, s, bY * 0.6f, blink)
-            drawMoodOverlays(ios, s)
+            // Optical vertical centering: shift up by 0.03s to achieve balanced top/bottom margins
+            val opticalCenterOffsetY = -s * 0.03f
+
+            // Ear-type optical visual weight compensation: floppy/round ears sit lower/wider, so give slight boost
+            val earScale = when (dog.earType) {
+                DogEarType.FLOPPY -> 1.05f
+                DogEarType.SEMI_PRICK, DogEarType.ROUND -> 1.02f
+                DogEarType.PRICK -> 1.0f
+            }
+
+            translate(left = 0f, top = opticalCenterOffsetY) {
+                scale(scale = earScale, pivot = Offset(s * 0.5f, s * 0.5f)) {
+                    drawGlow(ios, s)
+                    drawTail(primary, secondary, s, tailAngle)
+                    drawBody(dog, primary, secondary, collar, s, bY)
+                    drawHead(dog, ios, primary, secondary, s, bY * 0.6f, blink)
+                    drawMoodOverlays(ios, s)
+                }
+            }
         }
     }
 }

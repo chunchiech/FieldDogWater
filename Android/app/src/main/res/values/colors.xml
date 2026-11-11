@@ -7,7 +7,7 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <!-- Launcher icon: background layer of the adaptive icon, sampled from the
+    <!-- Launcher icon: background layer fallback color, sampled from the
          official FieldDogWater AppIcon artwork (iOS AppIcon-1024.png). -->
-    <color name="ic_launcher_background">#FFCBAF7A</color>
+    <color name="ic_launcher_background">#FFFBE2C3</color>
 </resources>

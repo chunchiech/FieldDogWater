@@ -1,0 +1,3 @@
+# Pluggable companion dog voice assets directory.
+# Place authorized commercial audio files (.m4a, .ogg, .aac, .mp3, .wav) here named by line ID (e.g., by_greeting_01.m4a).
+# When files are absent or unplayable, the system safely falls back to Android native TextToSpeech.

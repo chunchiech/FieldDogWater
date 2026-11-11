@@ -28,6 +28,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.andy.fielddogwater.R
 import com.andy.fielddogwater.domain.model.Dog
+import com.andy.fielddogwater.domain.model.DogMood
+import com.andy.fielddogwater.ui.components.DogVisualView
 import com.andy.fielddogwater.ui.i18n.CatalogStrings
 
 @Composable
@@ -45,12 +47,16 @@ fun EncounterAdoptDialog(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(Color(android.graphics.Color.parseColor(dog.coatColor.hexColor))),
+                        .size(54.dp)
+                        .clip(CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = stringResource(CatalogStrings.dogNameRes(dog.id)), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) // localized via CatalogStrings
+                    DogVisualView(
+                        dog = dog,
+                        mood = DogMood.EXCITED,
+                        size = 54.dp,
+                        isAnimated = false
+                    )
                 }
 
                 Column {

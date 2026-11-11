@@ -34,6 +34,8 @@ import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -164,7 +166,22 @@ fun PremiumScreen(
     if (showUnlockRulesDialog) {
         AlertDialog(
             onDismissRequest = { showUnlockRulesDialog = false },
-            title = { Text(text = stringResource(R.string.premium_dialog_unlock_rules_title), fontWeight = FontWeight.Bold) },
+            title = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_apple_dog_companion),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.premium_dialog_unlock_rules_title).replace("🐕 ", "").replace("🐕", ""),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -238,14 +255,14 @@ fun PremiumScreen(
                         painter = painterResource(id = R.drawable.dog_hero_happy),
                         contentDescription = stringResource(R.string.premium_hero_content_desc),
                         modifier = Modifier
-                            .size(92.dp)
+                            .size(96.dp)
                             .clip(RoundedCornerShape(22.dp))
                     )
                 } else {
                     DogVisualView(
                         dog = DogCatalog.littleWhiteDog,
                         mood = DogMood.FULLY_HYDRATED,
-                        size = 92.dp
+                        size = 96.dp
                     )
                 }
                 PremiumBadge(modifier = Modifier.padding(2.dp))
@@ -322,10 +339,10 @@ fun PremiumScreen(
 
         // Two-Choice Pricing Cards
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // Plan 1: Lifetime PRO
+            // Plan 1: Lifetime PRO (🐕 Scheme A: One-time purchase)
             PricingCard(
                 isSelected = selectedPlan == SelectedPlan.LIFETIME,
-                iconEmoji = "🐕",
+                iconRes = R.drawable.ic_apple_dog_companion,
                 title = stringResource(R.string.premium_plan_lifetime_title),
                 subtitle = stringResource(R.string.premium_plan_lifetime_subtitle),
                 badge = if (state.isLifetime) stringResource(R.string.premium_plan_lifetime_badge_owned) else stringResource(R.string.premium_plan_lifetime_badge),
@@ -333,8 +350,7 @@ fun PremiumScreen(
                 else stringResource(R.string.premium_price_lifetime_fallback),
                 bullets = listOf(
                     stringResource(R.string.premium_plan_lifetime_bullet1),
-                    stringResource(R.string.premium_plan_lifetime_bullet2),
-                    stringResource(R.string.premium_plan_lifetime_bullet3)
+                    stringResource(R.string.premium_plan_lifetime_bullet2)
                 ),
                 onClick = { selectedPlan = SelectedPlan.LIFETIME }
             )
@@ -355,18 +371,17 @@ fun PremiumScreen(
                 HorizontalDivider(modifier = Modifier.weight(1f))
             }
 
-            // Plan 2: Annual PRO
+            // Plan 2: Annual PRO (🌾 Scheme B: Auto-Renewable Subscription)
             PricingCard(
                 isSelected = selectedPlan == SelectedPlan.ANNUAL,
-                iconEmoji = "🌾",
+                iconRes = R.drawable.ic_apple_rice_plant,
                 title = stringResource(R.string.premium_plan_annual_title),
                 subtitle = stringResource(R.string.premium_plan_annual_subtitle),
                 badge = if (state.isAnnual) stringResource(R.string.premium_plan_annual_badge_current) else stringResource(R.string.premium_plan_annual_badge_trial),
                 displayPrice = if (state.annualPrice.isNotBlank()) state.annualPrice else stringResource(R.string.premium_price_annual_fallback),
                 bullets = listOf(
                     stringResource(R.string.premium_plan_annual_bullet1),
-                    stringResource(R.string.premium_plan_annual_bullet2),
-                    stringResource(R.string.premium_plan_annual_bullet3)
+                    stringResource(R.string.premium_plan_annual_bullet2)
                 ),
                 onClick = { selectedPlan = SelectedPlan.ANNUAL }
             )
@@ -470,12 +485,23 @@ fun PremiumScreen(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             TextButton(onClick = { showUnlockRulesDialog = true }) {
-                Text(
-                    text = stringResource(R.string.premium_view_unlock_rules),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = AppTheme.paddyGreen
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Pets,
+                        contentDescription = null,
+                        tint = AppTheme.paddyGreen,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.premium_view_unlock_rules).replace("🐾 ", "").replace("🐾", ""),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = AppTheme.paddyGreen
+                    )
+                }
             }
 
             Row(
@@ -526,17 +552,14 @@ private fun FeatureRow(
         verticalAlignment = Alignment.Top
     ) {
         Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(AppTheme.paddyGreen.copy(alpha = 0.12f)),
+            modifier = Modifier.width(24.dp),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = AppTheme.paddyGreen,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
 
@@ -559,7 +582,7 @@ private fun FeatureRow(
 @Composable
 private fun PricingCard(
     isSelected: Boolean,
-    iconEmoji: String,
+    @androidx.annotation.DrawableRes iconRes: Int,
     title: String,
     subtitle: String,
     badge: String,
@@ -567,34 +590,48 @@ private fun PricingCard(
     bullets: List<String>,
     onClick: () -> Unit
 ) {
-    GlassCard(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick)
             .then(
-                if (isSelected) Modifier.border(2.dp, AppTheme.paddyGreen, RoundedCornerShape(20.dp))
-                else Modifier
+                if (isSelected) Modifier.border(2.dp, AppTheme.paddyGreen, RoundedCornerShape(18.dp))
+                else Modifier.border(1.dp, Color.Transparent, RoundedCornerShape(18.dp))
             ),
-        cornerRadius = 20.dp
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Image(
+                    painter = painterResource(id = iconRes),
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp)
+                )
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Text(text = iconEmoji, fontSize = 24.sp)
-                    Column {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Black,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Black,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    if (subtitle.isNotBlank()) {
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.labelSmall,
@@ -604,26 +641,49 @@ private fun PricingCard(
                     }
                 }
 
+                if (badge.isNotBlank()) {
+                    Text(
+                        text = badge,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = AppTheme.paddyGreen,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(AppTheme.freshSprout.copy(alpha = 0.2f))
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.weight(1f))
+
                 Text(
-                    text = badge,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = AppTheme.paddyGreen,
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(AppTheme.freshSprout.copy(alpha = 0.2f))
-                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                    text = displayPrice,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Black,
+                    color = if (isSelected) AppTheme.paddyGreen else MaterialTheme.colorScheme.onSurface
                 )
+
+                if (isSelected) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = AppTheme.paddyGreen,
+                        modifier = Modifier.size(20.dp)
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(20.dp)
+                            .border(
+                                width = 1.5.dp,
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                                shape = CircleShape
+                            )
+                    )
+                }
             }
 
-            Text(
-                text = displayPrice,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Black,
-                color = if (isSelected) AppTheme.paddyGreen else MaterialTheme.colorScheme.onSurface
-            )
-
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 bullets.forEach { bullet ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -631,15 +691,16 @@ private fun PricingCard(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(5.dp)
+                                .size(4.dp)
                                 .clip(CircleShape)
                                 .background(
-                                    if (isSelected) AppTheme.paddyGreen else MaterialTheme.colorScheme.outline
+                                    if (isSelected) AppTheme.paddyGreen
+                                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                                 )
                         )
                         Text(
                             text = bullet,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

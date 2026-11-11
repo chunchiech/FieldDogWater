@@ -179,7 +179,12 @@ class FieldAwayReturnIntegrationTest {
         dogRepository.unlockDog(DogCatalog.defaultYellowDog.id)
         dogRepository.unlockDog(DogCatalog.littleBlackDog.id)
 
-        val day10 = LocalDate.of(2026, 10, 11)
+        // Anchor dates relative to LocalDate.now() so HomeViewModel.init check stays within the same 10-day window
+        val today = LocalDate.now()
+        val pastGoalDate = today.minusDays(12)
+        userProfileRepository.recordGoalCounted(pastGoalDate.toString(), null)
+
+        val day10 = today.minusDays(2)
         checkFieldAwayUseCase(day10)
         assertEquals(1, dogRepository.getAwayDogIdsSync().size)
 

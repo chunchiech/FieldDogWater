@@ -115,6 +115,8 @@ object DogCatalog {
     // 105 隻一般田園犬
     val ruralDogs: List<Dog> = generateRuralDogs()
 
+    val rewardDogs: List<Dog> get() = ruralDogs
+
     // 完整名錄：105 隻一般田園犬 + 1 隻特殊柯基 = 106 隻
     val allDogs: List<Dog> = ruralDogs + specialCollectionDogs
 

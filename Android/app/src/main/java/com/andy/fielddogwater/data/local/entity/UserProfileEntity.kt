@@ -16,7 +16,19 @@ data class UserProfileEntity(
     val pendingEncounterDogId: String? = null,
     val lastDogPenaltyDate: String? = null,
     val penaltyWindowsApplied: Int = 0,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val selectedFieldId: String = "field_morning_paddy",
+    val currentStreak: Int = 0,
+    val longestStreak: Int = 0,
+    val lastHydrationDate: Long? = null,
+    val notificationsEnabled: Boolean = true,
+    val volumeUnit: String = "ml",
+    val weightUnit: String = "kg",
+    val biologicalSex: String? = null,
+    val totalGoalDays: Int = 0,
+    val dogUnlockProgress: Int = 0,
+    val countedGoalDatesJson: String = "[]",
+    val retroactiveDatesJson: String = "[]"
 ) {
     companion object {
         const val DEFAULT_PROFILE_ID = "default_user_profile"

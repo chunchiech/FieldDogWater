@@ -12,5 +12,8 @@ data class WaterRecordEntity(
     val timestamp: Long = System.currentTimeMillis(),
     val drinkTypeId: String = "water",
     val hydrationAmountMl: Double = amountMl,
-    val note: String? = null
+    val note: String? = null,
+    val drinkName: String? = null,
+    val drinkIcon: String? = null,
+    val hydrationFactor: Double = 1.0
 )

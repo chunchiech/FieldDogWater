@@ -46,8 +46,11 @@
     <string name="dog_away_cannot_select">🌾 田野漫步中，暫無法設為同行</string>
     <string name="dog_away_status">🌾 田野中</string>
     <string name="dog_breed_pastoral">田園犬</string>
+    <string name="dog_default_companion">田園犬</string>
+    <string name="unit_streak_days_format">%1$d 天</string>
     <string name="dog_companion_label_format">同行夥伴: %1$s</string>
     <string name="dog_current_companion_badge">🌟 目前同行夥伴</string>
+    <string name="dog_current_partner">當前同行夥伴</string>
     <string name="dog_desc_dog_autumn_dew">草葉凝露時清晨散步</string>
     <string name="dog_desc_dog_autumn_grain">在熟透的麥浪中奔跑</string>
     <string name="dog_desc_dog_bamboo_spirit">隱居青翠竹林的靈巧小狗</string>
@@ -405,7 +408,7 @@
     <string name="hydration_medical_disclaimer">此飲水目標估算僅供日常健康與習慣養成參考，不構成任何醫療診斷建議。若有特殊生理狀況或臨床醫囑，請遵循專業醫療人員指示。</string>
     <string name="main_tab_dogs">狗狗</string>
     <string name="main_tab_field">田野</string>
-    <string name="main_tab_settings">設定</string>
+    <string name="main_tab_settings">我的</string>
     <string name="main_tab_statistics">統計</string>
     <string name="main_tab_today">今日</string>
     <string name="onb_activity_factor">%1$d ml/kg</string>
@@ -502,14 +505,33 @@
     <string name="settings_apply_goal">套用目標</string>
     <string name="settings_apply_suggested_message">依據您的體重 (%1$d kg) 與活動強度 (%2$s)，建議每日飲水目標為 %3$d ml。是否直接套用？</string>
     <string name="settings_apply_suggested_title">套用建議目標？</string>
+    <string name="settings_custom_drinks_title">自訂專屬飲品</string>
+    <string name="settings_custom_drinks_subtitle">調配專屬含水率與飲品項目</string>
     <string name="settings_daily_goal_label">每日目標</string>
     <string name="settings_decrease_50ml">減少 50ml</string>
     <string name="settings_dog_catalog">田園狗狗圖鑑</string>
     <string name="settings_hydration_history">飲水歷史紀錄</string>
     <string name="settings_increase_50ml">增加 50ml</string>
     <string name="settings_privacy_policy">隱私權政策 (Privacy Policy)</string>
+    <string name="settings_privacy_options">隱私權設定 (Privacy Options)</string>
+    <string name="settings_privacy_options_desc">管理廣告與隱私同意設定</string>
     <string name="settings_pro_unlocked">田園犬 PRO (已解鎖)</string>
     <string name="settings_pro_unlocked_desc">已解鎖全部田園犬夥伴與四季自然風光</string>
+    <string name="btn_retroactive_add">+ 補登紀錄</string>
+    <string name="retroactive_sheet_title">補記飲水紀錄</string>
+    <string name="cooldown_hydration_cooling_down">喝水額度冷卻中 (%1$s)</string>
+    <string name="cooldown_watch_ad_btn">看廣告，額外新增一筆</string>
+    <string name="cooldown_watch_ad_desc">完整觀看廣告即可解鎖 1 次喝水紀錄 · 15 分鐘冷卻倒數不受影響</string>
+    <string name="cooldown_ad_loading">廣告載入中，請稍候⋯</string>
+    <string name="cooldown_ad_consent_needed">隱私同意尚未完成，點擊設定</string>
+    <string name="cooldown_ad_retry">廣告載入失敗 · 點擊重試</string>
+    <string name="cooldown_bonus_ready">額外額度已就緒：可新增 1 筆</string>
+    <string name="cooldown_bonus_desc">冷卻時間持續倒數中 · 成功儲存紀錄後扣除額外額度</string>
+    <string name="cooldown_bonus_used">本週期額外額度已使用完畢 · 倒數結束即可再次新增，或升級 PRO 享無限次喝水</string>
+    <string name="cooldown_locked_label">冷卻中</string>
+    <string name="cooldown_retroactive_ad_desc">觀看簡短獎勵廣告，即可立即解鎖 1 筆喝水額度。</string>
+    <string name="cooldown_retroactive_bonus_ready">廣告獎勵生效中：已解鎖 1 筆喝水額度（冷卻繼續倒數）</string>
+    <string name="cooldown_retroactive_bonus_used">本冷卻週期廣告額度已使用完畢。請等待倒數結束或升級 PRO。</string>
     <string name="settings_pro_upgrade">升級至 田園犬 PRO</string>
     <string name="settings_pro_upgrade_desc">解鎖所有田園夥伴、四季場景與進階統計</string>
     <string name="settings_recalculate_goal">重新計算建議目標</string>
@@ -552,7 +574,7 @@
     <string name="stats_field_vitality_format">🌱 田野活力 +%1$d%%</string>
     <string name="stats_goal_completion_label">目標達成率</string>
     <string name="stats_highest_day_label">單日最高</string>
-    <string name="stats_history_link">飲水歷史記錄</string>
+    <string name="stats_history_link">歷史紀錄</string>
     <string name="stats_hydration_trend_title">飲水趨勢分析</string>
     <string name="stats_legend_goal_days">已達標日</string>
     <string name="stats_legend_hydration_logs">補水紀錄</string>
@@ -574,4 +596,260 @@
     <string name="theme_tea">茶園</string>
     <string name="theme_terrace">梯田</string>
     <string name="theme_wheat">麥浪</string>
+
+    <!-- Calendar & Day Detail & Record Edit (Phase 3-3) -->
+    <string name="calendar_legend_achieved">達標</string>
+    <string name="calendar_legend_drank">已喝水</string>
+    <string name="calendar_summary_completed_days">達標天數</string>
+    <string name="calendar_summary_total_intake">本月水分</string>
+    <string name="calendar_next_month">下個月</string>
+    <string name="calendar_prev_month">上個月</string>
+    <string name="day_detail_effective_hydration">有效水分攝取</string>
+    <string name="day_detail_no_records">這天還沒有任何飲水紀錄喔</string>
+    <string name="day_detail_raw_total_format">實際總量: %1$d ml</string>
+    <string name="day_detail_records_count_format">共 %1$d 筆紀錄</string>
+    <string name="day_detail_records_title">當日飲水紀錄</string>
+    <string name="day_prev">前一天</string>
+    <string name="day_next">後一天</string>
+    <string name="record_amount_label">飲水量 (ml)</string>
+    <string name="record_delete_button">刪除此紀錄</string>
+    <string name="record_delete_confirm">確定要刪除此筆紀錄嗎？</string>
+    <string name="record_drink_type">飲品種類</string>
+    <string name="record_edit_title">編輯飲水紀錄</string>
+    <string name="record_hydration_effective_format">有效水分: %1$d ml</string>
+    <string name="record_note_label">備註（選填）</string>
+    <string name="record_note_placeholder">例如：晨起溫水、運動後補充</string>
+    <string name="record_time_label">記錄時間</string>
+    <string name="date_status_future">未來日期</string>
+    <string name="status_goal_achieved">達成目標</string>
+    <string name="btn_save">儲存</string>
+    <string name="btn_cancel">取消</string>
+    <string name="dialog_confirm_delete_title">刪除紀錄</string>
+
+    <!-- Settings & Units & Parity (Phase 3-4) -->
+    <string name="unit_ml_name">毫升 (ml)</string>
+    <string name="unit_floz_name">液體盎司 (fl oz)</string>
+    <string name="unit_kg_name">公斤 (kg)</string>
+    <string name="unit_lbs_name">磅 (lbs)</string>
+    <string name="settings_volume_unit">飲水量單位</string>
+    <string name="settings_weight_unit">體重單位</string>
+    <string name="settings_weight_label">體重</string>
+    <string name="settings_calculator_button">進階目標計算器</string>
+    <string name="settings_recalculate_alert_title">重新計算建議目標</string>
+    <string name="settings_recalculate_alert_message">依據您的體重與活動強度，建議每日飲水目標為 %1$s。是否直接套用此目標？</string>
+    <string name="settings_reset_data_button">清除所有本機資料</string>
+    <string name="settings_reset_data_confirm_title">確定清除所有本機資料？</string>
+    <string name="settings_reset_data_confirm_message">此操作無法復原。儲存於此裝置的所有飲水紀錄、連續天數、自訂飲品與成就進度將會被重置。</string>
+    <string name="settings_reset_data_footer">清除資料將會重置此裝置上的所有飲水紀錄、自訂飲品與進度。您的 Google Play PRO 購買權限不會受到影響。</string>
+    <string name="paywall_restore_button">恢復購買</string>
+    <string name="paywall_restore_success">PRO 權限已成功恢復！</string>
+    <string name="paywall_restore_none">未找到有效的購買或訂閱紀錄。</string>
+    <string name="paywall_restore_error">Google Play 服務連線失敗，請稍後再試。</string>
+    <string name="settings_manage_subscription">管理訂閱方案</string>
+    <string name="settings_history_link">飲水歷史紀錄</string>
+    <string name="settings_stats_link">歷史飲水統計</string>
+    <string name="settings_challenges_link">田園挑戰</string>
+    <string name="settings_achievements_link">成就紀錄</string>
+    <string name="settings_custom_drinks_link">自訂飲品</string>
+    <string name="calculator_nav_title">飲水目標計算器</string>
+    <string name="calculator_apply_button">套用為每日目標</string>
+    <string name="calculator_weight_label">體重</string>
+    <string name="calculator_activity_label">日常活動強度</string>
+    <string name="calculator_estimated_result">建議每日飲水量</string>
+    <string name="calculator_recommended_goal">建議飲水量</string>
+    <string name="calculator_custom_toggle">手動微調目標</string>
+    <string name="calculator_disclaimer">※ 本計算結果僅為日常飲水習慣養成與健康參考之估算值，非醫療建議。個人水分需求受運動量、環境氣候、飲食習慣及健康狀況等因素影響。如有特殊健康狀況或醫療限制，請諮詢專業醫療人員。</string>
+    <string name="privacy_policy_nav_title">隱私權政策</string>
+    <string name="privacy_policy_title">隱私權政策</string>
+    <string name="privacy_policy_last_updated">最後更新：2026 年 8 月 · 田園犬喝水</string>
+    <string name="privacy_section_overview_title">總覽與產品定位</string>
+    <string name="privacy_section_overview_body">「田園犬喝水」是一款專注於日常飲水習慣養成與健康陪伴的 App。本應用程式非醫療器材，不提供醫療診斷或治療建議，亦無法取代專業醫療諮詢。所有飲水目標與數據計算皆為日常健康習慣養成之參考估算值。</string>
+    <string name="privacy_section_storage_title">本機資料儲存與無後端架構</string>
+    <string name="privacy_section_storage_body">您的所有個人飲水數據（包括飲水紀錄、時間戳記、自訂飲品配方、所選狗狗、田野、連續天數、成就以及選填的體重/活動量）皆透過 Room Database 嚴格儲存於您的本機裝置中。我們不架設任何後端伺服器，亦無須註冊帳號或登入。</string>
+    <string name="privacy_section_notifications_title">本機推播提醒</string>
+    <string name="privacy_section_notifications_body">飲水提醒皆由 Android AlarmManager/NotificationManager 於本機端排程發送，無須經過任何遠端推播伺服器。您可隨時於設定中自訂提醒時段或完全關閉提醒。</string>
+    <string name="privacy_section_storekit_title">Google Play 應用程式內購與訂閱</string>
+    <string name="privacy_section_storekit_body">所有田園犬 PRO 購買項目（年費訂閱、終身買斷）皆透過 Google Play Billing 安全處理。我們絕不會接收、處理或儲存您的支付資訊、信用卡號或 Google 帳號密碼。自動續訂項目可隨時於 Google Play 商店帳號設定中管理與取消。</string>
+    <string name="privacy_section_tracking_title">零追蹤與無第三方 SDK</string>
+    <string name="privacy_section_tracking_body">田園犬喝水絕不包含任何第三方追蹤程式庫、廣告 SDK 或分析追蹤器。我們絕不跨應用程式或跨網站追蹤您的行為，亦絕不販售您的個人資料。</string>
+    <string name="privacy_section_deletion_title">資料保留與刪除權利</string>
+    <string name="privacy_section_deletion_body">您對自己的資料擁有完整主控權。您可隨時在 App 設定中使用「清除所有本機資料」按鈕重置所有紀錄與進度。直接解除安裝 App 亦會從您的裝置中清除所有本機儲存資料。</string>
+    <string name="privacy_section_contact_title">聯絡我們</string>
+    <string name="privacy_section_contact_body">若您對本隱私權政策有任何疑問，歡迎聯絡開發團隊：chunchiech@gmail.com（網站：https://chunchiech.github.io/FieldDogWater-Support/）</string>
+
+    <!-- Reminders & Notifications -->
+    <string name="reminder_section_title">喝水提醒設定</string>
+    <string name="reminder_enable_label">開啟提醒</string>
+    <string name="reminder_start_label">開始時間</string>
+    <string name="reminder_end_label">結束時間</string>
+    <string name="reminder_interval_label">提醒間隔</string>
+    <string name="reminder_interval_30m">每 30 分鐘</string>
+    <string name="reminder_interval_1h">每 1 小時</string>
+    <string name="reminder_interval_2h">每 2 小時</string>
+    <string name="reminder_interval_3h">每 3 小時</string>
+    <string name="reminder_interval_4h">每 4 小時</string>
+    <string name="reminder_next_title">下一次提醒</string>
+    <string name="reminder_quiet_hours_label">勿擾時段</string>
+    <string name="reminder_quiet_start_label">勿擾開始</string>
+    <string name="reminder_quiet_end_label">勿擾結束</string>
+    <string name="reminder_recommended_amount_label">每次建議飲水量</string>
+    <string name="reminder_status_disabled">提醒已關閉</string>
+    <string name="reminder_status_unauthorized">未取得通知權限</string>
+    <string name="reminder_status_none">今日提醒已結束</string>
+    <string name="reminder_today_at">今天 %1$s</string>
+    <string name="reminder_tomorrow_at">明天 %1$s</string>
+    <string name="notification_channel_name">喝水提醒</string>
+    <string name="notification_channel_desc">定時提醒補充水分與關心田園夥伴</string>
+
+    <!-- Home Screen Additional -->
+    <string name="home_next_reminder_label">下次提醒</string>
+    <string name="home_next_companion_title">🐕 下一位田園夥伴</string>
+    <string name="home_next_companion_text_only">下一位田園夥伴</string>
+    <string name="achievement_reward_dog_adopted">已獲得一位田園夥伴</string>
+    <string name="home_next_companion_progress">已達標 %1$d / 3 天</string>
+    <string name="home_next_companion_subtitle_zero">達成今日目標，開始解鎖新的狗狗！</string>
+    <string name="home_next_companion_subtitle">再達標 %1$d 天，就能遇見新的狗狗！</string>
+    <string name="home_today_activity">今日動態</string>
+    <string name="home_today_records_count">%1$d 筆紀錄</string>
+    <string name="home_no_records_today">今天還沒有喝水紀錄，開始喝一杯吧！</string>
+    <string name="home_share_goal_button">分享今日成果 💧</string>
+    <string name="home_share_text">我今天在《田野狗狗喝水》達成了 %1$d ml 飲水目標！快來照顧你的田園夥伴吧 🐾🌾</string>
+
+    <!-- Onboarding Additional -->
+    <string name="onboarding_notifications_title">開啟狗狗提醒</string>
+    <string name="onboarding_notifications_subtitle">讓小狗在需要補水時輕輕提醒你。</string>
+    <string name="onboarding_notifications_settings_hint">提醒時間與頻率可隨時在「設定」中自訂。</string>
+    <!-- Dog Tap Feedback -->
+    <string name="dog_feedback_tail_wag">%1$s 開心地搖了搖尾巴！</string>
+    <string name="dog_feedback_field_growing">田野又長大一點了 🌱</string>
+    <string name="dog_feedback_great_job">汪！今天喝得很好！🐾</string>
+
+    <!-- Trait and Detail Strings -->
+    <string name="dog_trait_breed">品種</string>
+    <string name="dog_trait_coat">毛色</string>
+    <string name="dog_trait_ears">耳型</string>
+    <string name="dog_trait_features_format">特徵：%1$s</string>
+
+    <!-- Quick Navigation -->
+    <string name="challenges_nav_title">挑戰</string>
+    <string name="achievements_nav_title">成就</string>
+
+    <!-- History & Records -->
+    <string name="record_time_only_label">時間</string>
+    <string name="record_hydration_factor_format">含水率 %1$d%%</string>
+    <string name="retroactive_date_label">補登日期</string>
+    <string name="btn_save_retroactive">儲存補登</string>
+
+    <!-- Challenges & Achievements Screens -->
+    <string name="challenges_screen_title">🚩 飲水挑戰</string>
+    <string name="challenges_screen_subtitle">田野生活習慣養成</string>
+    <string name="challenges_screen_intro">挑戰自我，收獲健康習慣與專屬小狗夥伴！</string>
+    <string name="challenge_duration_format">%1$d 天 · %2$s</string>
+    <string name="challenge_progress_format">%1$d / %2$d 天</string>
+    <string name="challenge_reward_dog_tag">完成送專屬狗狗</string>
+    <string name="challenge_status_locked">未解鎖</string>
+    <string name="challenge_status_in_progress">進行中</string>
+    <string name="challenge_status_completed">挑戰成功</string>
+    <string name="achievements_screen_title">🏆 成就</string>
+    <string name="achievements_screen_subtitle">🏆 田園犬成就</string>
+    <string name="achievements_screen_progress_format">已完成 %1$d / %2$d</string>
+    <string name="achievements_section_pastoral">田園犬專屬成就 (獎勵收留狗狗)</string>
+    <string name="achievements_section_legacy">榮譽里程碑成就</string>
+    <string name="achievement_reward_dog_hint">達成解鎖一位田園夥伴</string>
+    <string name="achievement_status_completed">已達成</string>
+    <string name="achievement_status_in_progress">進行中</string>
+
+    <!-- Quick Add Sheet -->
+    <string name="quick_add_title">快速記錄飲水</string>
+    <string name="quick_add_confirm">確認新增</string>
+    <string name="quick_add_custom_drink_action">自訂飲品</string>
+    <string name="quick_add_custom_tag">(自訂)</string>
+
+    <!-- Custom Drink Editor -->
+    <string name="custom_drink_editor_title">新增自訂飲品</string>
+    <string name="custom_drink_name_label">飲品名稱</string>
+    <string name="custom_drink_name_placeholder">例如：四季春金萱、燕麥拿鐵</string>
+    <string name="custom_drink_category_label">飲品分類</string>
+    <string name="custom_drink_icon_label">選擇圖示</string>
+    <string name="custom_drink_factor_label">補水吸收係數</string>
+    <string name="custom_drink_factor_desc">水分係數代表喝下該飲品時，身體實際吸收為水分的比率（例如 0.90 代表喝 500ml 相當於補充 450ml 水分）。</string>
+    <string name="custom_drink_cat_tea">茶飲</string>
+    <string name="custom_drink_cat_coffee">咖啡</string>
+    <string name="custom_drink_cat_juice">果蔬汁</string>
+    <string name="custom_drink_cat_herbal">草本花茶</string>
+    <string name="custom_drink_cat_sparkling">氣泡飲</string>
+    <string name="custom_drink_cat_specialty">自訂特調</string>
+    <string name="custom_drink_empty_list">尚未建立自訂飲品</string>
+    <string name="custom_drink_empty_cat">此分類無飲品</string>
+
+    <!-- Achievement Next Hints -->
+    <string name="ach_hint_first_goal">完成今日飲水目標即可解鎖『飲水新手』！</string>
+    <string name="ach_hint_goal_7">再達標 %1$d 天完成『飲水 7 日』</string>
+    <string name="ach_hint_streak_3">再連續達標 %1$d 天完成『連續 3 天』</string>
+    <string name="ach_hint_streak_7">再連續達標 %1$d 天完成『連續 7 天』</string>
+    <string name="ach_hint_goal_30">再達標 %1$d 天完成『飲水 30 日』</string>
+    <string name="ach_hint_drinks_100">再喝水完成『喝水 100 次』</string>
+    <string name="ach_hint_collect_5">再收留夥伴完成『田園夥伴』</string>
+    <string name="ach_hint_collect_10">再收留夥伴完成『田園犬收藏家』</string>
+
+    <!-- Reminders Dynamic -->
+    <string name="reminder_morning_title">%1$s在稻田邊等你！</string>
+    <string name="reminder_morning_body">早安！喝杯水 (%1$d ml) 開啟元氣滿滿的一天！☀️💧</string>
+    <string name="reminder_noon_title">%1$s端來了新鮮的水盆！</string>
+    <string name="reminder_noon_body">中午補充水分的時間到了！喝 %1$d ml 提振精神吧 🐾</string>
+    <string name="reminder_afternoon_title">%1$s開心地搖尾巴！</string>
+    <string name="reminder_afternoon_body">午後補水時光！補充 %1$d ml 保持活力充沛 ✨</string>
+    <string name="reminder_evening_title">%1$s歡迎你從田野回到家！</string>
+    <string name="reminder_evening_body">傍晚時分，喝口水 (%1$d ml) 滋潤身心 🌅</string>
+    <string name="reminder_night_title">%1$s準備蜷縮睡覺了...</string>
+    <string name="reminder_night_body">睡前適量補水 (%1$d ml)，祝你有個香甜的好夢 🌙💤</string>
+
+    <!-- Dog Voice Interaction Phase 1 -->
+    <string name="voice_dog_tap_1">汪！今天也要記得多喝水喔！</string>
+    <string name="voice_dog_tap_2">搖尾巴！我在稻田邊一直陪著你呢！</string>
+    <string name="voice_dog_tap_3">摸摸頭真舒服～咕嚕咕嚕，你今天喝水了嗎？</string>
+    <string name="voice_dog_tap_4">汪汪！稻苗在長大，我們也要補充水分喔！</string>
+
+    <string name="voice_water_recorded_1">太棒了！身體又補充了滿滿的活力！</string>
+    <string name="voice_water_recorded_2">咕嚕咕嚕～稻田被雨露滋潤，你的身體也在發光喔！</string>
+    <string name="voice_water_recorded_3">水份補充完畢！你的健康有我守護！</string>
+    <string name="voice_water_recorded_4">好喝好喝！一步一步朝今天的目標前進囉！</string>
+
+    <string name="voice_water_goal_completed_1">汪汪汪！今天的飲水目標達成啦！你超級厲害！</string>
+    <string name="voice_water_goal_completed_2">慶祝慶祝！稻田金黃燦爛，今天的你元氣滿分！</string>
+    <string name="voice_water_goal_completed_3">哇！滿分達標！今晚做個好夢，明天繼續一起加油！</string>
+    <string name="voice_water_goal_completed_4">太神啦！今日水分滿載，田園夥伴為你歡呼！</string>
+
+    <string name="voice_dog_unlocked_1">汪！歡迎新夥伴來到田野！一起開心地奔跑吧！</string>
+    <string name="voice_dog_unlocked_2">新狗狗加入我們囉！稻田變得更加熱鬧了！</string>
+    <string name="voice_dog_unlocked_3">你好呀！我是你的新朋友，以後一起喝水打卡吧！</string>
+
+    <string name="voice_water_reminder_1">汪汪！休息一下，喝口水滋潤喉嚨吧！</string>
+    <string name="voice_water_reminder_2">田野微風吹來～提醒你該喝杯水補充水分囉！</string>
+    <string name="voice_water_reminder_3">夥伴！水盆端來啦，快來喝一口清涼的水吧！</string>
+
+    <string name="voice_quick_add_success_1">喝得好快呀！一口氣活力滿滿！</string>
+    <string name="voice_quick_add_success_2">快速補水成功！咕嚕咕嚕真痛快！</string>
+    <string name="voice_quick_add_success_3">乾杯！又喝了一大口好水！</string>
+
+    <string name="voice_encouragement_1">慢慢喝，不著急，陪伴你每一天的健康！</string>
+    <string name="voice_encouragement_2">稻浪隨風搖擺，我也會一直陪在你身邊喔！</string>
+    <string name="voice_encouragement_3">健康就像田裡的稻米，每天一點點累積就會豐收！</string>
+    <string name="voice_encouragement_4">只要看見你健康快樂，我就開心得想轉圈圈！</string>
+
+    <!-- Dog Voice Settings UI -->
+    <string name="settings_section_voice_title">狗狗語音陪伴</string>
+    <string name="settings_section_voice_subtitle">田園犬原生語音即時互動設定</string>
+    <string name="settings_voice_switch_title">開啟狗狗語音</string>
+    <string name="settings_voice_switch_desc">在點擊狗狗與記錄飲水時播放語音陪伴</string>
+    <string name="settings_voice_volume_title">語音音量</string>
+    <string name="settings_voice_speed_title">語音速度</string>
+    <string name="settings_voice_engine_title">語音引擎狀態</string>
+    <string name="settings_voice_engine_ready">語音引擎已就緒</string>
+    <string name="settings_voice_engine_missing_data">裝置尚未下載該語言語音套件</string>
+    <string name="settings_voice_engine_not_supported">裝置語音引擎不支援此語言</string>
+    <string name="settings_voice_engine_initializing">語音引擎初始化中...</string>
+    <string name="settings_voice_engine_error">語音引擎暫時無法使用</string>
+    <string name="settings_voice_test_button">測試狗狗語音</string>
+    <string name="settings_voice_test_speaking">播放中...</string>
 </resources>

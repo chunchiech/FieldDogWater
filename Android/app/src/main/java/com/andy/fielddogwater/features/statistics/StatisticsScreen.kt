@@ -5,8 +5,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
@@ -56,6 +60,8 @@ fun StatisticsScreen(
     viewModel: StatisticsViewModel,
     onNavigateToHistory: () -> Unit = {},
     onNavigateToPremium: () -> Unit = {},
+    onNavigateToAchievements: () -> Unit = {},
+    onNavigateToChallenges: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -109,7 +115,11 @@ fun StatisticsScreen(
         )
 
         // 4. Quick Nav Hub
-        QuickNavHub(onNavigateToHistory = onNavigateToHistory)
+        QuickNavHub(
+            onNavigateToHistory = onNavigateToHistory,
+            onNavigateToAchievements = onNavigateToAchievements,
+            onNavigateToChallenges = onNavigateToChallenges
+        )
 
         // 5. Key Metrics Grid
         KeyMetricsGrid(state = state)
@@ -215,7 +225,7 @@ private fun PastoralSummaryBanner(
             DogVisualView(
                 dog = state.currentDog,
                 mood = state.currentDogMood,
-                size = 68.dp
+                size = 80.dp
             )
 
             Column(
@@ -316,36 +326,86 @@ private fun RangePickerSection(
 
 @Composable
 private fun QuickNavHub(
-    onNavigateToHistory: () -> Unit
+    onNavigateToHistory: () -> Unit,
+    onNavigateToAchievements: () -> Unit = {},
+    onNavigateToChallenges: () -> Unit = {}
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Max),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        GlassCard(
+        // 1. History
+        QuickNavTile(
+            title = stringResource(R.string.stats_history_link),
+            icon = Icons.Default.ListAlt,
+            iconColor = AppTheme.waterBlue,
+            onClick = onNavigateToHistory,
             modifier = Modifier
                 .weight(1f)
-                .clickable { onNavigateToHistory() },
-            cornerRadius = 16.dp
+                .fillMaxHeight()
+        )
+
+        // 2. Challenges
+        QuickNavTile(
+            title = stringResource(R.string.challenges_nav_title),
+            icon = Icons.Default.EmojiEvents,
+            iconColor = AppTheme.paddyGreen,
+            onClick = onNavigateToChallenges,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+        )
+
+        // 3. Achievements
+        QuickNavTile(
+            title = stringResource(R.string.achievements_nav_title),
+            icon = Icons.Default.Star,
+            iconColor = AppTheme.riceGold,
+            onClick = onNavigateToAchievements,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+        )
+    }
+}
+
+@Composable
+private fun QuickNavTile(
+    title: String,
+    icon: ImageVector,
+    iconColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    GlassCard(
+        modifier = modifier.clickable { onClick() },
+        cornerRadius = 14.dp,
+        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.ListAlt,
-                    contentDescription = null,
-                    tint = AppTheme.waterBlue,
-                    modifier = Modifier.size(20.dp)
-                )
-                Text(
-                    text = stringResource(R.string.stats_history_link),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = iconColor,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -356,7 +416,9 @@ private fun KeyMetricsGrid(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             MetricCard(
@@ -365,7 +427,9 @@ private fun KeyMetricsGrid(
                 unit = "ml",
                 icon = Icons.Default.WaterDrop,
                 color = AppTheme.waterBlue,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
             )
             MetricCard(
                 title = stringResource(R.string.stats_completion_rate_label),
@@ -373,12 +437,16 @@ private fun KeyMetricsGrid(
                 unit = "%",
                 icon = Icons.Default.CheckCircle,
                 color = AppTheme.freshSprout,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
             )
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             MetricCard(
@@ -387,7 +455,9 @@ private fun KeyMetricsGrid(
                 unit = stringResource(R.string.stats_unit_days),
                 icon = Icons.Default.LocalFireDepartment,
                 color = Color(0xFFFF9800),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
             )
             MetricCard(
                 title = stringResource(R.string.stats_longest_streak_label),
@@ -395,13 +465,17 @@ private fun KeyMetricsGrid(
                 unit = stringResource(R.string.stats_unit_days),
                 icon = Icons.Default.EmojiEvents,
                 color = AppTheme.riceGold,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
             )
         }
 
         if (state.selectedRange != StatsTimeRange.SEVEN_DAYS || state.isProUnlocked) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 MetricCard(
@@ -410,7 +484,9 @@ private fun KeyMetricsGrid(
                     unit = "ml",
                     icon = Icons.Default.Star,
                     color = AppTheme.terracotta,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
                 )
                 MetricCard(
                     title = stringResource(R.string.stats_total_intake_label),
@@ -418,7 +494,9 @@ private fun KeyMetricsGrid(
                     unit = "L",
                     icon = Icons.Default.ShowChart,
                     color = AppTheme.streamCyan,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
                 )
             }
         }
@@ -436,10 +514,14 @@ private fun MetricCard(
 ) {
     GlassCard(
         modifier = modifier,
-        cornerRadius = 18.dp
+        cornerRadius = 18.dp,
+        contentPadding = PaddingValues(14.dp)
     ) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -454,9 +536,13 @@ private fun MetricCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
+
+            Spacer(modifier = Modifier.height(6.dp))
 
             Row(
                 verticalAlignment = Alignment.Bottom,

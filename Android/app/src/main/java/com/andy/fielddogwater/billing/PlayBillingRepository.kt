@@ -22,7 +22,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
 
 /**
  * Production implementation of BillingRepository using Google Play BillingClient.
@@ -234,35 +236,32 @@ class PlayBillingRepository(
         )
     }
 
+    private suspend fun queryPurchasesForType(
+        client: BillingClient,
+        productType: String
+    ): List<Purchase> = suspendCancellableCoroutine { continuation ->
+        val params = QueryPurchasesParams.newBuilder()
+            .setProductType(productType)
+            .build()
+        client.queryPurchasesAsync(params) { billingResult, purchases ->
+            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                continuation.resume(purchases)
+            } else {
+                logDebug("queryPurchasesAsync failed for $productType: responseCode=${billingResult.responseCode}, message=${billingResult.debugMessage}")
+                continuation.resume(emptyList())
+            }
+        }
+    }
+
     override suspend fun queryExistingPurchases() = withContext(Dispatchers.IO) {
         val client = billingClient ?: return@withContext
         if (!client.isReady) return@withContext
 
         try {
-            val allPurchases = mutableListOf<Purchase>()
-
-            // 1. Query SUBS
-            val subsParams = QueryPurchasesParams.newBuilder()
-                .setProductType(BillingClient.ProductType.SUBS)
-                .build()
-            client.queryPurchasesAsync(subsParams) { billingResult, purchases ->
-                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    allPurchases.addAll(purchases)
-                }
-
-                // 2. Query INAPP
-                val inappParams = QueryPurchasesParams.newBuilder()
-                    .setProductType(BillingClient.ProductType.INAPP)
-                    .build()
-                client.queryPurchasesAsync(inappParams) { inappResult, inappPurchases ->
-                    if (inappResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                        allPurchases.addAll(inappPurchases)
-                    }
-                    coroutineScope.launch {
-                        reconcilePurchases(allPurchases)
-                    }
-                }
-            }
+            val subsPurchases = queryPurchasesForType(client, BillingClient.ProductType.SUBS)
+            val inappPurchases = queryPurchasesForType(client, BillingClient.ProductType.INAPP)
+            val allPurchases = subsPurchases + inappPurchases
+            reconcilePurchases(allPurchases)
         } catch (e: Exception) {
             logDebug("Exception in queryExistingPurchases: ${e.message}")
         }
@@ -420,8 +419,13 @@ class PlayBillingRepository(
             return@withContext false
         }
 
-        queryExistingPurchases()
-        true
+        try {
+            queryExistingPurchases()
+            true
+        } catch (e: Exception) {
+            logDebug("Exception in restorePurchases: ${e.message}")
+            false
+        }
     }
 
     override fun resetPurchaseFlowState() {

@@ -12,10 +12,16 @@ android {
         applicationId = "com.andy.fielddogwater"
         minSdk = 24
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 7
+        versionName = "1.0.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Default to Google Official Test AdMob IDs (Fail-safe protection)
+        manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+        buildConfigField("String", "ADMOB_APP_ID", "\"ca-app-pub-3940256099942544~3347511713\"")
+        buildConfigField("String", "ADMOB_REWARDED_UNIT_ID", "\"ca-app-pub-3940256099942544/5224354917\"")
+        buildConfigField("Boolean", "IS_PRODUCTION_ADS", "false")
     }
 
     signingConfigs {
@@ -42,13 +48,26 @@ android {
     }
 
     buildTypes {
+        debug {
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            buildConfigField("String", "ADMOB_APP_ID", "\"ca-app-pub-3940256099942544~3347511713\"")
+            buildConfigField("String", "ADMOB_REWARDED_UNIT_ID", "\"ca-app-pub-3940256099942544/5224354917\"")
+            buildConfigField("Boolean", "IS_PRODUCTION_ADS", "false")
+        }
         release {
             signingConfig = signingConfigs.getByName("release")
-            isMinifyEnabled = false
+            isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-9011851536297498~6506657348"
+            buildConfigField("String", "ADMOB_APP_ID", "\"ca-app-pub-9011851536297498~6506657348\"")
+            buildConfigField("String", "ADMOB_REWARDED_UNIT_ID", "\"ca-app-pub-9011851536297498/9325051515\"")
+            buildConfigField("Boolean", "IS_PRODUCTION_ADS", "true")
+            ndk {
+                debugSymbolLevel = "FULL"
+            }
         }
     }
     compileOptions {
@@ -57,6 +76,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     testOptions {
         unitTests {
@@ -90,6 +110,10 @@ dependencies {
 
     // Google Play Billing
     implementation(libs.android.billing.ktx)
+
+    // Google Mobile Ads & UMP
+    implementation(libs.play.services.ads)
+    implementation(libs.user.messaging.platform)
 
     // Room Database
     implementation(libs.androidx.room.runtime)

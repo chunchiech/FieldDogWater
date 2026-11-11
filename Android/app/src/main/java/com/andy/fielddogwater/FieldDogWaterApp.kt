@@ -1,7 +1,11 @@
 package com.andy.fielddogwater
 
 import android.app.Application
+import android.content.Context
+import com.andy.fielddogwater.cooldown.RecordCooldownManager
 import com.andy.fielddogwater.data.local.AppDatabase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import com.andy.fielddogwater.data.preferences.UserPreferences
 import com.andy.fielddogwater.data.repository.DogRepository
 import com.andy.fielddogwater.data.repository.UserProfileRepository
@@ -40,19 +44,56 @@ class FieldDogWaterApp : Application() {
         DogRepository(database.unlockedDogDao(), database.userProfileDao(), database.awayDogDao())
     }
 
+    val achievementRepository: com.andy.fielddogwater.data.repository.AchievementRepository by lazy {
+        com.andy.fielddogwater.data.repository.AchievementRepository(database.userAchievementDao())
+    }
+
+    val challengeRepository: com.andy.fielddogwater.data.repository.ChallengeRepository by lazy {
+        com.andy.fielddogwater.data.repository.ChallengeRepository(database.userChallengeProgressDao())
+    }
+
+    val customDrinkRepository: com.andy.fielddogwater.data.repository.CustomDrinkRepository by lazy {
+        com.andy.fielddogwater.data.repository.CustomDrinkRepository(database.customDrinkDao())
+    }
+
     val billingRepository: com.andy.fielddogwater.billing.BillingRepository by lazy {
         com.andy.fielddogwater.billing.PlayBillingRepository(this)
+    }
+
+    val adManager: com.andy.fielddogwater.ads.AdManager by lazy {
+        com.andy.fielddogwater.ads.RewardedAdManager.getInstance(this)
+    }
+
+    val dogVoiceRepository: com.andy.fielddogwater.voice.DogVoiceRepository by lazy {
+        com.andy.fielddogwater.voice.DogVoiceRepository(this)
+    }
+
+    val dogVoiceManager: com.andy.fielddogwater.voice.DogVoiceManager by lazy {
+        com.andy.fielddogwater.voice.DefaultDogVoiceManager.getInstance(this, dogVoiceRepository)
     }
 
     val proAccessProvider: ProAccessProvider by lazy {
         com.andy.fielddogwater.domain.pro.BillingProAccessProvider(billingRepository)
     }
 
+    val recordCooldownManager: RecordCooldownManager by lazy {
+        RecordCooldownManager(
+            prefs = getSharedPreferences(RecordCooldownManager.PREFS_NAME, Context.MODE_PRIVATE),
+            coroutineScope = CoroutineScope(Dispatchers.Default)
+        )
+    }
+
     // Hydration UseCases
     val getUserProfileUseCase by lazy { GetUserProfileUseCase(userProfileRepository) }
     val completeOnboardingUseCase by lazy { CompleteOnboardingUseCase(userProfileRepository) }
     val updateDailyGoalUseCase by lazy { UpdateDailyGoalUseCase(userProfileRepository) }
-    val addWaterRecordUseCase by lazy { AddWaterRecordUseCase(waterRecordRepository) }
+    val addWaterRecordUseCase by lazy {
+        AddWaterRecordUseCase(
+            repository = waterRecordRepository,
+            cooldownManager = recordCooldownManager,
+            proAccessProvider = proAccessProvider
+        )
+    }
     val getTodayHydrationSummaryUseCase by lazy {
         GetTodayHydrationSummaryUseCase(userProfileRepository, waterRecordRepository)
     }
@@ -77,8 +118,79 @@ class FieldDogWaterApp : Application() {
         CheckFieldAwayUseCase(userProfileRepository, dogRepository)
     }
 
+    // Achievements & Challenges UseCases
+    val evaluateAchievementsUseCase by lazy {
+        com.andy.fielddogwater.domain.usecase.EvaluateAchievementsUseCase(
+            achievementRepository = achievementRepository,
+            challengeRepository = challengeRepository,
+            dogRepository = dogRepository,
+            userProfileRepository = userProfileRepository,
+            waterRecordRepository = waterRecordRepository,
+            isPremiumUserProvider = { proAccessProvider.isPro },
+            customDrinksCountProvider = { customDrinkRepository.getAllCustomDrinksSync().size }
+        )
+    }
+
+    val manageCustomDrinksUseCase by lazy {
+        com.andy.fielddogwater.domain.usecase.ManageCustomDrinksUseCase(
+            customDrinkRepository = customDrinkRepository,
+            evaluateAchievementsUseCase = evaluateAchievementsUseCase,
+            isPremiumUserProvider = { proAccessProvider.isPro }
+        )
+    }
+
+    val addRetroactiveWaterRecordUseCase by lazy {
+        com.andy.fielddogwater.domain.usecase.AddRetroactiveWaterRecordUseCase(
+            waterRecordRepository = waterRecordRepository,
+            userProfileRepository = userProfileRepository,
+            customDrinkRepository = customDrinkRepository,
+            dogRepository = dogRepository,
+            isPremiumUserProvider = { proAccessProvider.isPro },
+            cooldownManager = recordCooldownManager
+        )
+    }
+
+    val updateWaterRecordUseCase by lazy {
+        com.andy.fielddogwater.domain.usecase.UpdateWaterRecordUseCase(
+            waterRecordRepository = waterRecordRepository,
+            userProfileRepository = userProfileRepository,
+            customDrinkRepository = customDrinkRepository,
+            dogRepository = dogRepository,
+            proAccessProvider = proAccessProvider
+        )
+    }
+
+    val evaluateChallengesUseCase by lazy {
+        com.andy.fielddogwater.domain.usecase.EvaluateChallengesUseCase(
+            challengeRepository = challengeRepository,
+            dogRepository = dogRepository,
+            userProfileRepository = userProfileRepository,
+            isPremiumUserProvider = { proAccessProvider.isPro }
+        )
+    }
+
+    val evaluateHydrationSettlementUseCase by lazy {
+        com.andy.fielddogwater.domain.usecase.EvaluateHydrationSettlementUseCase(
+            completeDailyGoalUseCase = completeDailyGoalUseCase,
+            evaluateAchievementsUseCase = evaluateAchievementsUseCase,
+            evaluateChallengesUseCase = evaluateChallengesUseCase
+        )
+    }
+
+    val resetUserDataUseCase by lazy {
+        com.andy.fielddogwater.domain.usecase.ResetUserDataUseCase(
+            waterRecordRepository = waterRecordRepository,
+            customDrinkRepository = customDrinkRepository,
+            achievementRepository = achievementRepository,
+            challengeRepository = challengeRepository,
+            userProfileRepository = userProfileRepository,
+            database = database
+        )
+    }
+
     override fun onCreate() {
         super.onCreate()
         billingRepository.startConnection()
+        dogVoiceManager.initialize()
     }
 }

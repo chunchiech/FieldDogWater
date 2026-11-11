@@ -4,6 +4,7 @@ import com.andy.fielddogwater.data.repository.UserProfileRepository
 
 class UpdateDailyGoalUseCase(private val repository: UserProfileRepository) {
     suspend operator fun invoke(dailyGoalMl: Double) {
-        repository.updateDailyGoal(dailyGoalMl)
+        val clamped = dailyGoalMl.coerceIn(500.0, 5000.0)
+        repository.updateDailyGoal(clamped)
     }
 }

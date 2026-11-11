@@ -1,5 +1,6 @@
 package com.andy.fielddogwater
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -67,23 +68,39 @@ class MainActivity : ComponentActivity() {
 
         val app = application as FieldDogWaterApp
 
+        // Initialize Google Mobile Ads SDK and start UMP privacy consent flow in Activity lifecycle
+        app.adManager.startSDK(this)
+
         setContent {
             FieldDogWaterTheme {
                 val profile by app.getUserProfileUseCase().collectAsState(initial = null)
                 var currentTab by remember { mutableStateOf(MainTab.TODAY) }
                 var isPremiumOpen by remember { mutableStateOf(false) }
                 var isHistoryOpen by remember { mutableStateOf(false) }
+                var isAchievementsOpen by remember { mutableStateOf(false) }
+                var isChallengesOpen by remember { mutableStateOf(false) }
+                var isCustomDrinkEditorOpen by remember { mutableStateOf(false) }
+
+                val customDrinkViewModel = remember {
+                    com.andy.fielddogwater.features.customdrink.CustomDrinkViewModel(
+                        manageCustomDrinksUseCase = app.manageCustomDrinksUseCase,
+                        proAccessProvider = app.proAccessProvider
+                    )
+                }
 
                 // Manage native back gesture navigation
-                BackHandler(enabled = isPremiumOpen || isHistoryOpen || currentTab != MainTab.TODAY) {
+                BackHandler(enabled = isCustomDrinkEditorOpen || isPremiumOpen || isHistoryOpen || isAchievementsOpen || isChallengesOpen || currentTab != MainTab.TODAY) {
                     when {
+                        isCustomDrinkEditorOpen -> isCustomDrinkEditorOpen = false
                         isPremiumOpen -> isPremiumOpen = false
                         isHistoryOpen -> isHistoryOpen = false
+                        isAchievementsOpen -> isAchievementsOpen = false
+                        isChallengesOpen -> isChallengesOpen = false
                         currentTab != MainTab.TODAY -> currentTab = MainTab.TODAY
                     }
                 }
 
-                val showBottomNav = (profile != null && profile!!.onboardingCompleted) && !isPremiumOpen && !isHistoryOpen
+                val showBottomNav = (profile != null && profile!!.onboardingCompleted) && !isPremiumOpen && !isHistoryOpen && !isAchievementsOpen && !isChallengesOpen && !isCustomDrinkEditorOpen
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -122,12 +139,55 @@ class MainActivity : ComponentActivity() {
                         val historyViewModel = remember {
                             HistoryViewModel(
                                 getWaterHistoryUseCase = app.getWaterHistoryUseCase,
-                                deleteWaterRecordUseCase = app.deleteWaterRecordUseCase
+                                deleteWaterRecordUseCase = app.deleteWaterRecordUseCase,
+                                addRetroactiveWaterRecordUseCase = app.addRetroactiveWaterRecordUseCase,
+                                updateWaterRecordUseCase = app.updateWaterRecordUseCase,
+                                userProfileRepository = app.userProfileRepository,
+                                customDrinkRepository = app.customDrinkRepository,
+                                proAccessProvider = app.proAccessProvider,
+                                recordCooldownManager = app.recordCooldownManager
                             )
                         }
                         HistoryScreen(
                             viewModel = historyViewModel,
                             onNavigateBack = { isHistoryOpen = false },
+                            onNavigateToPremium = { isPremiumOpen = true },
+                            adManager = app.adManager,
+                            modifier = modifier
+                        )
+                    } else if (isAchievementsOpen) {
+                        val achievementsViewModel = remember {
+                            com.andy.fielddogwater.features.achievements.AchievementsViewModel(
+                                achievementRepository = app.achievementRepository,
+                                evaluateAchievementsUseCase = app.evaluateAchievementsUseCase,
+                                proAccessProvider = app.proAccessProvider
+                            )
+                        }
+                        com.andy.fielddogwater.features.achievements.AchievementsScreen(
+                            viewModel = achievementsViewModel,
+                            onNavigateBack = { isAchievementsOpen = false },
+                            onNavigateToPremium = { isPremiumOpen = true },
+                            modifier = modifier
+                        )
+                    } else if (isChallengesOpen) {
+                        val challengesViewModel = remember {
+                            com.andy.fielddogwater.features.challenges.ChallengesViewModel(
+                                challengeRepository = app.challengeRepository,
+                                evaluateChallengesUseCase = app.evaluateChallengesUseCase,
+                                proAccessProvider = app.proAccessProvider
+                            )
+                        }
+                        com.andy.fielddogwater.features.challenges.ChallengesScreen(
+                            viewModel = challengesViewModel,
+                            onNavigateBack = { isChallengesOpen = false },
+                            onNavigateToPremium = { isPremiumOpen = true },
+                            modifier = modifier
+                        )
+                    } else if (isCustomDrinkEditorOpen) {
+                        com.andy.fielddogwater.features.customdrink.CustomDrinkEditorScreen(
+                            viewModel = customDrinkViewModel,
+                            onNavigateBack = { isCustomDrinkEditorOpen = false },
+                            onNavigateToPremium = { isPremiumOpen = true },
                             modifier = modifier
                         )
                     } else {
@@ -142,14 +202,26 @@ class MainActivity : ComponentActivity() {
                                         completeDailyGoalUseCase = app.completeDailyGoalUseCase,
                                         adoptEncounteredDogUseCase = app.adoptEncounteredDogUseCase,
                                         getSelectedCompanionDogUseCase = app.getSelectedCompanionDogUseCase,
-                                        checkFieldAwayUseCase = app.checkFieldAwayUseCase
+                                        checkFieldAwayUseCase = app.checkFieldAwayUseCase,
+                                        evaluateHydrationSettlementUseCase = app.evaluateHydrationSettlementUseCase,
+                                        getUserProfileUseCase = app.getUserProfileUseCase,
+                                        proAccessProvider = app.proAccessProvider,
+                                        waterRecordRepository = app.waterRecordRepository,
+                                        manageCustomDrinksUseCase = app.manageCustomDrinksUseCase,
+                                        recordCooldownManager = app.recordCooldownManager,
+                                        achievementRepository = app.achievementRepository,
+                                        dogVoiceManager = app.dogVoiceManager
                                     )
                                 }
                                 HomeScreen(
                                     viewModel = homeViewModel,
                                     onNavigateToHistory = { isHistoryOpen = true },
                                     onNavigateToDogs = { currentTab = MainTab.DOGS },
+                                    onNavigateToFields = { currentTab = MainTab.FIELDS },
+                                    onNavigateToSettings = { currentTab = MainTab.SETTINGS },
                                     onNavigateToPremium = { isPremiumOpen = true },
+                                    onNavigateToCustomDrinks = { isCustomDrinkEditorOpen = true },
+                                    adManager = app.adManager,
                                     modifier = modifier
                                 )
                             }
@@ -201,6 +273,8 @@ class MainActivity : ComponentActivity() {
                                     viewModel = statisticsViewModel,
                                     onNavigateToHistory = { isHistoryOpen = true },
                                     onNavigateToPremium = { isPremiumOpen = true },
+                                    onNavigateToAchievements = { isAchievementsOpen = true },
+                                    onNavigateToChallenges = { isChallengesOpen = true },
                                     modifier = modifier
                                 )
                             }
@@ -209,16 +283,26 @@ class MainActivity : ComponentActivity() {
                                     com.andy.fielddogwater.features.settings.SettingsViewModel(
                                         userProfileRepository = app.userProfileRepository,
                                         updateDailyGoalUseCase = app.updateDailyGoalUseCase,
-                                        waterRecordRepository = app.waterRecordRepository,
+                                        resetUserDataUseCase = app.resetUserDataUseCase,
                                         billingRepository = app.billingRepository,
-                                        proAccessProvider = app.proAccessProvider
+                                        proAccessProvider = app.proAccessProvider,
+                                        adManager = app.adManager,
+                                        dogVoiceManager = app.dogVoiceManager,
+                                        dogVoiceRepository = app.dogVoiceRepository
                                     )
                                 }
                                 SettingsScreen(
                                     viewModel = settingsViewModel,
                                     onNavigateToPremium = { isPremiumOpen = true },
                                     onNavigateToHistory = { isHistoryOpen = true },
+                                    onNavigateToStatistics = { currentTab = MainTab.STATISTICS },
+                                    onNavigateToAchievements = { isAchievementsOpen = true },
+                                    onNavigateToChallenges = { isChallengesOpen = true },
                                     onNavigateToDogs = { currentTab = MainTab.DOGS },
+                                    onNavigateToCustomDrinks = { isCustomDrinkEditorOpen = true },
+                                    onOpenPrivacyOptions = {
+                                        app.adManager.presentPrivacyOptionsForm(this@MainActivity)
+                                    },
                                     modifier = modifier
                                 )
                             }
@@ -227,6 +311,37 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        handleVoiceTestIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleVoiceTestIntent(intent)
+    }
+
+    private fun handleVoiceTestIntent(incomingIntent: Intent?) {
+        val eventName = incomingIntent?.getStringExtra("TEST_VOICE_EVENT") ?: return
+        incomingIntent.removeExtra("TEST_VOICE_EVENT")
+        try {
+            val event = com.andy.fielddogwater.voice.DogVoiceEvent.valueOf(eventName)
+            (application as? FieldDogWaterApp)?.dogVoiceManager?.speak(event)
+        } catch (_: Exception) {
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        (application as? FieldDogWaterApp)?.dogVoiceManager?.stop()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        (application as? FieldDogWaterApp)?.dogVoiceManager?.shutdown()
     }
 }
 

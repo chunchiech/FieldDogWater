@@ -197,14 +197,14 @@ private fun ActiveFieldHero(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(34.dp)
+                            .size(38.dp)
                             .clip(CircleShape)
                     ) {
                         DogVisualView(
                             dog = dog,
                             // iOS uses viewModel.currentDogMood == DogMood.from(progress:)
                             mood = DogMood.fromProgress(state.summary.progress),
-                            size = 34.dp,
+                            size = 38.dp,
                             isAnimated = false
                         )
                     }

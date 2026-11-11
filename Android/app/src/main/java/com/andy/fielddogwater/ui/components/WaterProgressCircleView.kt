@@ -28,9 +28,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -80,15 +82,23 @@ fun WaterProgressCircleView(
 
             // Progress Arc
             if (animatedProgress > 0f) {
-                drawArc(
-                    brush = AppTheme.waterGradient,
-                    startAngle = -90f,
-                    sweepAngle = 360f * animatedProgress,
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = Size(arcSize, arcSize),
-                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
-                )
+                rotate(-90f) {
+                    drawArc(
+                        brush = Brush.sweepGradient(
+                            0.0f to AppTheme.waterBlue,
+                            0.33f to AppTheme.freshSprout,
+                            0.66f to AppTheme.riceGold,
+                            1.0f to AppTheme.waterBlue,
+                            center = Offset(size.toPx() / 2f, size.toPx() / 2f)
+                        ),
+                        startAngle = 0f,
+                        sweepAngle = 360f * animatedProgress,
+                        useCenter = false,
+                        topLeft = topLeft,
+                        size = Size(arcSize, arcSize),
+                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                    )
+                }
             }
         }
 

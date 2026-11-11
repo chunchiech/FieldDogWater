@@ -46,12 +46,18 @@ class WaterRecordRepository(
     suspend fun getTodayRecordsSync(): List<WaterRecordEntity> =
         getRecordsForDateSync(java.time.LocalDate.now())
 
+    suspend fun getAllRecordsSync(): List<WaterRecordEntity> = withContext(ioDispatcher) {
+        waterRecordDao.getRecordsBetweenSync(0L, Long.MAX_VALUE)
+    }
+
     suspend fun insertRecord(
         amountMl: Double,
         drinkTypeId: String = "water",
         hydrationFactor: Double = 1.0,
         note: String? = null,
-        timestamp: Long = System.currentTimeMillis()
+        timestamp: Long = System.currentTimeMillis(),
+        drinkName: String? = null,
+        drinkIcon: String? = null
     ): WaterRecordEntity = withContext(ioDispatcher) {
         val effectiveHydration = amountMl * hydrationFactor
         val entity = WaterRecordEntity(
@@ -59,10 +65,17 @@ class WaterRecordRepository(
             drinkTypeId = drinkTypeId,
             hydrationAmountMl = effectiveHydration,
             note = note,
-            timestamp = timestamp
+            timestamp = timestamp,
+            drinkName = drinkName,
+            drinkIcon = drinkIcon,
+            hydrationFactor = hydrationFactor
         )
         waterRecordDao.insertRecord(entity)
         entity
+    }
+
+    suspend fun updateRecord(record: WaterRecordEntity) = withContext(ioDispatcher) {
+        waterRecordDao.updateRecord(record)
     }
 
     suspend fun deleteRecordById(id: String) = withContext(ioDispatcher) {

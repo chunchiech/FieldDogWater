@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,7 @@ fun GlassCard(
     cornerRadius: Dp = AppTheme.cardRadius,
     backgroundColor: Color = MaterialTheme.colorScheme.surface,
     borderColor: Color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f),
+    contentPadding: PaddingValues = PaddingValues(18.dp),
     content: @Composable () -> Unit
 ) {
     val shape: Shape = RoundedCornerShape(cornerRadius)
@@ -47,7 +49,7 @@ fun GlassCard(
             .clip(shape)
             .background(backgroundColor)
             .border(width = 1.dp, color = borderColor, shape = shape)
-            .padding(18.dp)
+            .padding(contentPadding)
     ) {
         content()
     }

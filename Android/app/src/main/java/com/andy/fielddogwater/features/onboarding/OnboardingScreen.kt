@@ -67,6 +67,13 @@ import com.andy.fielddogwater.ui.components.AppButton
 import com.andy.fielddogwater.ui.components.DogVisualView
 import com.andy.fielddogwater.ui.components.GlassCard
 import com.andy.fielddogwater.ui.theme.AppTheme
+import com.andy.fielddogwater.notifications.HydrationReminderManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.Switch
+import androidx.compose.ui.platform.LocalContext
+import android.os.Build
+import android.Manifest
 import com.andy.fielddogwater.ui.i18n.CatalogStrings
 import kotlin.math.roundToInt
 
@@ -77,6 +84,40 @@ fun OnboardingScreen(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        HydrationReminderManager.setNotificationsEnabled(context, isGranted)
+        if (isGranted) {
+            HydrationReminderManager.scheduleAllReminders(
+                context = context,
+                dailyGoalMl = state.estimatedGoalMl
+            )
+        }
+        viewModel.submitOnboarding(onCompleted)
+    }
+
+    val finishOnboardingWithNotifications = {
+        if (state.enableNotifications) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                !HydrationReminderManager.hasNotificationPermission(context)
+            ) {
+                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                HydrationReminderManager.setNotificationsEnabled(context, true)
+                HydrationReminderManager.scheduleAllReminders(
+                    context = context,
+                    dailyGoalMl = state.estimatedGoalMl
+                )
+                viewModel.submitOnboarding(onCompleted)
+            }
+        } else {
+            HydrationReminderManager.setNotificationsEnabled(context, false)
+            viewModel.submitOnboarding(onCompleted)
+        }
+    }
 
     Column(
         modifier = modifier
@@ -88,7 +129,10 @@ fun OnboardingScreen(
         // Top Navigation & Step Indicator
         TopNavigationBar(
             currentStep = state.currentStep,
-            onSkip = { viewModel.finishWithDefaultGoal(onCompleted) }
+            onSkip = {
+                HydrationReminderManager.scheduleAllReminders(context, dailyGoalMl = 2000.0)
+                viewModel.finishWithDefaultGoal(onCompleted)
+            }
         )
 
         // Step Content (Animated)
@@ -108,7 +152,10 @@ fun OnboardingScreen(
                         onWeightChanged = { viewModel.onWeightChanged(it) },
                         onUnitChanged = { viewModel.onWeightUnitChanged(it) },
                         onSexChanged = { viewModel.onBiologicalSexChanged(it) },
-                        onUseDefault = { viewModel.finishWithDefaultGoal(onCompleted) }
+                        onUseDefault = {
+                            HydrationReminderManager.scheduleAllReminders(context, dailyGoalMl = 2000.0)
+                            viewModel.finishWithDefaultGoal(onCompleted)
+                        }
                     )
                     1 -> Step2ActivityView(
                         selectedActivity = state.activityLevel,
@@ -117,7 +164,8 @@ fun OnboardingScreen(
                     2 -> Step3GoalView(
                         state = state,
                         onToggleEdit = { viewModel.toggleEditingGoal() },
-                        onGoalChanged = { viewModel.onGoalChanged(it) }
+                        onGoalChanged = { viewModel.onGoalChanged(it) },
+                        onToggleNotifications = { viewModel.onToggleNotifications(it) }
                     )
                     3 -> Step4DogUnlockRulesView()
                     else -> Step1WeightView(
@@ -125,7 +173,10 @@ fun OnboardingScreen(
                         onWeightChanged = { viewModel.onWeightChanged(it) },
                         onUnitChanged = { viewModel.onWeightUnitChanged(it) },
                         onSexChanged = { viewModel.onBiologicalSexChanged(it) },
-                        onUseDefault = { viewModel.finishWithDefaultGoal(onCompleted) }
+                        onUseDefault = {
+                            HydrationReminderManager.scheduleAllReminders(context, dailyGoalMl = 2000.0)
+                            viewModel.finishWithDefaultGoal(onCompleted)
+                        }
                     )
                 }
             }
@@ -139,7 +190,7 @@ fun OnboardingScreen(
                 if (state.currentStep < 3) {
                     viewModel.nextStep()
                 } else {
-                    viewModel.submitOnboarding(onCompleted)
+                    finishOnboardingWithNotifications()
                 }
             }
         )
@@ -548,7 +599,8 @@ private fun ActivityOptionCard(
 private fun Step3GoalView(
     state: OnboardingUiState,
     onToggleEdit: () -> Unit,
-    onGoalChanged: (Double) -> Unit
+    onGoalChanged: (Double) -> Unit,
+    onToggleNotifications: (Boolean) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -560,7 +612,7 @@ private fun Step3GoalView(
         DogVisualView(
             dog = DogCatalog.littleWhiteDog,
             mood = DogMood.FULLY_HYDRATED,
-            size = 76.dp
+            size = 84.dp
         )
 
         Column(
@@ -646,47 +698,53 @@ private fun Step3GoalView(
             }
         }
 
-        // Reminders info card
+        // Reminders Card matching iOS
         GlassCard(
             modifier = Modifier.fillMaxWidth(),
             cornerRadius = 18.dp
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .background(AppTheme.waterBlue.copy(alpha = 0.15f)),
-                    contentAlignment = Alignment.Center
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Notifications,
+                    Image(
+                        painter = painterResource(id = R.drawable.dog_reminder_alarm),
                         contentDescription = null,
-                        tint = AppTheme.waterBlue,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                    )
+
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.onboarding_notifications_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.onboarding_notifications_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Switch(
+                        checked = state.enableNotifications,
+                        onCheckedChange = onToggleNotifications
                     )
                 }
 
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.onb_reminder_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = stringResource(R.string.onb_reminder_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.onboarding_notifications_settings_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.outline
+                )
             }
         }
     }
@@ -836,7 +894,21 @@ private fun RuleBulletItem(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.Top
     ) {
-        Text(text = emoji, fontSize = 16.sp)
+        if (emoji == "🐕") {
+            Image(
+                painter = painterResource(id = R.drawable.ic_apple_dog_companion),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+        } else if (emoji == "🌾") {
+            Image(
+                painter = painterResource(id = R.drawable.ic_apple_rice_plant),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+        } else {
+            Text(text = emoji, fontSize = 16.sp)
+        }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title,
