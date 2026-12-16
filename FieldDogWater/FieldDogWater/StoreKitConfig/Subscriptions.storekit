@@ -1,0 +1,133 @@
+{
+  "identifier": "FieldDogWater_StoreKit_Config",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "390",
+      "familyShareable": true,
+      "internalID": "FDW_LIFETIME_001",
+      "localizations": [
+        {
+          "description": "永久解鎖所有田園犬與自然田野 (早鳥買斷)",
+          "displayName": "田園犬 PRO 終身買斷",
+          "locale": "zh_TW"
+        },
+        {
+          "description": "Unlock all dogs and fields forever (Early Bird)",
+          "displayName": "Lifetime Pro",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.chunchieh.fielddogwater.lifetime",
+      "referenceName": "Lifetime Pro",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "zh_TW",
+    "_storefront": "TWN",
+    "_storeKitErrors": [
+      {
+        "current": null,
+        "enabled": false,
+        "name": "Load Products"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "Purchase"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "Verification"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "App Store Sync"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "Subscription Status"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "App Transaction"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "Manage Subscriptions Sheet"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "Refund Request Sheet"
+      },
+      {
+        "current": null,
+        "enabled": false,
+        "name": "Offer Code Redeem Sheet"
+      }
+    ]
+  },
+  "subscriptionGroups": [
+    {
+      "id": "FDW_SUB_GROUP",
+      "localizations": [
+        {
+          "description": "FieldDogWater Premium",
+          "displayName": "FieldDogWater",
+          "locale": "en_US"
+        },
+        {
+          "description": "田園犬 PRO 尊享版",
+          "displayName": "田園犬喝水",
+          "locale": "zh_TW"
+        }
+      ],
+      "name": "FieldDogWater Premium",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "290",
+          "familyShareable": true,
+          "groupNumber": 1,
+          "internalID": "FDW_ANNUAL_001",
+          "introductoryOffer": {
+            "internalID": "FDW_ANNUAL_TRIAL_001",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P3D",
+            "type": "introductory"
+          },
+          "localizations": [
+            {
+              "description": "年度暢享田園犬 PRO (早鳥年訂閱)",
+              "displayName": "田園犬 PRO 年費",
+              "locale": "zh_TW"
+            },
+            {
+              "description": "Annual access to FieldDog PRO (Early Bird)",
+              "displayName": "Annual Pro",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.chunchieh.fielddogwater.annual",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Annual Pro",
+          "subscriptionGroupID": "FDW_SUB_GROUP",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}
