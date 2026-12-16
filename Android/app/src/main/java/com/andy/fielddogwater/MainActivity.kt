@@ -325,12 +325,40 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleVoiceTestIntent(incomingIntent: Intent?) {
-        val eventName = incomingIntent?.getStringExtra("TEST_VOICE_EVENT") ?: return
-        incomingIntent.removeExtra("TEST_VOICE_EVENT")
-        try {
-            val event = com.andy.fielddogwater.voice.DogVoiceEvent.valueOf(eventName)
-            (application as? FieldDogWaterApp)?.dogVoiceManager?.speak(event)
-        } catch (_: Exception) {
+        if (incomingIntent == null) return
+
+        val eventName = incomingIntent.getStringExtra("TEST_VOICE_EVENT")
+        if (eventName != null) {
+            incomingIntent.removeExtra("TEST_VOICE_EVENT")
+            try {
+                val event = com.andy.fielddogwater.voice.DogVoiceEvent.valueOf(eventName)
+                (application as? FieldDogWaterApp)?.dogVoiceManager?.speak(event)
+            } catch (_: Exception) {
+            }
+        }
+
+        val lineId = incomingIntent.getStringExtra("TEST_VOICE_LINE")
+        if (lineId != null) {
+            incomingIntent.removeExtra("TEST_VOICE_LINE")
+            (application as? FieldDogWaterApp)?.dogVoiceManager?.testVoiceLine(lineId)
+        }
+
+        val categoryName = incomingIntent.getStringExtra("TEST_VOICE_CATEGORY")
+        if (categoryName != null) {
+            incomingIntent.removeExtra("TEST_VOICE_CATEGORY")
+            try {
+                val category = com.andy.fielddogwater.voice.VoiceCategory.valueOf(categoryName.uppercase())
+                val targetLine = com.andy.fielddogwater.voice.DogVoiceCatalog.linesForCategory(category).firstOrNull()
+                if (targetLine != null) {
+                    (application as? FieldDogWaterApp)?.dogVoiceManager?.testVoiceLine(targetLine.id)
+                }
+            } catch (_: Exception) {
+            }
+        }
+
+        if (incomingIntent.getBooleanExtra("TEST_VOICE", false)) {
+            incomingIntent.removeExtra("TEST_VOICE")
+            (application as? FieldDogWaterApp)?.dogVoiceManager?.testVoice()
         }
     }
 

@@ -44,7 +44,8 @@ class FakeDogVoiceManager(
     override fun speak(event: DogVoiceEvent, dogName: String?) {
         if (!settings.value.isEnabled) return
         spokenEvents.add(event)
-        val text = DogVoiceLines.resolveVoiceLine(null, event, isEnglish = false)
+        val isEnglish = Locale.getDefault().language == "en"
+        val text = DogVoiceLines.resolveVoiceLine(null, event, isEnglish = isEnglish)
         spokenTexts.add(text)
         _currentSpeechText.value = text
         _isSpeaking.value = true
@@ -60,8 +61,10 @@ class FakeDogVoiceManager(
     override fun speakLine(lineId: String): Boolean {
         if (!settings.value.isEnabled) return false
         val line = DogVoiceCatalog.findLine(lineId) ?: return false
-        spokenTexts.add(line.subtitleZh)
-        _currentSpeechText.value = line.subtitleZh
+        val isEnglish = Locale.getDefault().language == "en"
+        val text = line.localizedSubtitle(isEnglish)
+        spokenTexts.add(text)
+        _currentSpeechText.value = text
         _isSpeaking.value = true
         return true
     }
@@ -71,6 +74,16 @@ class FakeDogVoiceManager(
         spokenTexts.add(text)
         _currentSpeechText.value = text
         _isSpeaking.value = true
+    }
+
+    override fun testVoiceLine(lineId: String): Boolean {
+        val line = DogVoiceCatalog.findLine(lineId)
+        val isEnglish = Locale.getDefault().language == "en"
+        val text = line?.localizedSubtitle(isEnglish) ?: "Test Voice Line: $lineId"
+        spokenTexts.add(text)
+        _currentSpeechText.value = text
+        _isSpeaking.value = true
+        return true
     }
 
     override fun resolveBestVoice(isEnglish: Boolean): VoiceResolutionResult {

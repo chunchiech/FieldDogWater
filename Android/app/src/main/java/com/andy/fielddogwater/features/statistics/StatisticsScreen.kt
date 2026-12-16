@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.andy.fielddogwater.R
 import com.andy.fielddogwater.ui.components.CountrysideHeaderCard
+import com.andy.fielddogwater.ui.components.DogThumbnailStage
 import com.andy.fielddogwater.ui.components.DogVisualView
 import com.andy.fielddogwater.ui.components.GlassCard
 import com.andy.fielddogwater.ui.i18n.CatalogStrings
@@ -222,10 +223,11 @@ private fun PastoralSummaryBanner(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            DogVisualView(
+            DogThumbnailStage(
                 dog = state.currentDog,
                 mood = state.currentDogMood,
-                size = 80.dp
+                stageSize = 82.dp,
+                dogSize = 72.dp
             )
 
             Column(
@@ -382,7 +384,7 @@ private fun QuickNavTile(
     GlassCard(
         modifier = modifier.clickable { onClick() },
         cornerRadius = 14.dp,
-        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp)
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp)
     ) {
         Row(
             modifier = Modifier
@@ -395,7 +397,7 @@ private fun QuickNavTile(
                 imageVector = icon,
                 contentDescription = null,
                 tint = iconColor,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(18.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(

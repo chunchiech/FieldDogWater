@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,6 +22,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,6 +36,8 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.ListAlt
@@ -51,11 +56,15 @@ import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.WaterDrop
+import com.andy.fielddogwater.voice.DogVoiceCatalog
 import com.andy.fielddogwater.voice.DogVoiceStatus
+import com.andy.fielddogwater.voice.VoiceCategory
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -63,6 +72,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -806,7 +816,7 @@ fun SettingsScreen(
                         }
                     }
 
-                    // 5. Test Voice Button
+                    // 5. Test Voice Button (Plays Xiaoyi M4A via unified DogVoiceManager)
                     Button(
                         onClick = { viewModel.testVoice() },
                         modifier = Modifier
@@ -839,6 +849,163 @@ fun SettingsScreen(
                                 text = stringResource(R.string.settings_voice_test_button),
                                 fontWeight = FontWeight.Bold
                             )
+                        }
+                    }
+
+                    HorizontalDivider()
+
+                    // 6. Voice Categories Audition Section (All 6 Categories, 40 Lines)
+                    var selectedCategory by remember { mutableStateOf(VoiceCategory.GREETING) }
+                    var isAuditionExpanded by remember { mutableStateOf(true) }
+                    val isEnglish = Locale.getDefault().language == "en"
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { isAuditionExpanded = !isAuditionExpanded }
+                            .padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                text = if (isEnglish) "Voice Line Audition (40 Lines)" else "語音分類抽測（Xiaoyi 40 句資產）",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = if (isEnglish) "Select category and line to audition" else "點選分類與個別台詞進行試聽驗收",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        IconButton(onClick = { isAuditionExpanded = !isAuditionExpanded }) {
+                            Icon(
+                                imageVector = if (isAuditionExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    if (isAuditionExpanded) {
+                        // Category Selector (Scrollable Row of FilterChips)
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            val categories = if (isEnglish) {
+                                listOf(
+                                    VoiceCategory.GREETING to "Greeting (5)",
+                                    VoiceCategory.PETTING to "Petting (10)",
+                                    VoiceCategory.DRINKING to "Drinking (8)",
+                                    VoiceCategory.REMINDER to "Reminder (6)",
+                                    VoiceCategory.CELEBRATION to "Celebration (5)",
+                                    VoiceCategory.SLEEP_WAKEUP to "Sleep & Wakeup (6)"
+                                )
+                            } else {
+                                listOf(
+                                    VoiceCategory.GREETING to "打招呼 (5)",
+                                    VoiceCategory.PETTING to "摸摸撒嬌 (10)",
+                                    VoiceCategory.DRINKING to "喝水 (8)",
+                                    VoiceCategory.REMINDER to "提醒 (6)",
+                                    VoiceCategory.CELEBRATION to "慶祝 (5)",
+                                    VoiceCategory.SLEEP_WAKEUP to "作息 (6)"
+                                )
+                            }
+                            items(categories) { (category, title) ->
+                                val isSelected = selectedCategory == category
+                                FilterChip(
+                                    selected = isSelected,
+                                    onClick = { selectedCategory = category },
+                                    label = {
+                                        Text(
+                                            text = title,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = AppTheme.freshSprout.copy(alpha = 0.35f),
+                                        selectedLabelColor = AppTheme.paddyGreen
+                                    )
+                                )
+                            }
+                        }
+
+                        // Lines for selected category
+                        val categoryLines = remember(selectedCategory) {
+                            DogVoiceCatalog.linesForCategory(selectedCategory)
+                        }
+
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            categoryLines.forEach { line ->
+                                val isHighlighted = line.id in listOf("by_greeting_02", "by_petting_05", "by_drinking_03")
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = if (isHighlighted) AppTheme.freshSprout.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                                    border = if (isHighlighted) BorderStroke(1.dp, AppTheme.paddyGreen.copy(alpha = 0.5f)) else null
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Text(
+                                                    text = line.id,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (isHighlighted) AppTheme.paddyGreen else MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                                if (isHighlighted) {
+                                                    Surface(
+                                                        shape = RoundedCornerShape(4.dp),
+                                                        color = AppTheme.paddyGreen
+                                                    ) {
+                                                        Text(
+                                                            text = if (isEnglish) "Key Test" else "重點抽測",
+                                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                                                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                                            color = Color.White,
+                                                            fontWeight = FontWeight.Bold
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                            Text(
+                                                text = line.localizedSubtitle(isEnglish),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
+
+                                        IconButton(
+                                            onClick = { viewModel.testVoiceLine(line.id) },
+                                            modifier = Modifier.size(32.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.PlayArrow,
+                                                contentDescription = "Play ${line.id}",
+                                                tint = AppTheme.paddyGreen,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -1221,7 +1388,7 @@ fun SettingsScreen(
                             pInfo.versionCode.toLong()
                         }
                         "${pInfo.versionName} (Build $buildNumber)"
-                    }.getOrDefault("1.0.4 (Build 7)")
+                    }.getOrDefault("1.0.5 (Build 8)")
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),

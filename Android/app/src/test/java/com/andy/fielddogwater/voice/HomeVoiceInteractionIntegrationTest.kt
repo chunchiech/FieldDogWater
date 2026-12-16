@@ -64,6 +64,7 @@ class HomeVoiceInteractionIntegrationTest {
 
     @After
     fun tearDown() = runBlocking {
+        com.andy.fielddogwater.domain.model.DogInteractionManager.getInstance().resetForTesting()
         Dispatchers.resetMain()
         database.close()
     }

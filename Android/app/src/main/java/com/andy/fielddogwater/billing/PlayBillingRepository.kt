@@ -215,9 +215,16 @@ class PlayBillingRepository(
     private fun parseProductItem(details: ProductDetails): BillingProductItem {
         val formattedPrice = when (details.productType) {
             BillingClient.ProductType.SUBS -> {
-                details.subscriptionOfferDetails?.firstOrNull()
-                    ?.pricingPhases?.pricingPhaseList?.firstOrNull()
-                    ?.formattedPrice ?: BillingProductIds.DEFAULT_ANNUAL_PRICE
+                val offerList = details.subscriptionOfferDetails.orEmpty()
+                // Prefer direct paid base plan offer without any free trial phase (priceAmountMicros == 0L)
+                val directPaidOffer = offerList.firstOrNull { offer ->
+                    offer.pricingPhases.pricingPhaseList.none { phase -> phase.priceAmountMicros == 0L }
+                } ?: offerList.firstOrNull { it.offerId == null } ?: offerList.firstOrNull()
+
+                // Extract recurring paid price (> 0L)
+                directPaidOffer?.pricingPhases?.pricingPhaseList?.firstOrNull { it.priceAmountMicros > 0L }?.formattedPrice
+                    ?: directPaidOffer?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice
+                    ?: BillingProductIds.DEFAULT_ANNUAL_PRICE
             }
             BillingClient.ProductType.INAPP -> {
                 details.oneTimePurchaseOfferDetails?.formattedPrice
@@ -354,8 +361,29 @@ class PlayBillingRepository(
         val productDetailsParamsBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()
             .setProductDetails(rawDetails)
 
+        var selectedOfferHasTrial = false
+        var selectedOfferId: String? = null
+        var selectedBasePlanId: String? = null
+
         if (rawDetails.productType == BillingClient.ProductType.SUBS) {
-            val offerToken = rawDetails.subscriptionOfferDetails?.firstOrNull()?.offerToken
+            val offerList = rawDetails.subscriptionOfferDetails.orEmpty()
+
+            // Explicitly select the direct paid Annual Base Plan offer (excluding any free trial offer)
+            val directPaidOffer = offerList.firstOrNull { offer ->
+                offer.pricingPhases.pricingPhaseList.none { phase -> phase.priceAmountMicros == 0L }
+            } ?: offerList.firstOrNull { it.offerId == null } // Base plan default offer has null offerId
+              ?: offerList.firstOrNull() // Safety fallback
+
+            val offerToken = directPaidOffer?.offerToken
+            selectedOfferId = directPaidOffer?.offerId
+            selectedBasePlanId = directPaidOffer?.basePlanId
+            selectedOfferHasTrial = directPaidOffer?.pricingPhases?.pricingPhaseList?.any { it.priceAmountMicros == 0L } == true
+
+            logPurchase(
+                "selected subscription offer: basePlanId=$selectedBasePlanId, " +
+                "offerId=$selectedOfferId, hasTrial=$selectedOfferHasTrial, " +
+                "offerToken=${offerToken?.take(12)}..."
+            )
             if (offerToken != null) {
                 productDetailsParamsBuilder.setOfferToken(offerToken)
             }
@@ -366,7 +394,7 @@ class PlayBillingRepository(
             .build()
 
         _purchaseFlowState.value = PurchaseFlowState.Purchasing(productId)
-        logPurchase("calling client.launchBillingFlow (type=${rawDetails.productType}, offerToken=${if (rawDetails.productType == BillingClient.ProductType.SUBS) rawDetails.subscriptionOfferDetails?.firstOrNull()?.offerToken != null else false})")
+        logPurchase("calling client.launchBillingFlow (type=${rawDetails.productType}, basePlanId=$selectedBasePlanId, offerId=$selectedOfferId, hasTrial=$selectedOfferHasTrial)")
         val result = client.launchBillingFlow(activity, billingFlowParams)
         logPurchase("launchBillingFlow result = responseCode ${result.responseCode} (${responseName(result.responseCode)}), debugMessage='${result.debugMessage}'")
         if (result.responseCode != BillingClient.BillingResponseCode.OK) {

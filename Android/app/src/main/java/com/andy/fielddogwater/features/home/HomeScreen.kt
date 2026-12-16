@@ -1,9 +1,16 @@
 package com.andy.fielddogwater.features.home
 
 import android.content.Intent
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,12 +22,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,6 +59,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,12 +79,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.andy.fielddogwater.R
 import com.andy.fielddogwater.catalog.DrinkCatalog
 import com.andy.fielddogwater.catalog.FieldCatalog
+import com.andy.fielddogwater.domain.model.CuteActionType
+import com.andy.fielddogwater.domain.model.DogInteractionManager
+import com.andy.fielddogwater.domain.model.DogInteractionState
 import com.andy.fielddogwater.domain.model.DogMood
 import com.andy.fielddogwater.domain.model.FieldStage
 import com.andy.fielddogwater.domain.model.VolumeUnit
@@ -150,14 +167,44 @@ fun HomeScreen(
     var selectedDrinkFactor by remember { mutableDoubleStateOf(1.0) }
     var showCustomAddSheet by remember { mutableStateOf(false) }
 
+    val isEnglish = remember(context) {
+        val config = context.resources.configuration
+        config.locales[0].language.equals("en", ignoreCase = true)
+    }
+
+    val interactionManager = remember { DogInteractionManager.getInstance() }
+    val interactionState by interactionManager.currentState.collectAsState()
+
     // Dog tap spring interaction
     var isDogTapped by remember { mutableStateOf(false) }
     val dogScale by animateFloatAsState(
-        targetValue = if (isDogTapped) 1.15f else 1.0f,
-        animationSpec = spring(dampingRatio = 0.5f, stiffness = 400f),
+        targetValue = if (isDogTapped) 1.08f else 1.0f,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = 400f),
         label = "dog_tap_scale"
     )
     var customDogTapDialogue by remember { mutableStateOf<String?>(null) }
+
+    fun resetIdleTimer() {
+        interactionManager.restartIdleSleepTimer()
+    }
+
+    fun triggerTapBounce() {
+        isDogTapped = true
+        coroutineScope.launch {
+            delay(300)
+            isDogTapped = false
+        }
+    }
+
+    fun setCustomDialogue(text: String) {
+        customDogTapDialogue = text
+        coroutineScope.launch {
+            delay(3200)
+            if (customDogTapDialogue == text) {
+                customDogTapDialogue = null
+            }
+        }
+    }
 
     // Next Reminder string
     var nextReminderFormatted by remember { mutableStateOf("") }
@@ -205,10 +252,10 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = todayDateString,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Row(
@@ -348,6 +395,132 @@ fun HomeScreen(
         // 3. Scenic Field & Interactive Dog Hero (scenicFieldAndDogHero)
         companionDog?.let { dog ->
             val dogName = stringResource(CatalogStrings.dogNameRes(dog.id))
+
+            fun checkWakeUp(): Boolean {
+                if (interactionManager.isSleeping) {
+                    interactionManager.wakeUp()
+                    val wakeMsg = if (isEnglish) {
+                        "$dogName stretches and wakes up with a happy wag! ☀️🐾"
+                    } else {
+                        "$dogName 伸個懶腰醒來了，開心地搖搖尾巴！☀️🐾"
+                    }
+                    setCustomDialogue(wakeMsg)
+                    return true
+                }
+                return false
+            }
+
+            fun handleHeadTapped() {
+                resetIdleTimer()
+                triggerTapBounce()
+                val wokeUp = checkWakeUp()
+                interactionManager.petHead()
+                viewModel.onDogTapped()
+                if (!wokeUp) {
+                    val dialogue = if (isEnglish) {
+                        listOf(
+                            "$dogName nuzzles into your palm happily! 💕",
+                            "Woof woof! I love you, master! 🐾",
+                            "$dogName tilts its head and winks at you! ✨"
+                        ).random()
+                    } else {
+                        listOf(
+                            "$dogName 舒服地蹭著你的手心！💕",
+                            "汪汪～最喜歡主人了！🐾",
+                            "$dogName 歪著頭對你撒嬌！✨"
+                        ).random()
+                    }
+                    setCustomDialogue(dialogue)
+                }
+            }
+
+            fun handleEarsTapped() {
+                resetIdleTimer()
+                triggerTapBounce()
+                val wokeUp = checkWakeUp()
+                interactionManager.petEars()
+                viewModel.dogVoiceManager?.speakLine("by_petting_04")
+                if (!wokeUp) {
+                    val dialogue = if (isEnglish) {
+                        "$dogName's soft ears twitch playfully! 🐾✨"
+                    } else {
+                        "$dogName 輕輕抖了抖耳朵，軟呼呼的好舒服！🐾✨"
+                    }
+                    setCustomDialogue(dialogue)
+                }
+            }
+
+            fun handleBodyTapped() {
+                resetIdleTimer()
+                triggerTapBounce()
+                val wokeUp = checkWakeUp()
+                val action = interactionManager.petBody()
+                when (action) {
+                    CuteActionType.BOUNCE -> viewModel.dogVoiceManager?.speakLine("by_petting_09")
+                    CuteActionType.PLAYFUL_WIGGLE -> viewModel.dogVoiceManager?.speakLine("by_petting_05")
+                    CuteActionType.GENTLE_STRETCH -> viewModel.onDogTapped()
+                }
+                if (!wokeUp) {
+                    val dialogue = if (isEnglish) {
+                        when (action) {
+                            CuteActionType.BOUNCE -> "$dogName does an excited happy bounce! 🐶"
+                            CuteActionType.PLAYFUL_WIGGLE -> "$dogName wiggles tail and hips playfully! 🐾"
+                            CuteActionType.GENTLE_STRETCH -> "$dogName stretches out, ready for good water! 🌾"
+                        }
+                    } else {
+                        when (action) {
+                            CuteActionType.BOUNCE -> "$dogName 開心地原地小跳躍！🐶"
+                            CuteActionType.PLAYFUL_WIGGLE -> "$dogName 搖頭晃腦、扭動屁股！🐾"
+                            CuteActionType.GENTLE_STRETCH -> "$dogName 伸了個舒服的懶腰！🌾"
+                        }
+                    }
+                    setCustomDialogue(dialogue)
+                }
+            }
+
+            fun handleBellyTapped() {
+                resetIdleTimer()
+                triggerTapBounce()
+                val wokeUp = checkWakeUp()
+                val isRoll = interactionManager.petBelly()
+                if (isRoll) {
+                    viewModel.dogVoiceManager?.speakLine("by_petting_07")
+                    if (!wokeUp) {
+                        val dialogue = if (isEnglish) {
+                            "$dogName happily rolls over and shows its belly! 💕🐾"
+                        } else {
+                            "$dogName 舒服地翻開肚肚，對你完全信任撒嬌！💕🐾"
+                        }
+                        setCustomDialogue(dialogue)
+                    }
+                } else {
+                    viewModel.dogVoiceManager?.speakLine("by_petting_01")
+                    if (!wokeUp) {
+                        val dialogue = if (isEnglish) {
+                            "$dogName leans back, enjoying your gentle belly rub! ✨"
+                        } else {
+                            "$dogName 抬起小爪爪，開心地享受摸肚肚！✨"
+                        }
+                        setCustomDialogue(dialogue)
+                    }
+                }
+            }
+
+            fun handleContinuousPetting() {
+                resetIdleTimer()
+                triggerTapBounce()
+                val wokeUp = checkWakeUp()
+                interactionManager.triggerContinuousPetting()
+                viewModel.dogVoiceManager?.speakLine("by_petting_03")
+                if (!wokeUp) {
+                    val dialogue = if (isEnglish) {
+                        "$dogName is completely mesmerized by your gentle petting! ✨💕"
+                    } else {
+                        "$dogName 被摸得陶醉瞇起眼睛，舒服極了～✨💕"
+                    }
+                    setCustomDialogue(dialogue)
+                }
+            }
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -377,71 +550,150 @@ fun HomeScreen(
                     // Interactive Dog & Dialogue Bubble inside the scene
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier.padding(bottom = 8.dp)
                     ) {
-                        // Floating Speech Bubble
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f))
-                                .border(1.dp, AppTheme.freshSprout.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
-                                .shadow(elevation = 3.dp, shape = RoundedCornerShape(16.dp))
-                                .padding(horizontal = 14.dp, vertical = 6.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        // Floating Speech Bubble (Warm milky-white translucent card with subtle shadow)
+                        val dialogueContent = currentVoiceText ?: customDogTapDialogue ?: speechText
+                        AnimatedContent(
+                            targetState = dialogueContent,
+                            transitionSpec = {
+                                (fadeIn(animationSpec = tween(220)) + scaleIn(initialScale = 0.95f, animationSpec = tween(220)))
+                                    .togetherWith(fadeOut(animationSpec = tween(180)))
+                            },
+                            label = "dog_dialogue_transition"
+                        ) { targetText ->
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = Color(0xF6FDFBF7), // Warm milky-white (~96% opacity)
+                                border = BorderStroke(1.dp, Color(0x35389459)), // Refined soft paddy-green border
+                                shadowElevation = 4.dp,
+                                tonalElevation = 0.dp,
+                                modifier = Modifier
+                                    .padding(horizontal = 16.dp)
+                                    .widthIn(min = 60.dp, max = 310.dp)
                             ) {
-                                if (isVoiceSpeaking) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.VolumeUp,
-                                        contentDescription = null,
-                                        tint = AppTheme.paddyGreen,
-                                        modifier = Modifier.size(16.dp)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                                ) {
+                                    if (isVoiceSpeaking) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                                            contentDescription = null,
+                                            tint = AppTheme.paddyGreen,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                    }
+                                    Text(
+                                        text = targetText,
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            fontSize = 13.sp,
+                                            lineHeight = 17.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        ),
+                                        color = Color(0xFF2C2A29), // Warm dark charcoal/brown
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.weight(1f, fill = false)
                                     )
                                 }
-                                Text(
-                                    text = currentVoiceText ?: customDogTapDialogue ?: speechText,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = AppTheme.paddyGreen
-                                )
                             }
                         }
 
-                        // Interactive Dog Figure with spring bounce
+                        // Interactive Dog Figure with partitioned touch zones & spring bounce
                         Box(
                             modifier = Modifier
-                                .scale(dogScale)
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null
-                                ) {
-                                    isDogTapped = true
-                                    viewModel.onDogTapped()
-                                    val randomMsg = listOf(
-                                        context.getString(R.string.dog_feedback_tail_wag, dogName),
-                                        speechText,
-                                        context.getString(R.string.dog_feedback_field_growing),
-                                        context.getString(R.string.dog_feedback_great_job)
-                                    ).random()
-                                    customDogTapDialogue = randomMsg
-                                    coroutineScope.launch {
-                                        delay(300)
-                                        isDogTapped = false
-                                    }
-                                    coroutineScope.launch {
-                                        delay(3000)
-                                        customDogTapDialogue = null
-                                    }
-                                }
+                                .size(140.dp)
+                                .scale(dogScale),
+                            contentAlignment = Alignment.Center
                         ) {
                             DogVisualView(
                                 dog = dog,
                                 mood = dogMood,
-                                size = 156.dp
+                                size = 140.dp,
+                                interactionState = interactionState
                             )
+
+                            // Partitioned Touch Hitboxes (iOS 1:1 Parity):
+                            // Top row (height 48dp): Left Ear (38dp), Head (64dp), Right Ear (38dp)
+                            // Middle row (height 44dp): Body (140dp x 44dp)
+                            // Bottom row (height 48dp): Belly & Paws (140dp x 48dp)
+                            Column(
+                                modifier = Modifier.size(140.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .width(38.dp)
+                                            .fillMaxHeight()
+                                            .clickable(
+                                                interactionSource = remember { MutableInteractionSource() },
+                                                indication = null
+                                            ) { handleEarsTapped() }
+                                            .semantics {
+                                                contentDescription = if (isEnglish) "Puppy Left Ear (Touch)" else "大黃左耳（摸摸）"
+                                            }
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .width(64.dp)
+                                            .fillMaxHeight()
+                                            .clickable(
+                                                interactionSource = remember { MutableInteractionSource() },
+                                                indication = null
+                                            ) { handleHeadTapped() }
+                                            .semantics {
+                                                contentDescription = if (isEnglish) "Puppy Head (Pet)" else "大黃頭部（撫摸撒嬌）"
+                                            }
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .width(38.dp)
+                                            .fillMaxHeight()
+                                            .clickable(
+                                                interactionSource = remember { MutableInteractionSource() },
+                                                indication = null
+                                            ) { handleEarsTapped() }
+                                            .semantics {
+                                                contentDescription = if (isEnglish) "Puppy Right Ear (Touch)" else "大黃右耳（摸摸）"
+                                            }
+                                    )
+                                }
+
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(44.dp)
+                                        .clickable(
+                                            interactionSource = remember { MutableInteractionSource() },
+                                            indication = null
+                                        ) { handleBodyTapped() }
+                                        .semantics {
+                                            contentDescription = if (isEnglish) "Puppy Body (Play)" else "大黃身體（可愛互動）"
+                                        }
+                                )
+
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                        .clickable(
+                                            interactionSource = remember { MutableInteractionSource() },
+                                            indication = null
+                                        ) { handleBellyTapped() }
+                                        .semantics {
+                                            contentDescription = if (isEnglish) "Puppy Belly (Rub / Roll)" else "大黃肚子（摸肚翻肚）"
+                                        }
+                                )
+                            }
                         }
                     }
                 }

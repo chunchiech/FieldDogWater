@@ -59,6 +59,7 @@ import com.andy.fielddogwater.domain.model.DogRarity
 import com.andy.fielddogwater.domain.model.DogUnlockStatus
 import com.andy.fielddogwater.ui.components.CountrysideHeaderCard
 import com.andy.fielddogwater.ui.components.DogOutlineView
+import com.andy.fielddogwater.ui.components.DogThumbnailStage
 import com.andy.fielddogwater.ui.components.DogVisualView
 import com.andy.fielddogwater.ui.components.GlassCard
 import com.andy.fielddogwater.ui.components.PremiumBadge
@@ -158,10 +159,11 @@ fun DogsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    DogVisualView(
+                    DogThumbnailStage(
                         dog = companion,
                         mood = DogMood.CHEERFUL,
-                        size = 96.dp
+                        stageSize = 92.dp,
+                        dogSize = 82.dp
                     )
 
                     Column(
@@ -371,34 +373,20 @@ fun DogGridCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                // Circular Stage (92x92) with RadialGradient
-                Box(
-                    modifier = Modifier
-                        .size(92.dp)
-                        .clip(CircleShape)
-                        .background(
-                            Brush.radialGradient(
-                                colors = listOf(
-                                    AppTheme.dogYellow.copy(alpha = 0.18f),
-                                    MaterialTheme.colorScheme.surface
-                                )
-                            )
-                        ),
-                    contentAlignment = Alignment.Center
+                // Unified Circular Stage (92x92)
+                DogThumbnailStage(
+                    dog = dog,
+                    mood = if (isCompanion) DogMood.CHEERFUL else DogMood.PLAYFUL,
+                    stageSize = 92.dp,
+                    dogSize = 82.dp,
+                    isAnimated = false
                 ) {
-                    DogVisualView(
-                        dog = dog,
-                        mood = if (isCompanion) DogMood.CHEERFUL else DogMood.PLAYFUL,
-                        size = 78.dp,
-                        isAnimated = false
-                    )
-
                     // Top Badges
                     if (isCompanion) {
                         Box(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
-                                .size(20.dp)
+                                .size(22.dp)
                                 .clip(CircleShape)
                                 .background(Color.White),
                             contentAlignment = Alignment.Center
@@ -407,7 +395,7 @@ fun DogGridCard(
                                 imageVector = Icons.Filled.CheckCircle,
                                 contentDescription = null,
                                 tint = AppTheme.paddyGreen,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     } else if (isAway) {

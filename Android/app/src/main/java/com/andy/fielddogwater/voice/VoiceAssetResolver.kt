@@ -67,12 +67,16 @@ open class VoiceAssetResolver(
 
     /**
      * Resolves the relative asset path for a voice line ID (e.g., "by_greeting_01").
+     * Supports language isolation:
+     * - When isEnglish = true: checks English directory "voices/en/" (returns null if no English assets).
+     * - When isEnglish = false: checks Chinese directory "voices/" (40 official Xiaoyi assets).
      * Returns null if no matching audio file exists.
      */
-    open fun resolveAssetPath(lineId: String): String? {
+    open fun resolveAssetPath(lineId: String): String? = resolveAssetPath(lineId, isEnglish = false)
+
+    open fun resolveAssetPath(lineId: String, isEnglish: Boolean): String? {
         if (lineId.isBlank()) return null
 
-        val available = getAvailableAssetFilenames()
         val candidateNames = mutableListOf<String>()
 
         // 1. Check filename declared in DogVoiceCatalog
@@ -89,6 +93,20 @@ open class VoiceAssetResolver(
             }
         }
 
+        if (isEnglish) {
+            // Strictly isolated English assets folder (e.g., voices/en/)
+            val enDir = if (sanitizedDir.isEmpty()) "en" else "$sanitizedDir/en"
+            for (candidate in candidateNames) {
+                val fullPath = "$enDir/$candidate"
+                if (probeAssetExistence(fullPath)) {
+                    return fullPath
+                }
+            }
+            return null
+        }
+
+        // Chinese / Default assets in sanitizedDir (voices/)
+        val available = getAvailableAssetFilenames()
         for (candidate in candidateNames) {
             if (available.contains(candidate)) {
                 return buildRelativePath(candidate)
@@ -109,18 +127,24 @@ open class VoiceAssetResolver(
     }
 
     /**
-     * Checks if a valid audio asset exists for the specified voice line ID.
+     * Checks if a valid audio asset exists for the specified voice line ID and language.
+     * Strictly isolates Chinese and English assets:
+     * - In English, will NEVER return true for Chinese audio assets.
      */
-    open fun hasAsset(lineId: String): Boolean {
-        return resolveAssetPath(lineId) != null
+    open fun hasAsset(lineId: String): Boolean = hasAsset(lineId, isEnglish = false)
+
+    open fun hasAsset(lineId: String, isEnglish: Boolean): Boolean {
+        return resolveAssetPath(lineId, isEnglish) != null
     }
 
     /**
      * Opens an [AssetFileDescriptor] for the resolved asset.
      * Returns null if the asset cannot be found or opened.
      */
-    open fun openAssetFd(lineId: String): AssetFileDescriptor? {
-        val path = resolveAssetPath(lineId) ?: return null
+    open fun openAssetFd(lineId: String): AssetFileDescriptor? = openAssetFd(lineId, isEnglish = false)
+
+    open fun openAssetFd(lineId: String, isEnglish: Boolean): AssetFileDescriptor? {
+        val path = resolveAssetPath(lineId, isEnglish) ?: return null
         return try {
             assetManager.openFd(path)
         } catch (e: Exception) {
@@ -133,8 +157,10 @@ open class VoiceAssetResolver(
      * Opens an [InputStream] for the resolved asset.
      * Returns null if the asset cannot be found or opened.
      */
-    open fun openAssetStream(lineId: String): InputStream? {
-        val path = resolveAssetPath(lineId) ?: return null
+    open fun openAssetStream(lineId: String): InputStream? = openAssetStream(lineId, isEnglish = false)
+
+    open fun openAssetStream(lineId: String, isEnglish: Boolean): InputStream? {
+        val path = resolveAssetPath(lineId, isEnglish) ?: return null
         return try {
             assetManager.open(path)
         } catch (e: Exception) {

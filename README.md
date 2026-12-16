@@ -1,20 +1,20 @@
-# 田野犬喝水 (FieldDog Water) 🐕🌾💧
+# 田園犬喝水 (FieldDog Water) 🐕🌾💧
 
-> **可愛、溫暖、專注於中華田園犬（土狗）意象的原創 iOS 喝水習慣養成應用程式**  
+> **可愛、溫暖、專注於台灣本土田園犬（米克斯/土狗）意象的原創 iOS 喝水習慣養成應用程式**  
 > 「喝下一杯水 · 狗狗更開心 · 田野更豐收」
 
 ---
 
 ## 🌟 產品核心概念 (Product Concept)
 
-《田野犬喝水》（FieldDog Water）是一款以**中華田園犬、鄉村田野、清澈水源與四季作物**為核心意象的 iOS 飲水健康養成 App。
+《田園犬喝水》（FieldDog Water）是一款以**台灣本土田園犬、鄉村田野、清澈水源與四季作物**為核心意象的 iOS 飲水健康養成 App。
 
 ### 🔄 核心循環 (Core Loop)
 1. **飲水打卡 (Drink Water)**：一鍵記錄白開水、茶、咖啡、果汁等各類飲品。
 2. **狗狗心情升級 (Dog Mood Progression)**：同行田園犬隨水分進度由「口渴」轉為「興奮」、「喝飽歡呼」。
 3. **田野作物茁壯 (Field Progression)**：田野大地隨補水量從「荒地」逐漸長出「嫩芽」、「稻花」，直到「金黃豐收」。
 4. **維持連續達標 (Maintain Streak)**：建立持續飲水習慣，累計連續天數與解鎖專屬成就。
-5. **探索收集 (Unlock & Collect)**：收集 100+ 隻獨具特色之中華田園犬與 20+ 處四季自然田野景緻。
+5. **探索收集 (Unlock & Collect)**：收集全部 21 隻獨具特色之台灣本土田園犬與 20+ 處四季自然田野景緻。
 
 ---
 
@@ -60,7 +60,7 @@ FieldDogWater/
 │   │   │   ├── FieldView.swift         # 20+ 田野瀏覽器與生長階段里程碑
 │   │   │   └── FieldVectorSceneView.swift # 原創向量大地場景渲染系統
 │   │   ├── Dog/                        # 狗狗圖鑑
-│   │   │   ├── DogGalleryView.swift    # 100+ 隻狗狗展示與稀有度篩選
+│   │   │   ├── DogGalleryView.swift    # 狗狗圖鑑展示與稀有度篩選
 │   │   │   └── DogVectorArtView.swift  # 動態小狗向量繪製 (毛色/表情/眨眼/搖尾巴)
 │   │   ├── Statistics/                 # 統計分頁
 │   │   │   ├── StatisticsView.swift    # Swift Charts 趨勢圖、分佈圖與數據卡片
@@ -101,9 +101,8 @@ FieldDogWater/
 ### 🛍️ 商品代碼 (Product IDs)
 | 商品 ID | 類型 | 價格定位 | 包含權益 |
 | :--- | :--- | :--- | :--- |
-| `com.chunchieh.fielddogwater.monthly` | 自動續訂訂閱 | NT$ 90 / 月 | 解鎖全部 PRO 功能 |
-| `com.chunchieh.fielddogwater.annual` | 自動續訂訂閱 | NT$ 690 / 年 *(最划算推薦)* | 解鎖全部 PRO 功能 (約 64 折) |
-| `com.chunchieh.fielddogwater.lifetime` | 非消耗性 (一次買斷) | NT$ 1,690 | 終生永久使用所有目前與未來內容 |
+| `com.chunchieh.fielddogwater.lifetime` | 非消耗性 (一次買斷) | NT$ 390 *(早鳥優惠，預設推薦)* | 終身使用，一次付費，無定期費用，解鎖完整田園犬圖鑑與進階內容 |
+| `com.chunchieh.fielddogwater.annual` | 自動續訂訂閱 | NT$ 290 / 年 *(早鳥優惠)* | 早鳥年費訂閱（可含試用期），解鎖完整田園犬圖鑑與進階內容 |
 
 ### 🆓 免費版 vs 👑 PRO 版功能劃分
 - **免費版 (Free)**:
@@ -116,7 +115,7 @@ FieldDogWater/
   - 基礎連續天數 (Streak) 計算
   - 基礎桌面小組件 (Widget)
 - **PRO 版 (Premium)**:
-  - **100+ 隻** 原創中華田園犬全解鎖
+  - **全系列 21 隻** 原創台灣本土田園犬全解鎖
   - **20+ 處** 四季與自然田野場景全解鎖
   - **150+ 款** 特色飲品庫 + **無限自訂專屬飲品**
   - **10+ 款** 深度飲水挑戰 (無糖週、早起溫水、勻速補水等)
@@ -152,7 +151,7 @@ xcodebuild test-without-building \
   - 提供設定中「清除所有本機資料 (Reset All Local Data)」重置按鈕，並清楚說明解除安裝 App 即完全抹除本機資料。
   - 零第三方廣告 SDK、零分析追蹤 SDK、零跨 App 追蹤。
 - **StoreKit 2 內購與透明訂閱條款**:
-  - 支援月費 (`com.chunchieh.fielddogwater.monthly`)、年費 (`com.chunchieh.fielddogwater.annual`) 與終身買斷 (`com.chunchieh.fielddogwater.lifetime`)。
+  - 支援終身買斷 (`com.chunchieh.fielddogwater.lifetime`) 與年費訂閱 (`com.chunchieh.fielddogwater.annual`)，完全不含月費訂閱。
   - 動態讀取 StoreKit 本地化價格，清楚標示自動續訂週期與取消規則，附有恢復購買 (Restore Purchases) 功能。
 - **內嵌隱私權政策 (In-App Privacy Policy)**:
   - 內建 `PrivacyPolicyView.swift`，於設定與付費牆均可一鍵閱覽。
@@ -161,17 +160,18 @@ xcodebuild test-without-building \
 
 ---
 
-### ⚠️ 仍需手動處理項目 (REQUIRES MANUAL APPLE DEVELOPER / APP STORE CONNECT ACTION)
+### ⚠️ App Store Connect / ASO 設定指引 (v1.0.2 RELEASE & ASO GUIDELINES)
 
 | 項目 | 狀態標籤 | 說明與指引 |
 | :--- | :---: | :--- |
-| **1. Apple Developer 帳號登入與憑證** | `MANUAL ACTION` | 開發者需登入 [developer.apple.com](https://developer.apple.com) 配置 App ID 簽署憑證與 Provisioning Profile。 |
-| **2. App Store Connect 建立 App 記錄** | `MANUAL ACTION` | **Bundle ID**: `com.andy.myai.FieldDogWater`<br>**主要語言**: 繁體中文 (Traditional Chinese) / 英文 (English)<br>**SKU**: 由開發者自訂（如 `FDW_IOS_001`）。 |
-| **3. In-App Purchase 商品與訂閱群組設定** | `MANUAL ACTION` | 在 App Store Connect「App 內購買項目」中確認已建立：<br>1. 訂閱群組：`FieldDog PRO Subscriptions`<br>2. 月費訂閱：`com.chunchieh.fielddogwater.monthly`<br>3. 年費訂閱：`com.chunchieh.fielddogwater.annual`<br>4. 非消耗性買斷：`com.chunchieh.fielddogwater.lifetime` |
-| **4. App 隱私權問卷 (App Privacy Details)** | `MANUAL ACTION` | 在 App Store Connect 填寫問卷：<br>- **是否收集資料**: 選擇「我們不會從此 App 收集資料」。<br>- **無追蹤**: 勾選不使用追蹤 ID 或廣告識別碼。 |
-| **5. 隱私權政策與支援 URL (Privacy & Support URLs)** | `MANUAL ACTION` | 開發者需提供公開可訪問的網址（例如 GitHub Pages）：<br>- **Privacy Policy URL**: `https://chunchiech.github.io/FieldDogWater-Support/privacy.html`<br>- **Support URL**: `https://chunchiech.github.io/FieldDogWater-Support/` |
-| **6. App Store 宣傳螢幕截圖 (Screenshots)** | `MANUAL ACTION` | 需準備 6.7 吋 iPhone (如 iPhone 17 Pro Max) 與 6.3 吋 iPhone 螢幕截圖，呈現：主畫面小狗喝水、田野成長、飲品庫、統計圖表與 PRO 功能。 |
-| **7. App Review 審查備註 (Review Notes)** | `MANUAL ACTION` | 可提供審查人員說明：<br>*"FieldDog Water is an on-device hydration habit tracker. No accounts or remote backends are used."* |
+| **1. App 名稱 (App Name)** | `v1.0.2 ASO` | **`FieldDogWater – 田園犬喝水提醒`**<br>維持品牌名稱與核心主題，不堆砌無關關鍵字。 |
+| **2. 副標題 (Subtitle)** | `v1.0.2 ASO` | **`可愛狗狗陪你健康喝水打卡`**<br>方向：品牌 + 狗狗 + 喝水 + 打卡（長度 14 字，符合 30 字元限制）。 |
+| **3. 關鍵字欄位 (Keywords)** | `v1.0.2 ASO` | **`狗,狗狗,喝水,喝水提醒,飲水,飲水提醒,健康,打卡,習慣,田園犬,台灣土狗,本土米克斯`**<br>（符合 100 字元限制，逗號分隔無空格，高關聯無冗餘堆疊）。 |
+| **4. 商店宣傳截圖 (5 張)** | `v1.0.2 ASO` | 需準備 6.7 吋 (iPhone 17 Pro Max) 與 6.3 吋截圖：<br>1. **第 1 張 (核心)**：🐕 海巡狗 + 喝水核心概念（數秒內傳達喝水提醒）<br>2. **第 2 張**：💧 每日飲水追蹤與進度變換<br>3. **第 3 張**：🐕 田園犬偶遇與收留收集<br>4. **第 4 張**：🏆 成就解鎖送狗（包含 7 天連續打卡獎勵）<br>5. **第 5 張**：📖 田園犬完整圖鑑與自然田野景緻 |
+| **5. In-App Purchase 商品與訂閱群組** | `MANUAL ACTION` | App Store Connect「App 內購買項目」：<br>1. 訂閱群組：`FieldDog PRO Subscriptions`<br>2. 早鳥年費訂閱：`com.chunchieh.fielddogwater.annual` (NT$ 290 / 年)<br>3. 早鳥非消耗性買斷：`com.chunchieh.fielddogwater.lifetime` (NT$ 390，一次付費)<br>*（嚴格不含月費商品）* |
+| **6. App 隱私權問卷 (App Privacy)** | `MANUAL ACTION` | - **是否收集資料**: 選擇「我們不會從此 App 收集資料」。<br>- **無追蹤**: 勾選不使用追蹤 ID 或廣告識別碼。 |
+| **7. 隱私權與支援 URL** | `MANUAL ACTION` | - **Privacy Policy URL**: `https://chunchiech.github.io/FieldDogWater-Support/privacy.html`<br>- **Support URL**: `https://chunchiech.github.io/FieldDogWater-Support/` |
+| **8. App Review 審查備註 (Review Notes)** | `MANUAL ACTION` | *"FieldDog Water is an on-device hydration habit tracker. No accounts or remote backends are used. Users collect local Taiwanese village dogs by reaching daily hydration goals."* |
 
 ---
 

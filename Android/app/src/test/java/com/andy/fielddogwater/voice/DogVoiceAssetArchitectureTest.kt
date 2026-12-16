@@ -17,6 +17,7 @@ import org.robolectric.annotation.Config
 import java.io.FileDescriptor
 import java.io.IOException
 import java.io.InputStream
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -342,5 +343,191 @@ class DogVoiceAssetArchitectureTest {
 
         val linePlayed = manager.speakLine("by_greeting_01")
         assertFalse(linePlayed)
+    }
+
+    // MARK: - 9. Phase 14 & Phase 16 Voice Test Parity & Bilingual Isolation
+
+    @Test
+    fun testTestVoiceLine_ChinesePlaysAsset_EnglishUsesTts() {
+        val originalLocale = Locale.getDefault()
+        try {
+            val mockResolver = createStreamMockResolver(
+                setOf("by_greeting_02.m4a", "by_petting_05.m4a", "by_drinking_03.m4a")
+            )
+            val audioPlayer = DogVoiceAudioPlayer(
+                context = context,
+                mediaPlayerFactory = {
+                    object : MediaPlayer() {
+                        override fun setDataSource(fd: FileDescriptor?, offset: Long, length: Long) {}
+                        override fun prepare() {}
+                        override fun start() {}
+                        override fun stop() {}
+                        override fun release() {}
+                        override fun setAudioAttributes(attributes: AudioAttributes?) {}
+                    }
+                }
+            )
+
+            val manager = DefaultDogVoiceManager(
+                context = context,
+                repository = repository,
+                assetResolver = mockResolver,
+                audioPlayer = audioPlayer
+            )
+
+            // --- 1. Traditional Chinese: Must play Xiaoyi audio asset ---
+            Locale.setDefault(Locale.TRADITIONAL_CHINESE)
+
+            val resZhGreeting02 = manager.testVoiceLine("by_greeting_02")
+            assertTrue("In Chinese, by_greeting_02 must play via asset", resZhGreeting02)
+            assertTrue(manager.isSpeaking.value)
+            assertEquals(DogVoiceCatalog.greeting02.subtitleZh, manager.currentSpeechText.value)
+
+            val resZhPetting05 = manager.testVoiceLine("by_petting_05")
+            assertTrue("In Chinese, by_petting_05 must play via asset", resZhPetting05)
+            assertTrue(manager.isSpeaking.value)
+            assertEquals(DogVoiceCatalog.petting05.subtitleZh, manager.currentSpeechText.value)
+
+            val resZhDrinking03 = manager.testVoiceLine("by_drinking_03")
+            assertTrue("In Chinese, by_drinking_03 must play via asset", resZhDrinking03)
+            assertTrue(manager.isSpeaking.value)
+            assertEquals(DogVoiceCatalog.drinking03.subtitleZh, manager.currentSpeechText.value)
+
+            // --- 2. English: Must NEVER play Chinese asset, falls back to English TTS ---
+            Locale.setDefault(Locale.US)
+
+            // Verify resolver strictly isolates English assets
+            assertFalse("Resolver must not return Chinese asset for English", mockResolver.hasAsset("by_greeting_02", isEnglish = true))
+            assertFalse("Resolver must not return Chinese asset for English", mockResolver.hasAsset("by_petting_05", isEnglish = true))
+            assertFalse("Resolver must not return Chinese asset for English", mockResolver.hasAsset("by_drinking_03", isEnglish = true))
+
+            val resEnGreeting02 = manager.testVoiceLine("by_greeting_02")
+            assertTrue("In English, by_greeting_02 must succeed via English TTS", resEnGreeting02)
+
+            val resEnPetting05 = manager.testVoiceLine("by_petting_05")
+            assertTrue("In English, by_petting_05 must succeed via English TTS", resEnPetting05)
+
+            val resEnDrinking03 = manager.testVoiceLine("by_drinking_03")
+            assertTrue("In English, by_drinking_03 must succeed via English TTS", resEnDrinking03)
+
+            manager.stop()
+            manager.shutdown()
+        } finally {
+            Locale.setDefault(originalLocale)
+        }
+    }
+
+    @Test
+    fun testTestVoiceLine_All6CategoriesAssetPlayback_ChineseAndEnglish() {
+        val originalLocale = Locale.getDefault()
+        try {
+            val sampleLines = listOf(
+                DogVoiceCatalog.greeting01.id,      // Greeting
+                DogVoiceCatalog.petting01.id,       // Petting
+                DogVoiceCatalog.drinking01.id,      // Drinking
+                DogVoiceCatalog.reminder01.id,      // Reminder
+                DogVoiceCatalog.celebration01.id,   // Celebration
+                DogVoiceCatalog.sleep01.id          // SleepWakeup
+            )
+            val filenames = sampleLines.map { "$it.m4a" }.toSet()
+            val mockResolver = createStreamMockResolver(filenames)
+            val audioPlayer = DogVoiceAudioPlayer(
+                context = context,
+                mediaPlayerFactory = {
+                    object : MediaPlayer() {
+                        override fun setDataSource(fd: FileDescriptor?, offset: Long, length: Long) {}
+                        override fun prepare() {}
+                        override fun start() {}
+                        override fun stop() {}
+                        override fun release() {}
+                        override fun setAudioAttributes(attributes: AudioAttributes?) {}
+                    }
+                }
+            )
+
+            val manager = DefaultDogVoiceManager(
+                context = context,
+                repository = repository,
+                assetResolver = mockResolver,
+                audioPlayer = audioPlayer
+            )
+
+            // Chinese: Plays asset
+            Locale.setDefault(Locale.TRADITIONAL_CHINESE)
+            for (lineId in sampleLines) {
+                val played = manager.testVoiceLine(lineId)
+                assertTrue("Sample line '$lineId' in Chinese must play via asset", played)
+                val line = DogVoiceCatalog.findLine(lineId)
+                assertEquals(line?.subtitleZh, manager.currentSpeechText.value)
+            }
+
+            // English: Isolated from Chinese asset
+            Locale.setDefault(Locale.US)
+            for (lineId in sampleLines) {
+                assertFalse("Sample line '$lineId' in English must not use Chinese asset", mockResolver.hasAsset(lineId, isEnglish = true))
+                val played = manager.testVoiceLine(lineId)
+                assertTrue("Sample line '$lineId' in English must succeed via English TTS", played)
+            }
+
+            manager.shutdown()
+        } finally {
+            Locale.setDefault(originalLocale)
+        }
+    }
+
+    @Test
+    fun testTestVoiceLine_FallbackToTtsWhenAssetMissing() {
+        val emptyResolver = createStreamMockResolver(emptySet())
+        val manager = DefaultDogVoiceManager(
+            context = context,
+            repository = repository,
+            assetResolver = emptyResolver
+        )
+
+        // Line exists in catalog, but asset is missing -> safe fallback
+        val result = manager.testVoiceLine("by_greeting_02")
+        assertTrue("testVoiceLine must return true on fallback", result)
+
+        manager.shutdown()
+    }
+
+    @Test
+    fun testTestVoice_BypassesDisabledSettingAndPlaysAsset() {
+        val originalLocale = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.TRADITIONAL_CHINESE)
+            repository.updateEnabled(false)
+
+            val mockResolver = createStreamMockResolver(setOf("by_greeting_01.m4a", "by_greeting_02.m4a", "by_greeting_03.m4a", "by_greeting_04.m4a", "by_greeting_05.m4a"))
+            val audioPlayer = DogVoiceAudioPlayer(
+                context = context,
+                mediaPlayerFactory = {
+                    object : MediaPlayer() {
+                        override fun setDataSource(fd: FileDescriptor?, offset: Long, length: Long) {}
+                        override fun prepare() {}
+                        override fun start() {}
+                        override fun stop() {}
+                        override fun release() {}
+                        override fun setAudioAttributes(attributes: AudioAttributes?) {}
+                    }
+                }
+            )
+
+            val manager = DefaultDogVoiceManager(
+                context = context,
+                repository = repository,
+                assetResolver = mockResolver,
+                audioPlayer = audioPlayer
+            )
+
+            // When disabled in Chinese, testVoice must still play the asset
+            manager.testVoice()
+            assertTrue(manager.isSpeaking.value)
+            assertEquals(DogVoiceCatalog.greeting01.subtitleZh, manager.currentSpeechText.value)
+
+            manager.shutdown()
+        } finally {
+            Locale.setDefault(originalLocale)
+        }
     }
 }

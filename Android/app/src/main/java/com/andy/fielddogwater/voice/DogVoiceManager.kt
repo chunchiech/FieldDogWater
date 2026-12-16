@@ -31,6 +31,7 @@ interface DogVoiceManager {
     fun speakText(text: String)
     fun speakLine(lineId: String): Boolean = false
     fun testVoice(dogName: String? = null)
+    fun testVoiceLine(lineId: String): Boolean = false
     fun resolveBestVoice(isEnglish: Boolean = Locale.getDefault().language == "en"): VoiceResolutionResult
     fun stop()
     fun shutdown()
@@ -298,18 +299,20 @@ class DefaultDogVoiceManager(
 
         val isEnglish = Locale.getDefault().language == "en"
         val catalogLine = DogVoiceCatalog.randomLineForEvent(event)
+        val text = catalogLine?.localizedSubtitle(isEnglish)
+            ?: DogVoiceLines.resolveVoiceLine(appContext, event, isEnglish)
 
-        // Priority 1: Check if pluggable asset exists and play via DogVoiceAudioPlayer
-        if (catalogLine != null && assetResolver.hasAsset(catalogLine.id)) {
-            val subtitle = catalogLine.localizedSubtitle(isEnglish)
+        // Priority 1: Check language-isolated audio asset
+        if (catalogLine != null && assetResolver.hasAsset(catalogLine.id, isEnglish)) {
             val played = audioPlayer.play(
                 lineId = catalogLine.id,
                 resolver = assetResolver,
+                isEnglish = isEnglish,
                 volume = settings.value.volume,
                 speechRate = settings.value.speechRate,
                 onStart = {
                     _isSpeaking.value = true
-                    _currentSpeechText.value = subtitle
+                    _currentSpeechText.value = text
                 },
                 onCompletion = {
                     _isSpeaking.value = false
@@ -321,17 +324,15 @@ class DefaultDogVoiceManager(
                 }
             )
             if (played) {
-                Log.i(TAG, "[Audio Asset] Playing pluggable audio asset: ${catalogLine.id} ($subtitle)")
+                Log.i(TAG, "[Audio Asset] Playing pluggable audio asset (isEnglish=$isEnglish): ${catalogLine.id} ($text)")
                 return
             }
-            Log.w(TAG, "[Audio Asset Failed] Fallback to TTS for line ${catalogLine.id}")
+            Log.w(TAG, "[Audio Asset Failed] Fallback to TTS for line ${catalogLine.id} (isEnglish=$isEnglish)")
         }
 
         // Priority 2: Fallback to Android native TextToSpeech
-        val text = catalogLine?.localizedSubtitle(isEnglish)
-            ?: DogVoiceLines.resolveVoiceLine(appContext, event, isEnglish)
-        Log.i(TAG, "[TTS Fallback - Asset not found] Event: $event (isEnglish=$isEnglish) -> '$text'")
-        speakTextInternal(text, bypassThrottle = true)
+        Log.i(TAG, "[TTS Fallback] Event: $event (isEnglish=$isEnglish) -> '$text'")
+        speakTextInternal(text, isEnglish = isEnglish, bypassThrottle = true)
     }
 
     override fun speakLine(lineId: String): Boolean {
@@ -349,10 +350,11 @@ class DefaultDogVoiceManager(
         val isEnglish = Locale.getDefault().language == "en"
         val subtitle = catalogLine.localizedSubtitle(isEnglish)
 
-        if (assetResolver.hasAsset(lineId)) {
+        if (assetResolver.hasAsset(lineId, isEnglish)) {
             val played = audioPlayer.play(
                 lineId = lineId,
                 resolver = assetResolver,
+                isEnglish = isEnglish,
                 volume = settings.value.volume,
                 speechRate = settings.value.speechRate,
                 onStart = {
@@ -371,7 +373,7 @@ class DefaultDogVoiceManager(
             if (played) return true
         }
 
-        speakTextInternal(subtitle, bypassThrottle = true)
+        speakTextInternal(subtitle, isEnglish = isEnglish, bypassThrottle = true)
         return true
     }
 
@@ -384,13 +386,53 @@ class DefaultDogVoiceManager(
     }
 
     override fun testVoice(dogName: String?) {
+        testVoiceLine(DogVoiceCatalog.greeting01.id)
+    }
+
+    override fun testVoiceLine(lineId: String): Boolean {
+        val catalogLine = DogVoiceCatalog.findLine(lineId)
         val isEnglish = Locale.getDefault().language == "en"
-        val text = DogVoiceLines.resolveVoiceLine(appContext, DogVoiceEvent.DOG_TAP, isEnglish)
-        speakTextInternal(text, bypassEnabledCheck = true)
+        val subtitle = catalogLine?.localizedSubtitle(isEnglish)
+            ?: DogVoiceLines.resolveVoiceLine(appContext, DogVoiceEvent.DOG_TAP, isEnglish)
+
+        stopPlayback()
+
+        // Priority 1: Pluggable Audio Asset strictly matching target language
+        if (assetResolver.hasAsset(lineId, isEnglish)) {
+            val played = audioPlayer.play(
+                lineId = lineId,
+                resolver = assetResolver,
+                isEnglish = isEnglish,
+                volume = settings.value.volume,
+                speechRate = settings.value.speechRate,
+                onStart = {
+                    _isSpeaking.value = true
+                    _currentSpeechText.value = subtitle
+                },
+                onCompletion = {
+                    _isSpeaking.value = false
+                    _currentSpeechText.value = null
+                },
+                onError = {
+                    _isSpeaking.value = false
+                    _currentSpeechText.value = null
+                }
+            )
+            if (played) {
+                Log.i(TAG, "[Test Voice - Audio Asset] Line: $lineId (isEnglish=$isEnglish) -> '$subtitle'")
+                return true
+            }
+        }
+
+        // Priority 2: Fallback to Android native TextToSpeech matching language
+        Log.i(TAG, "[Test Voice - TTS Fallback] Line: $lineId (isEnglish=$isEnglish) -> '$subtitle'")
+        speakTextInternal(subtitle, isEnglish = isEnglish, bypassEnabledCheck = true, bypassThrottle = true)
+        return true
     }
 
     private fun speakTextInternal(
         text: String,
+        isEnglish: Boolean = Locale.getDefault().language == "en",
         bypassEnabledCheck: Boolean = false,
         bypassThrottle: Boolean = false
     ) {
@@ -415,7 +457,6 @@ class DefaultDogVoiceManager(
 
         try {
             val ttsInstance = tts ?: return
-            val isEnglish = Locale.getDefault().language == "en"
 
             // Ensure current active voice matches target language
             val resolution = resolveBestVoice(isEnglish)
@@ -445,7 +486,7 @@ class DefaultDogVoiceManager(
                 params,
                 utteranceId
             )
-            Log.i(TAG, "Speaking voice text: '$text', result code: $result, voice: ${resolution.voiceName}, pitch: ${settings.value.pitch}, rate: ${settings.value.speechRate}")
+            Log.i(TAG, "Speaking voice text (isEnglish=$isEnglish): '$text', result code: $result, voice: ${resolution.voiceName}, pitch: ${settings.value.pitch}, rate: ${settings.value.speechRate}")
             if (result != TextToSpeech.SUCCESS) {
                 Log.w(TAG, "TextToSpeech.speak returned non-success code: $result")
                 _isSpeaking.value = false

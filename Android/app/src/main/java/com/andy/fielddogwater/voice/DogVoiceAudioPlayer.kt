@@ -68,12 +68,14 @@ class DogVoiceAudioPlayer(
 
     /**
      * Plays the audio asset for the given lineId using the provided VoiceAssetResolver.
+     * Enforces language isolation: passes isEnglish flag to resolver.
      * Returns true if successfully prepared and playback started, false if playback cannot start.
      */
     @Synchronized
     fun play(
         lineId: String,
         resolver: VoiceAssetResolver,
+        isEnglish: Boolean = false,
         volume: Float = 0.90f,
         speechRate: Float = 0.92f,
         onStart: (() -> Unit)? = null,
@@ -83,9 +85,9 @@ class DogVoiceAudioPlayer(
         // Enforce single active playback: cleanly stop and release any existing player
         stop()
 
-        val assetPath = resolver.resolveAssetPath(lineId)
+        val assetPath = resolver.resolveAssetPath(lineId, isEnglish)
         if (assetPath == null) {
-            Log.d(TAG, "No audio asset found for line: $lineId")
+            Log.d(TAG, "No audio asset found for line: $lineId (isEnglish=$isEnglish)")
             return false
         }
 
@@ -102,7 +104,7 @@ class DogVoiceAudioPlayer(
             player.setAudioAttributes(attributes)
 
             // Attempt to load through AssetFileDescriptor first
-            afd = resolver.openAssetFd(lineId)
+            afd = resolver.openAssetFd(lineId, isEnglish)
             if (afd != null) {
                 player.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
                 try {
@@ -111,7 +113,7 @@ class DogVoiceAudioPlayer(
                 afd = null
             } else {
                 // If openFd fails (e.g. compressed asset or stream-only), extract to cache
-                val cachedFile = cacheAssetToTempFile(resolver, lineId, assetPath)
+                val cachedFile = cacheAssetToTempFile(resolver, lineId, assetPath, isEnglish)
                 if (cachedFile != null) {
                     player.setDataSource(cachedFile.absolutePath)
                 } else {
@@ -184,12 +186,12 @@ class DogVoiceAudioPlayer(
         }
     }
 
-    private fun cacheAssetToTempFile(resolver: VoiceAssetResolver, lineId: String, assetPath: String): File? {
+    private fun cacheAssetToTempFile(resolver: VoiceAssetResolver, lineId: String, assetPath: String, isEnglish: Boolean = false): File? {
         return try {
             val extension = assetPath.substringAfterLast('.', "m4a")
             val cacheDir = File(context.cacheDir, "voice_cache").apply { mkdirs() }
             val tempFile = File(cacheDir, "$lineId.$extension")
-            val stream = resolver.openAssetStream(lineId) ?: return null
+            val stream = resolver.openAssetStream(lineId, isEnglish) ?: return null
             stream.use { input ->
                 FileOutputStream(tempFile).use { output ->
                     input.copyTo(output)
@@ -197,7 +199,7 @@ class DogVoiceAudioPlayer(
             }
             tempFile
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to cache asset stream for $lineId", e)
+            Log.w(TAG, "Failed to cache asset stream for $lineId (isEnglish=$isEnglish)", e)
             null
         }
     }

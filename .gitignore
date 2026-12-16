@@ -29,3 +29,38 @@ xcuserdata/
 # Support repository clone
 FieldDogWater-Support/
 Support/
+
+# Environment, IDE, Gradle & Node
+.env
+.env.*
+.gradle/
+.idea/
+local.properties
+node_modules/
+
+# Signing Credentials, Keystores & Service Accounts
+*.jks
+*.keystore
+keystore/
+key.properties
+keystore.properties
+*service-account*.json
+*credentials*.json
+google-services.json
+GoogleService-Info.plist
+*.p12
+*.cer
+*.mobileprovision
+*.pem
+*.key
+
+# Test Results, Databases, Backups & Scratch
+*.xcresult/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+*.bak
+scratch/

@@ -1,10 +1,14 @@
 package com.andy.fielddogwater.ui.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -24,6 +28,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -31,28 +36,26 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.andy.fielddogwater.domain.model.CuteActionType
 import com.andy.fielddogwater.domain.model.Dog
 import com.andy.fielddogwater.domain.model.DogCoatColor
 import com.andy.fielddogwater.domain.model.DogEarType
+import com.andy.fielddogwater.domain.model.DogInteractionState
 import com.andy.fielddogwater.domain.model.DogMood
+import com.andy.fielddogwater.domain.model.DogPuppetState
+import com.andy.fielddogwater.domain.model.PettingType
+import com.andy.fielddogwater.domain.model.PlayActionType
 import com.andy.fielddogwater.ui.theme.AppTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
- * 1:1 port of iOS `Views/Dog/DogVectorArtView.swift`.
+ * 1:1 Parity port of iOS `Views/Dog/DogVectorArtView.swift`.
  *
- * Every geometry value below is the literal iOS `size`-relative ratio, and the
- * draw order matches the iOS ZStack order:
- *   glow -> tail -> body(torso, chest, paws, collar+bell) -> head(ears, head base,
- *   spotted patch, snout, nose, mouth, cheeks, eyes) -> mood overlays.
- *
- * Coordinate convention: iOS builds subviews in a `size x size` box with default
- * centre alignment and then applies `.offset(...)`. The equivalent absolute point is
- * `(0.5 + dx) * size`. HStack children are spaced exactly as in iOS, so their centres
- * are recomputed from the same stack widths.
- *
- * iOS uses SF Symbols for the mood overlays; those are redrawn here as vector
- * paths (no emoji, no bitmaps).
+ * Full puppet animation system featuring:
+ * - Dynamic articulation: Head tilt, Ear wiggle, Body wiggle, Jump offset, Squash & stretch
+ * - Overlays: Floating heart, Sleeping Zzz, Water & sparkle burst, Greeting alert
+ * - Mood-responsive Pixar-grade 3D shading, moist black nose, amber reflections, and golden bell.
  */
 @Composable
 fun DogVectorArtView(
@@ -60,54 +63,382 @@ fun DogVectorArtView(
     modifier: Modifier = Modifier,
     mood: DogMood = DogMood.CHEERFUL,
     size: Dp = 120.dp,
-    isAnimated: Boolean = true
+    isAnimated: Boolean = true,
+    puppetState: DogPuppetState = DogPuppetState.NORMAL,
+    interactionState: DogInteractionState? = null
 ) {
+    val activeState = interactionState ?: puppetState.toInteractionState
     val ios = mood.toIOSMood()
 
     val primary = parseHexColor(dog.coatColor.hexColor, Color(0xFFE6A64D))
     val secondary = parseHexColor(dog.coatColor.secondaryHex, primary)
     val collar = parseHexColor(dog.collarColorHex, Color(0xFFE74C3C))
 
-    // iOS: withAnimation(.easeInOut(duration: tailSpeed).repeatForever(autoreverses: true)) { tailAngle = tailRange }
+    // Interactive Animatable puppet parameters
+    val jumpOffsetY = remember { Animatable(0f) }
+    val squashStretchX = remember { Animatable(1f) }
+    val squashStretchY = remember { Animatable(1f) }
+    val headTiltAngle = remember { Animatable(0f) }
+    val earWiggleOffset = remember { Animatable(0f) }
+    val bodyWiggleAngle = remember { Animatable(0f) }
+    val heartOffsetY = remember { Animatable(0f) }
+    val heartOpacity = remember { Animatable(0f) }
+    val idleZOffset = remember { Animatable(0f) }
+    val idleZOpacity = remember { Animatable(0f) }
+
+    var isWaggingFast by remember { mutableStateOf(false) }
+    var isSmileEyes by remember { mutableStateOf(false) }
+    var isHeadPetBlink by remember { mutableStateOf(false) }
+    var showFloatingHeart by remember { mutableStateOf(false) }
+    var showWaterBurst by remember { mutableStateOf(false) }
+
+    val isSleepingState = activeState is DogInteractionState.Sleeping
+
+    // State machine driving animations
+    LaunchedEffect(activeState) {
+        when (activeState) {
+            is DogInteractionState.Idle -> {
+                isWaggingFast = false
+                isSmileEyes = false
+                showFloatingHeart = false
+                showWaterBurst = false
+                launch { jumpOffsetY.animateTo(0f, spring(0.7f, Spring.StiffnessMedium)) }
+                launch { squashStretchX.animateTo(1f, spring(0.7f, Spring.StiffnessMedium)) }
+                launch { squashStretchY.animateTo(1f, spring(0.7f, Spring.StiffnessMedium)) }
+                launch { headTiltAngle.animateTo(0f, spring(0.7f, Spring.StiffnessMedium)) }
+                launch { earWiggleOffset.animateTo(0f, spring(0.7f, Spring.StiffnessMedium)) }
+                launch { bodyWiggleAngle.animateTo(0f, spring(0.7f, Spring.StiffnessMedium)) }
+                launch { idleZOpacity.animateTo(0f, tween(300)) }
+                launch { heartOpacity.animateTo(0f, tween(200)) }
+            }
+            is DogInteractionState.Greeting -> {
+                isWaggingFast = true
+                isSmileEyes = false
+                launch { headTiltAngle.animateTo(6f, spring(0.65f, Spring.StiffnessMedium)) }
+                launch { earWiggleOffset.animateTo(3f, spring(0.65f, Spring.StiffnessMedium)) }
+                launch {
+                    jumpOffsetY.animateTo(-8f, spring(0.65f, Spring.StiffnessMedium))
+                    delay(300)
+                    jumpOffsetY.animateTo(0f, spring(0.6f, Spring.StiffnessMedium))
+                }
+            }
+            is DogInteractionState.Petting -> {
+                when (activeState.type) {
+                    is PettingType.Head -> {
+                        isWaggingFast = true
+                        showFloatingHeart = true
+                        isHeadPetBlink = true
+                        launch {
+                            delay(250)
+                            isHeadPetBlink = false
+                        }
+                        launch { headTiltAngle.animateTo(10f, spring(0.6f, Spring.StiffnessMedium)) }
+                        launch { earWiggleOffset.animateTo(4f, spring(0.6f, Spring.StiffnessMedium)) }
+                        launch {
+                            heartOffsetY.snapTo(0f)
+                            heartOpacity.snapTo(1f)
+                            heartOffsetY.animateTo(-22f, tween(600, easing = FastOutSlowInEasing))
+                            heartOpacity.animateTo(0f, tween(600))
+                            showFloatingHeart = false
+                        }
+                    }
+                    is PettingType.Ears -> {
+                        isWaggingFast = true
+                        isSmileEyes = true
+                        launch {
+                            repeat(3) {
+                                earWiggleOffset.animateTo(6f, tween(120))
+                                earWiggleOffset.animateTo(-6f, tween(120))
+                            }
+                            earWiggleOffset.animateTo(0f, spring())
+                        }
+                    }
+                    is PettingType.Body -> {
+                        when (activeState.type.action) {
+                            CuteActionType.BOUNCE -> {
+                                isWaggingFast = true
+                                launch {
+                                    squashStretchX.animateTo(0.94f, spring(0.5f, Spring.StiffnessMedium))
+                                    squashStretchX.animateTo(1.06f, spring(0.6f, Spring.StiffnessMedium))
+                                    squashStretchX.animateTo(1.0f, spring())
+                                    isWaggingFast = false
+                                }
+                                launch {
+                                    squashStretchY.animateTo(1.08f, spring(0.5f, Spring.StiffnessMedium))
+                                    squashStretchY.animateTo(0.94f, spring(0.6f, Spring.StiffnessMedium))
+                                    squashStretchY.animateTo(1.0f, spring())
+                                }
+                                launch {
+                                    jumpOffsetY.animateTo(-16f, spring(0.5f, Spring.StiffnessMedium))
+                                    delay(250)
+                                    jumpOffsetY.animateTo(0f, spring(0.6f, Spring.StiffnessMedium))
+                                }
+                            }
+                            CuteActionType.PLAYFUL_WIGGLE -> {
+                                isWaggingFast = true
+                                launch {
+                                    repeat(2) {
+                                        bodyWiggleAngle.animateTo(7.5f, tween(140))
+                                        bodyWiggleAngle.animateTo(-7.5f, tween(140))
+                                    }
+                                    bodyWiggleAngle.animateTo(0f, spring())
+                                    isWaggingFast = false
+                                }
+                            }
+                            CuteActionType.GENTLE_STRETCH -> {
+                                launch {
+                                    squashStretchX.animateTo(1.10f, tween(400))
+                                    delay(100)
+                                    squashStretchX.animateTo(1.0f, spring(0.7f, Spring.StiffnessMedium))
+                                }
+                                launch {
+                                    squashStretchY.animateTo(0.92f, tween(400))
+                                    delay(100)
+                                    squashStretchY.animateTo(1.0f, spring(0.7f, Spring.StiffnessMedium))
+                                }
+                                launch {
+                                    headTiltAngle.animateTo(-6f, tween(400))
+                                    delay(100)
+                                    headTiltAngle.animateTo(0f, spring(0.7f, Spring.StiffnessMedium))
+                                }
+                            }
+                        }
+                    }
+                    is PettingType.Belly -> {
+                        isWaggingFast = true
+                        isSmileEyes = true
+                        launch { headTiltAngle.animateTo(-6f, spring(0.65f, Spring.StiffnessMedium)) }
+                        launch { jumpOffsetY.animateTo(-4f, spring(0.65f, Spring.StiffnessMedium)) }
+                        launch { squashStretchX.animateTo(1.06f, spring(0.65f, Spring.StiffnessMedium)) }
+                        launch { squashStretchY.animateTo(0.94f, spring(0.65f, Spring.StiffnessMedium)) }
+                    }
+                    is PettingType.BellyRoll -> {
+                        isWaggingFast = true
+                        isSmileEyes = true
+                        showFloatingHeart = true
+                        launch { bodyWiggleAngle.animateTo(45f, spring(0.6f, Spring.StiffnessMedium)) }
+                        launch { headTiltAngle.animateTo(-12f, spring(0.6f, Spring.StiffnessMedium)) }
+                        launch { squashStretchX.animateTo(1.12f, spring(0.6f, Spring.StiffnessMedium)) }
+                        launch { squashStretchY.animateTo(0.88f, spring(0.6f, Spring.StiffnessMedium)) }
+                        launch { jumpOffsetY.animateTo(4f, spring(0.6f, Spring.StiffnessMedium)) }
+                        launch {
+                            heartOffsetY.snapTo(0f)
+                            heartOpacity.snapTo(1f)
+                            heartOffsetY.animateTo(-26f, tween(800))
+                            heartOpacity.animateTo(0f, tween(600))
+                            showFloatingHeart = false
+                        }
+                    }
+                    is PettingType.Continuous -> {
+                        isWaggingFast = true
+                        isSmileEyes = true
+                        showFloatingHeart = true
+                        launch {
+                            repeat(4) {
+                                headTiltAngle.animateTo(5f, tween(200))
+                                headTiltAngle.animateTo(-5f, tween(200))
+                            }
+                            headTiltAngle.animateTo(0f, spring())
+                        }
+                        launch {
+                            heartOffsetY.snapTo(0f)
+                            heartOpacity.snapTo(1f)
+                            heartOffsetY.animateTo(-30f, tween(1000))
+                            heartOpacity.animateTo(0f, tween(600))
+                            showFloatingHeart = false
+                        }
+                    }
+                    is PettingType.Nuzzle -> {
+                        isWaggingFast = true
+                        isSmileEyes = true
+                        launch {
+                            repeat(2) {
+                                headTiltAngle.animateTo(8f, tween(220))
+                                headTiltAngle.animateTo(-8f, tween(220))
+                            }
+                            headTiltAngle.animateTo(0f, spring())
+                        }
+                    }
+                }
+            }
+            is DogInteractionState.Playing -> {
+                val cuteAction = when (activeState.action) {
+                    PlayActionType.BOUNCE -> CuteActionType.BOUNCE
+                    PlayActionType.PLAYFUL_WIGGLE -> CuteActionType.PLAYFUL_WIGGLE
+                    PlayActionType.GENTLE_STRETCH -> CuteActionType.GENTLE_STRETCH
+                }
+                when (cuteAction) {
+                    CuteActionType.BOUNCE -> {
+                        isWaggingFast = true
+                        launch {
+                            squashStretchX.animateTo(0.94f, spring(0.5f, Spring.StiffnessMedium))
+                            squashStretchX.animateTo(1.06f, spring(0.6f, Spring.StiffnessMedium))
+                            squashStretchX.animateTo(1.0f, spring())
+                            isWaggingFast = false
+                        }
+                        launch {
+                            squashStretchY.animateTo(1.08f, spring(0.5f, Spring.StiffnessMedium))
+                            squashStretchY.animateTo(0.94f, spring(0.6f, Spring.StiffnessMedium))
+                            squashStretchY.animateTo(1.0f, spring())
+                        }
+                        launch {
+                            jumpOffsetY.animateTo(-16f, spring(0.5f, Spring.StiffnessMedium))
+                            delay(250)
+                            jumpOffsetY.animateTo(0f, spring(0.6f, Spring.StiffnessMedium))
+                        }
+                    }
+                    CuteActionType.PLAYFUL_WIGGLE -> {
+                        isWaggingFast = true
+                        launch {
+                            repeat(2) {
+                                bodyWiggleAngle.animateTo(7.5f, tween(140))
+                                bodyWiggleAngle.animateTo(-7.5f, tween(140))
+                            }
+                            bodyWiggleAngle.animateTo(0f, spring())
+                            isWaggingFast = false
+                        }
+                    }
+                    CuteActionType.GENTLE_STRETCH -> {
+                        launch {
+                            squashStretchX.animateTo(1.10f, tween(400))
+                            delay(100)
+                            squashStretchX.animateTo(1.0f, spring(0.7f, Spring.StiffnessMedium))
+                        }
+                        launch {
+                            squashStretchY.animateTo(0.92f, tween(400))
+                            delay(100)
+                            squashStretchY.animateTo(1.0f, spring(0.7f, Spring.StiffnessMedium))
+                        }
+                        launch {
+                            headTiltAngle.animateTo(-6f, tween(400))
+                            delay(100)
+                            headTiltAngle.animateTo(0f, spring(0.7f, Spring.StiffnessMedium))
+                        }
+                    }
+                }
+            }
+            is DogInteractionState.Speaking -> {
+                isWaggingFast = true
+                launch {
+                    repeat(3) {
+                        headTiltAngle.animateTo(4f, tween(150))
+                        headTiltAngle.animateTo(-4f, tween(150))
+                    }
+                    headTiltAngle.animateTo(0f, spring())
+                    isWaggingFast = false
+                }
+            }
+            is DogInteractionState.Happy -> {
+                isWaggingFast = true
+                isSmileEyes = true
+                launch {
+                    jumpOffsetY.animateTo(-14f, spring(0.55f, Spring.StiffnessMedium))
+                    delay(300)
+                    jumpOffsetY.animateTo(0f, spring())
+                }
+            }
+            is DogInteractionState.Sleeping -> {
+                isWaggingFast = false
+                isSmileEyes = false
+                launch { headTiltAngle.animateTo(-5f, tween(800)) }
+                launch { earWiggleOffset.animateTo(-2f, tween(800)) }
+                launch { idleZOffset.animateTo(-18f, tween(800)) }
+                launch { idleZOpacity.animateTo(1f, tween(800)) }
+            }
+            is DogInteractionState.Drinking -> {
+                isWaggingFast = true
+                showWaterBurst = true
+                launch {
+                    jumpOffsetY.animateTo(-26f, spring(0.55f, Spring.StiffnessMedium))
+                    delay(350)
+                    jumpOffsetY.animateTo(0f, spring(0.6f, Spring.StiffnessMedium))
+                }
+                launch {
+                    squashStretchX.animateTo(0.92f, spring(0.55f, Spring.StiffnessMedium))
+                    squashStretchY.animateTo(1.10f, spring(0.55f, Spring.StiffnessMedium))
+                    delay(350)
+                    squashStretchX.animateTo(1.10f, spring(0.6f, Spring.StiffnessMedium))
+                    squashStretchY.animateTo(0.90f, spring(0.6f, Spring.StiffnessMedium))
+                    delay(350)
+                    squashStretchX.animateTo(1.0f, spring())
+                    squashStretchY.animateTo(1.0f, spring())
+                    showWaterBurst = false
+                    isWaggingFast = false
+                }
+            }
+            is DogInteractionState.Celebration -> {
+                isWaggingFast = true
+                showWaterBurst = true
+                launch {
+                    jumpOffsetY.animateTo(-34f, spring(0.5f, Spring.StiffnessMedium))
+                    delay(400)
+                    jumpOffsetY.animateTo(0f, spring(0.6f, Spring.StiffnessMedium))
+                }
+                launch {
+                    squashStretchX.animateTo(0.88f, spring(0.5f, Spring.StiffnessMedium))
+                    squashStretchY.animateTo(1.14f, spring(0.5f, Spring.StiffnessMedium))
+                    delay(400)
+                    squashStretchX.animateTo(1.08f, spring(0.6f, Spring.StiffnessMedium))
+                    squashStretchY.animateTo(0.92f, spring(0.6f, Spring.StiffnessMedium))
+                    delay(400)
+                    squashStretchX.animateTo(1.0f, spring())
+                    squashStretchY.animateTo(1.0f, spring())
+                    isWaggingFast = false
+                    showWaterBurst = false
+                }
+            }
+        }
+    }
+
+    // Ambient tail wagging
     val transition = rememberInfiniteTransition(label = "dog_vector_art")
+    val tailDurationMillis = if (isWaggingFast) {
+        (ios.tailSpeed * 1000f * 0.45f).toInt().coerceAtLeast(140)
+    } else {
+        (ios.tailSpeed * 1000f).toInt()
+    }
     val tailProgress by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
             animation = tween(
-                durationMillis = (ios.tailSpeed * 1000f).toInt(),
+                durationMillis = tailDurationMillis,
                 easing = EaseInOutIOS
             ),
             repeatMode = RepeatMode.Reverse
         ),
         label = "tailAngle"
     )
-    // iOS: withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { breatheOffset = 2.5 }
+
+    // Gentle breathing animation (slower when sleeping)
+    val breatheDuration = if (isSleepingState) 2400 else 1600
     val breatheProgress by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1600, easing = EaseInOutIOS),
+            animation = tween(durationMillis = breatheDuration, easing = EaseInOutIOS),
             repeatMode = RepeatMode.Reverse
         ),
         label = "breatheOffset"
     )
 
-    // iOS: Timer.scheduledTimer(withTimeInterval: 4.0) { blink = true; +0.15s -> blink = false }
+    // Periodic natural blinking
     var blink by remember { mutableStateOf(false) }
     LaunchedEffect(isAnimated) {
         blink = false
         if (!isAnimated) return@LaunchedEffect
         while (true) {
-            delay(4000)
+            delay(3800)
             blink = true
-            delay(150)
+            delay(120)
             blink = false
         }
     }
 
-    val tailAngle = if (isAnimated) tailProgress * ios.tailRange else 0f
-    val breatheDp = if (isAnimated) breatheProgress * 2.5f else 0f
+    val tailMultiplier = if (isWaggingFast) 1.5f else 1.0f
+    val tailAngle = if (isAnimated && !isSleepingState) tailProgress * ios.tailRange * tailMultiplier else 0f
+    val breatheMaxDp = if (isSleepingState) 1.4f else 2.5f
+    val breatheDp = if (isAnimated) breatheProgress * breatheMaxDp else 0f
 
     Box(
         modifier = modifier.size(size),
@@ -117,23 +448,78 @@ fun DogVectorArtView(
             val s = this@Canvas.size.minDimension
             val bY = breatheDp.dp.toPx()
 
-            // Optical vertical centering: shift up by 0.03s to achieve balanced top/bottom margins
-            val opticalCenterOffsetY = -s * 0.03f
-
-            // Ear-type optical visual weight compensation: floppy/round ears sit lower/wider, so give slight boost
+            // Role-specific optical visual weight and scale compensation (+11-15%)
+            // Floppy ears hang down with lower vertical visual weight; Prick ears stand tall.
             val earScale = when (dog.earType) {
-                DogEarType.FLOPPY -> 1.05f
-                DogEarType.SEMI_PRICK, DogEarType.ROUND -> 1.02f
-                DogEarType.PRICK -> 1.0f
+                DogEarType.FLOPPY -> 1.15f // +15% visual boost for floppy ears (e.g. Little White)
+                DogEarType.SEMI_PRICK, DogEarType.ROUND -> 1.13f // +13% visual boost
+                DogEarType.PRICK -> 1.11f // +11% visual boost for prick ears (e.g. Big Yellow, General Black-Back)
             }
 
-            translate(left = 0f, top = opticalCenterOffsetY) {
+            // Optical vertical centering:
+            // Floppy ears have a lower center of gravity -> shift up slightly more (-0.032s)
+            // Prick ears stand up high -> keep shift gentle (-0.016s) to balance top and bottom margins perfectly
+            val opticalCenterOffsetY = when (dog.earType) {
+                DogEarType.FLOPPY -> -s * 0.032f
+                DogEarType.SEMI_PRICK, DogEarType.ROUND -> -s * 0.024f
+                DogEarType.PRICK -> -s * 0.016f
+            }
+            val jumpOffsetPx = jumpOffsetY.value.dp.toPx()
+
+            translate(left = 0f, top = opticalCenterOffsetY + jumpOffsetPx) {
                 scale(scale = earScale, pivot = Offset(s * 0.5f, s * 0.5f)) {
+                    drawGroundShadow(s)
                     drawGlow(ios, s)
+
+                    // Tail
                     drawTail(primary, secondary, s, tailAngle)
-                    drawBody(dog, primary, secondary, collar, s, bY)
-                    drawHead(dog, ios, primary, secondary, s, bY * 0.6f, blink)
+
+                    // Body with squash/stretch and playful wiggle
+                    val bodyPivot = Offset(s * 0.5f, s * 0.68f + bY)
+                    scale(
+                        scaleX = squashStretchX.value,
+                        scaleY = squashStretchY.value,
+                        pivot = bodyPivot
+                    ) {
+                        rotate(degrees = bodyWiggleAngle.value, pivot = bodyPivot) {
+                            drawHindLegs(dog, primary, secondary, s, bY)
+                            drawBody(dog, primary, secondary, s, bY)
+                            drawCollarAndBell(collar, s, bY)
+                        }
+                    }
+
+                    // Head with tilt rotation
+                    val headPivot = Offset(s * 0.5f, s * 0.52f + bY * 0.6f)
+                    rotate(degrees = headTiltAngle.value, pivot = headPivot) {
+                        drawHead(
+                            dog = dog,
+                            mood = ios,
+                            primary = primary,
+                            secondary = secondary,
+                            s = s,
+                            bY = bY * 0.6f,
+                            blink = blink || isHeadPetBlink,
+                            isSmileEyes = isSmileEyes,
+                            isSleeping = isSleepingState,
+                            earWiggleOffset = earWiggleOffset.value,
+                            interactionState = activeState
+                        )
+                    }
+
                     drawMoodOverlays(ios, s)
+
+                    // Puppet Interactive Overlays
+                    drawPuppetOverlays(
+                        s = s,
+                        showFloatingHeart = showFloatingHeart,
+                        heartOffsetY = heartOffsetY.value.dp.toPx(),
+                        heartOpacity = heartOpacity.value,
+                        showWaterBurst = showWaterBurst,
+                        isSleeping = isSleepingState,
+                        idleZOffset = idleZOffset.value.dp.toPx(),
+                        idleZOpacity = idleZOpacity.value,
+                        showGreetingAlert = activeState is DogInteractionState.Greeting
+                    )
                 }
             }
         }
@@ -158,7 +544,6 @@ private fun DogMood.toIOSMood(): IOSMood = when (this) {
     DogMood.FULLY_HYDRATED -> IOSMood.FULLY_HYDRATED
 }
 
-/** iOS `setupAnimations()` tail speed / range per mood. */
 private val IOSMood.tailSpeed: Float
     get() = when (this) {
         IOSMood.VERY_THIRSTY -> 1.2f
@@ -177,12 +562,31 @@ private val IOSMood.tailRange: Float
         IOSMood.EXCITED, IOSMood.FULLY_HYDRATED -> 32f
     }
 
-/** iOS `earAngle(isLeft:)`. */
-private fun IOSMood.earAngle(isLeft: Boolean): Float = when (this) {
-    IOSMood.VERY_THIRSTY -> if (isLeft) -35f else 35f
-    IOSMood.WAKING_UP -> if (isLeft) -20f else 20f
-    IOSMood.ENERGIZING, IOSMood.CHEERFUL -> if (isLeft) -10f else 10f
-    IOSMood.EXCITED, IOSMood.FULLY_HYDRATED -> if (isLeft) -5f else 5f
+private fun getEarAngle(
+    isLeft: Boolean,
+    mood: IOSMood,
+    interactionState: DogInteractionState,
+    earWiggleOffset: Float
+): Float {
+    if (interactionState is DogInteractionState.Sleeping) {
+        return if (isLeft) -30f else 30f // Droopy resting ears
+    }
+    if (interactionState is DogInteractionState.Greeting) {
+        return if (isLeft) -2f else 2f   // Perked up alert ears
+    }
+    if (interactionState is DogInteractionState.Petting) {
+        when (interactionState.type) {
+            is PettingType.Ears -> return if (isLeft) -36f + earWiggleOffset else 36f - earWiggleOffset
+            is PettingType.BellyRoll -> return if (isLeft) -22f else 22f
+            else -> Unit
+        }
+    }
+    return when (mood) {
+        IOSMood.VERY_THIRSTY -> if (isLeft) -35f else 35f
+        IOSMood.WAKING_UP -> if (isLeft) -20f else 20f
+        IOSMood.ENERGIZING, IOSMood.CHEERFUL -> if (isLeft) -10f else 10f
+        IOSMood.EXCITED, IOSMood.FULLY_HYDRATED -> if (isLeft) -5f else 5f
+    }
 }
 
 /** iOS `.easeInOut` = cubic-bezier(0.42, 0, 0.58, 1). */
@@ -191,6 +595,31 @@ private val EaseInOutIOS = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
 // ---------------------------------------------------------------------------
 // Layers
 // ---------------------------------------------------------------------------
+
+/** Ground contact shadow so the dog is grounded on the path/grass rather than floating. */
+private fun DrawScope.drawGroundShadow(s: Float) {
+    val groundY = s * 0.915f
+    // Soft outer ambient shadow
+    drawOval(
+        brush = Brush.radialGradient(
+            colors = listOf(Color.Black.copy(alpha = 0.14f), Color.Transparent),
+            center = Offset(s * 0.50f, groundY),
+            radius = s * 0.33f
+        ),
+        topLeft = Offset(s * 0.50f - s * 0.33f, groundY - s * 0.055f),
+        size = Size(s * 0.66f, s * 0.11f)
+    )
+    // Dense contact shadow directly beneath paws and bottom
+    drawOval(
+        brush = Brush.radialGradient(
+            colors = listOf(Color.Black.copy(alpha = 0.20f), Color.Transparent),
+            center = Offset(s * 0.50f, groundY),
+            radius = s * 0.22f
+        ),
+        topLeft = Offset(s * 0.50f - s * 0.22f, groundY - s * 0.028f),
+        size = Size(s * 0.44f, s * 0.056f)
+    )
+}
 
 /** iOS glow: radial riceGold 0.4 -> clear, startRadius 0.2s, endRadius 0.65s. */
 private fun DrawScope.drawGlow(mood: IOSMood, s: Float) {
@@ -210,7 +639,7 @@ private fun DrawScope.drawGlow(mood: IOSMood, s: Float) {
 /**
  * iOS `tailView`: path in the size x size box, `.offset(x: 0.28s, y: 0.12s)`,
  * gradient primary->secondary bottomLeading->topTrailing, rotated about
- * `.bottomLeading` (which is the offset view's (0, size) corner).
+ * `.bottomLeading`.
  */
 private fun DrawScope.drawTail(
     primary: Color,
@@ -218,18 +647,18 @@ private fun DrawScope.drawTail(
     s: Float,
     tailAngle: Float
 ) {
-    val pivot = Offset(s * 0.28f, s * 1.12f) // view bottomLeading after offset
+    val pivot = Offset(s * 0.28f, s * 1.12f)
     rotate(degrees = tailAngle, pivot = pivot) {
         val path = Path().apply {
-            moveTo(s * 0.28f, s * 0.24f)                                            // (0, 0.12s)
-            quadraticTo(s * 0.42f, s * 0.18f, s * 0.46f, s * 0.04f)           // ctrl(0.14s,0.06s) -> (0.18s,-0.08s)
-            quadraticTo(s * 0.40f, s * 0.12f, s * 0.32f, s * 0.26f)           // ctrl(0.12s,0)      -> (0.04s,0.14s)
+            moveTo(s * 0.28f, s * 0.24f)
+            quadraticTo(s * 0.42f, s * 0.18f, s * 0.46f, s * 0.04f)
+            quadraticTo(s * 0.40f, s * 0.12f, s * 0.32f, s * 0.26f)
             close()
         }
         drawPath(
             path = path,
             brush = Brush.linearGradient(
-                colors = listOf(primary, secondary),
+                colors = listOf(primary.lighten(0.08f), secondary),
                 start = Offset(0f, s),
                 end = Offset(s, 0f)
             )
@@ -237,86 +666,263 @@ private fun DrawScope.drawTail(
     }
 }
 
-/** iOS `dogBodyView` (offset y = breatheOffset). */
+/** Chubby sitting hind legs curving into body silhouette. */
+private fun DrawScope.drawHindLegs(
+    dog: Dog,
+    primary: Color,
+    secondary: Color,
+    s: Float,
+    bY: Float
+) {
+    val thighRx = s * 0.13f
+    val thighRy = s * 0.13f
+    val thighCy = s * 0.74f + bY
+
+    // Left hind thigh
+    val leftThighCx = s * 0.32f
+    drawOval(
+        brush = Brush.radialGradient(
+            colors = listOf(primary, primary.darken(0.12f)),
+            center = Offset(leftThighCx, thighCy),
+            radius = thighRx * 1.5f
+        ),
+        topLeft = Offset(leftThighCx - thighRx, thighCy - thighRy),
+        size = Size(thighRx * 2f, thighRy * 2f)
+    )
+
+    // Right hind thigh
+    val rightThighCx = s * 0.68f
+    drawOval(
+        brush = Brush.radialGradient(
+            colors = listOf(primary, primary.darken(0.12f)),
+            center = Offset(rightThighCx, thighCy),
+            radius = thighRx * 1.5f
+        ),
+        topLeft = Offset(rightThighCx - thighRx, thighCy - thighRy),
+        size = Size(thighRx * 2f, thighRy * 2f)
+    )
+}
+
+/** 3D Torso with directional lighting, chest fluff, and 3D front paws. */
 private fun DrawScope.drawBody(
     dog: Dog,
     primary: Color,
     secondary: Color,
-    collar: Color,
     s: Float,
     bY: Float
 ) {
-    // Main torso: Ellipse 0.52s x 0.44s, gradient primary -> primary(0.9), offset y 0.18s
     val torsoCx = s * 0.50f
     val torsoCy = s * 0.68f + bY
     val torsoRx = s * 0.26f
     val torsoRy = s * 0.22f
+
+    // Main torso with top-left key sunlight gradient
     drawOval(
-        brush = Brush.verticalGradient(
-            colors = listOf(primary, primary.copy(alpha = 0.9f)),
-            startY = torsoCy - torsoRy,
-            endY = torsoCy + torsoRy
+        brush = Brush.linearGradient(
+            colors = listOf(
+                primary.lighten(0.12f),
+                primary,
+                primary.darken(0.14f)
+            ),
+            start = Offset(torsoCx - torsoRx * 0.8f, torsoCy - torsoRy * 0.8f),
+            end = Offset(torsoCx + torsoRx * 0.6f, torsoCy + torsoRy)
         ),
         topLeft = Offset(torsoCx - torsoRx, torsoCy - torsoRy),
         size = Size(torsoRx * 2f, torsoRy * 2f)
     )
 
-    // Underbelly / chest patch: yellowWhite | spotted | blackBack
-    if (dog.coatColor == DogCoatColor.YELLOW_WHITE ||
+    // Underbelly / chest patch
+    val hasChestPatch = dog.coatColor == DogCoatColor.YELLOW_WHITE ||
         dog.coatColor == DogCoatColor.SPOTTED ||
-        dog.coatColor == DogCoatColor.BLACK_BACK
-    ) {
+        dog.coatColor == DogCoatColor.BLACK_BACK ||
+        dog.coatColor == DogCoatColor.CREAM ||
+        dog.coatColor == DogCoatColor.WHITE
+
+    if (hasChestPatch) {
+        val chestColor = if (dog.coatColor == DogCoatColor.WHITE) {
+            Color.White.copy(alpha = 0.95f)
+        } else {
+            secondary
+        }
         val cx = s * 0.50f
         val cy = s * 0.70f + bY
         val rx = s * 0.16f
         val ry = s * 0.15f
+
+        // Soft chest patch with subtle radial softness
         drawOval(
-            color = secondary,
+            brush = Brush.radialGradient(
+                colors = listOf(chestColor, chestColor.copy(alpha = 0.90f)),
+                center = Offset(cx, cy - ry * 0.3f),
+                radius = rx * 1.3f
+            ),
             topLeft = Offset(cx - rx, cy - ry),
             size = Size(rx * 2f, ry * 2f)
         )
+
+        // Cute chest fluff scalloped tip
+        val fluffPath = Path().apply {
+            moveTo(cx - rx * 0.45f, cy + ry * 0.4f)
+            quadraticTo(cx, cy + ry * 0.85f, cx + rx * 0.45f, cy + ry * 0.4f)
+            close()
+        }
+        drawPath(fluffPath, chestColor)
     }
 
-    // Front paws: two RoundedRectangle 0.11s x 0.16s, corner 0.04s, HStack spacing 0.14s, offset y 0.34s
+    // Front paws: two rounded capsules with 3D gradient, toe separators & cute paw-pad highlights
     val pawColor = if (dog.coatColor == DogCoatColor.YELLOW_WHITE) secondary else primary
-    val pawW = s * 0.11f
-    val pawH = s * 0.16f
+    val pawW = s * 0.115f
+    val pawH = s * 0.165f
     val pawTop = s * 0.84f + bY - pawH / 2f
+    val pawCorner = CornerRadius(s * 0.045f)
+
+    listOf(s * 0.375f, s * 0.625f).forEach { pawCx ->
+        // Paw contact shadow
+        drawOval(
+            color = Color.Black.copy(alpha = 0.16f),
+            topLeft = Offset(pawCx - pawW * 0.45f, pawTop + pawH - s * 0.015f),
+            size = Size(pawW * 0.9f, s * 0.03f)
+        )
+
+        // Paw body ambient occlusion rim
+        drawRoundRect(
+            color = Color.Black.copy(alpha = 0.07f),
+            topLeft = Offset(pawCx - pawW / 2f - 1.dp.toPx(), pawTop - 1.dp.toPx()),
+            size = Size(pawW + 2.dp.toPx(), pawH + 2.dp.toPx()),
+            cornerRadius = CornerRadius(s * 0.048f)
+        )
+
+        // Paw body with 3D top-down gradient
+        drawRoundRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(pawColor.lighten(0.10f), pawColor, pawColor.darken(0.08f)),
+                startY = pawTop,
+                endY = pawTop + pawH
+            ),
+            topLeft = Offset(pawCx - pawW / 2f, pawTop),
+            size = Size(pawW, pawH),
+            cornerRadius = pawCorner
+        )
+
+        // Toe separators
+        val toeY1 = pawTop + pawH * 0.65f
+        val toeY2 = pawTop + pawH * 0.92f
+        listOf(pawCx - s * 0.020f, pawCx + s * 0.020f).forEach { tx ->
+            drawLine(
+                color = Color.Black.copy(alpha = 0.14f),
+                start = Offset(tx, toeY1),
+                end = Offset(tx, toeY2),
+                strokeWidth = 1.2.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+        }
+
+        // Cute soft pink paw-pad glow near bottom
+        drawOval(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFFFFB2BF).copy(alpha = 0.38f), Color.Transparent),
+                center = Offset(pawCx, pawTop + pawH * 0.82f),
+                radius = pawW * 0.35f
+            ),
+            topLeft = Offset(pawCx - pawW * 0.35f, pawTop + pawH * 0.70f),
+            size = Size(pawW * 0.7f, pawH * 0.22f)
+        )
+    }
+}
+
+/** 3D Collar & Gold Bell: sits across the neck over the chin/torso seam. */
+private fun DrawScope.drawCollarAndBell(
+    collar: Color,
+    s: Float,
+    bY: Float
+) {
+    val collarH = s * 0.058f
+    val collarW = s * 0.34f
+    val collarTop = s * 0.565f + bY - collarH / 2f
+    val collarLeft = s * 0.50f - collarW / 2f
+    val collarCorner = CornerRadius(collarH / 2f)
+
+    // Collar drop shadow onto torso
     drawRoundRect(
-        color = pawColor,
-        topLeft = Offset(s * 0.375f - pawW / 2f, pawTop),
-        size = Size(pawW, pawH),
-        cornerRadius = CornerRadius(s * 0.04f)
-    )
-    drawRoundRect(
-        color = pawColor,
-        topLeft = Offset(s * 0.625f - pawW / 2f, pawTop),
-        size = Size(pawW, pawH),
-        cornerRadius = CornerRadius(s * 0.04f)
+        color = Color.Black.copy(alpha = 0.18f),
+        topLeft = Offset(collarLeft, collarTop + s * 0.005f),
+        size = Size(collarW, collarH),
+        cornerRadius = collarCorner
     )
 
-    // Collar: Capsule 0.36s x 0.06s at offset y 0.06s (ZStack centre y = 0.5s)
-    val collarH = s * 0.06f
+    // Collar body with vertical gradient
     drawRoundRect(
-        color = collar,
-        topLeft = Offset(s * 0.50f - s * 0.18f, s * 0.56f + bY - collarH / 2f),
-        size = Size(s * 0.36f, collarH),
-        cornerRadius = CornerRadius(collarH / 2f)
+        brush = Brush.verticalGradient(
+            colors = listOf(collar.lighten(0.18f), collar, collar.darken(0.15f)),
+            startY = collarTop,
+            endY = collarTop + collarH
+        ),
+        topLeft = Offset(collarLeft, collarTop),
+        size = Size(collarW, collarH),
+        cornerRadius = collarCorner
     )
 
-    // Bell: Circle 0.08s, riceGold, overlay stroke orange 0.6 @1pt, offset y 0.035s
-    val bellC = Offset(s * 0.50f, s * 0.595f + bY)
-    val bellR = s * 0.04f
-    drawCircle(color = AppTheme.riceGold, radius = bellR, center = bellC)
+    // Collar top highlight line
+    drawLine(
+        color = Color.White.copy(alpha = 0.38f),
+        start = Offset(collarLeft + collarH * 0.4f, collarTop + 1.dp.toPx()),
+        end = Offset(collarLeft + collarW - collarH * 0.4f, collarTop + 1.dp.toPx()),
+        strokeWidth = 1.2.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+
+    // 3D Golden Bell: radial spherical gold gradient, groove slit, hole and glint
+    val bellC = Offset(s * 0.50f, s * 0.605f + bY)
+    val bellR = s * 0.046f
+
+    // Bell drop shadow
     drawCircle(
-        color = Color(0xFFFF9800).copy(alpha = 0.6f),
+        color = Color.Black.copy(alpha = 0.24f),
+        radius = bellR * 1.05f,
+        center = Offset(bellC.x, bellC.y + s * 0.005f)
+    )
+
+    // Bell metallic gold sphere
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(
+                Color(0xFFFFF9DB),
+                Color(0xFFFFD54F),
+                Color(0xFFF59E0B),
+                Color(0xFFB45309)
+            ),
+            center = Offset(bellC.x - bellR * 0.30f, bellC.y - bellR * 0.30f),
+            radius = bellR * 1.25f
+        ),
         radius = bellR,
-        center = bellC,
-        style = Stroke(width = 1.dp.toPx())
+        center = bellC
+    )
+
+    // Bell middle horizontal groove line
+    drawLine(
+        color = Color(0xFF92400E).copy(alpha = 0.75f),
+        start = Offset(bellC.x - bellR * 0.85f, bellC.y + bellR * 0.08f),
+        end = Offset(bellC.x + bellR * 0.85f, bellC.y + bellR * 0.08f),
+        strokeWidth = 1.2.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+
+    // Bell center slit hole
+    drawCircle(
+        color = Color(0xFF451A03),
+        radius = s * 0.007f,
+        center = Offset(bellC.x, bellC.y + bellR * 0.40f)
+    )
+
+    // Bell specular sparkle point
+    drawCircle(
+        color = Color.White,
+        radius = s * 0.006f,
+        center = Offset(bellC.x - bellR * 0.36f, bellC.y - bellR * 0.36f)
     )
 }
 
-/** iOS `dogHeadView` (offset y = breatheOffset * 0.6). */
+/** iOS `dogHeadView` with 3D spherical gradient, plump snout, moist nose & Pixar eyes. */
 private fun DrawScope.drawHead(
     dog: Dog,
     mood: IOSMood,
@@ -324,26 +930,35 @@ private fun DrawScope.drawHead(
     secondary: Color,
     s: Float,
     bY: Float,
-    blink: Boolean
+    blink: Boolean,
+    isSmileEyes: Boolean,
+    isSleeping: Boolean,
+    earWiggleOffset: Float,
+    interactionState: DogInteractionState
 ) {
-    drawEars(dog.earType, mood, primary, s, bY)
+    drawEars(dog.earType, mood, primary, s, bY, earWiggleOffset, interactionState)
 
-    // Head base: Circle in a 0.48s x 0.44s frame -> ellipse, offset y -0.08s
+    // Head base
     val headCx = s * 0.50f
     val headCy = s * 0.42f + bY
     val headRx = s * 0.24f
     val headRy = s * 0.22f
+
     drawOval(
-        brush = Brush.verticalGradient(
-            colors = listOf(primary, primary.copy(alpha = 0.95f)),
-            startY = headCy - headRy,
-            endY = headCy + headRy
+        brush = Brush.radialGradient(
+            colors = listOf(
+                primary.lighten(0.14f),
+                primary,
+                primary.darken(0.12f)
+            ),
+            center = Offset(headCx - headRx * 0.32f, headCy - headRy * 0.35f),
+            radius = headRx * 1.35f
         ),
         topLeft = Offset(headCx - headRx, headCy - headRy),
         size = Size(headRx * 2f, headRy * 2f)
     )
 
-    // Spotted head patch: Circle 0.16s x 0.14s, offset (-0.10s, -0.14s)
+    // Spotted head patch
     if (dog.coatColor == DogCoatColor.SPOTTED) {
         val cx = s * 0.40f
         val cy = s * 0.36f + bY
@@ -354,61 +969,142 @@ private fun DrawScope.drawHead(
         )
     }
 
-    // Snout: Ellipse 0.24s x 0.18s, yellowWhite/cream -> secondary, else white 0.85, offset y -0.04s
-    val snoutColor =
-        if (dog.coatColor == DogCoatColor.YELLOW_WHITE || dog.coatColor == DogCoatColor.CREAM) secondary
-        else Color.White.copy(alpha = 0.85f)
+    // Plump 3D Snout
+    val snoutColor = when (dog.coatColor) {
+        DogCoatColor.YELLOW_WHITE, DogCoatColor.CREAM -> secondary
+        DogCoatColor.WHITE -> Color.White
+        else -> Color.White.copy(alpha = 0.88f)
+    }
     val snoutCx = s * 0.50f
     val snoutCy = s * 0.46f + bY
+    val snoutRx = s * 0.125f
+    val snoutRy = s * 0.095f
+
+    // Snout soft drop shadow
     drawOval(
-        color = snoutColor,
-        topLeft = Offset(snoutCx - s * 0.12f, snoutCy - s * 0.09f),
-        size = Size(s * 0.24f, s * 0.18f)
+        color = Color.Black.copy(alpha = 0.10f),
+        topLeft = Offset(snoutCx - snoutRx * 0.95f, snoutCy - snoutRy + s * 0.018f),
+        size = Size(snoutRx * 1.9f, snoutRy * 2f)
     )
 
-    // Nose: triangle (0.46s,0.43s)->(0.54s,0.43s)->(0.50s,0.47s)
+    // Snout volume
+    drawOval(
+        brush = Brush.radialGradient(
+            colors = listOf(
+                snoutColor.lighten(0.10f),
+                snoutColor,
+                snoutColor.darken(0.06f)
+            ),
+            center = Offset(snoutCx, snoutCy - snoutRy * 0.3f),
+            radius = snoutRx * 1.25f
+        ),
+        topLeft = Offset(snoutCx - snoutRx, snoutCy - snoutRy),
+        size = Size(snoutRx * 2f, snoutRy * 2f)
+    )
+
+    // Vertical philtrum groove line from bottom of nose to mouth
+    drawLine(
+        color = Color.Black.copy(alpha = 0.22f),
+        start = Offset(snoutCx, s * 0.462f + bY),
+        end = Offset(snoutCx, s * 0.485f + bY),
+        strokeWidth = 1.3.dp.toPx(),
+        cap = StrokeCap.Round
+    )
+
+    // Moist 3D Black Nose: rounded triangle with shiny highlight
+    val noseTopY = s * 0.432f + bY
+    val noseTipY = s * 0.465f + bY
+    val noseHalfW = s * 0.042f
     val nosePath = Path().apply {
-        moveTo(s * 0.46f, s * 0.43f + bY)
-        lineTo(s * 0.54f, s * 0.43f + bY)
-        lineTo(s * 0.50f, s * 0.47f + bY)
+        moveTo(snoutCx - noseHalfW, noseTopY)
+        quadraticTo(snoutCx, noseTopY - s * 0.005f, snoutCx + noseHalfW, noseTopY)
+        quadraticTo(snoutCx + noseHalfW * 0.6f, noseTopY + s * 0.020f, snoutCx, noseTipY)
+        quadraticTo(snoutCx - noseHalfW * 0.6f, noseTopY + s * 0.020f, snoutCx - noseHalfW, noseTopY)
         close()
     }
-    drawPath(nosePath, Color(0xFF261F1F))
+    // Nose shadow
+    drawPath(
+        path = nosePath,
+        color = Color.Black.copy(alpha = 0.18f)
+    )
+    // Nose body
+    drawPath(
+        path = nosePath,
+        color = Color(0xFF221C1C)
+    )
+    // Moist specular highlight
+    drawOval(
+        color = Color.White.copy(alpha = 0.90f),
+        topLeft = Offset(snoutCx - s * 0.025f, noseTopY + s * 0.003f),
+        size = Size(s * 0.020f, s * 0.009f)
+    )
+    // Secondary micro glint
+    drawCircle(
+        color = Color.White.copy(alpha = 0.55f),
+        radius = s * 0.0035f,
+        center = Offset(snoutCx + s * 0.015f, noseTopY + s * 0.007f)
+    )
 
     drawMouth(mood, s, bY)
 
-    // Cheeks blush: cheerful | excited | fullyHydrated, two circles 0.08s x 0.05s, HStack spacing 0.32s, offset y -0.05s
+    // Soft Radial Blush
     if (mood == IOSMood.CHEERFUL || mood == IOSMood.EXCITED || mood == IOSMood.FULLY_HYDRATED) {
-        val cy = s * 0.45f + bY
-        listOf(s * 0.30f, s * 0.70f).forEach { cx ->
-            drawOval(
-                color = Color(0xFFFFC0CB).copy(alpha = 0.35f),
-                topLeft = Offset(cx - s * 0.04f, cy - s * 0.025f),
-                size = Size(s * 0.08f, s * 0.05f)
+        val blushCy = s * 0.455f + bY
+        val blushR = s * 0.055f
+        listOf(s * 0.29f, s * 0.71f).forEach { blushCx ->
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFFFF7A93).copy(alpha = 0.38f),
+                        Color(0xFFFF7A93).copy(alpha = 0.18f),
+                        Color.Transparent
+                    ),
+                    center = Offset(blushCx, blushCy),
+                    radius = blushR
+                ),
+                radius = blushR,
+                center = Offset(blushCx, blushCy)
             )
         }
     }
 
-    drawEyes(mood, s, bY, blink)
+    drawEyes(mood, s, bY, blink, isSmileEyes, isSleeping)
 }
 
-/** iOS `earsView` + `EarShape` (prick / floppy / semiPrick; round reuses semiPrick). */
+/** iOS `earsView` + `EarShape` with inner ear pink depth & subtle shadow. */
 private fun DrawScope.drawEars(
     earType: DogEarType,
     mood: IOSMood,
     primary: Color,
     s: Float,
-    bY: Float
+    bY: Float,
+    earWiggleOffset: Float,
+    interactionState: DogInteractionState
 ) {
     val earW = s * 0.14f
     val earH = s * 0.20f
-    val earCy = s * 0.30f + bY
+    val earCy = s * 0.30f + bY + earWiggleOffset.dp.toPx()
     listOf(true to s * 0.32f, false to s * 0.68f).forEach { (isLeft, cx) ->
-        rotate(degrees = mood.earAngle(isLeft), pivot = Offset(cx, earCy)) {
+        val angle = getEarAngle(isLeft, mood, interactionState, earWiggleOffset)
+        rotate(degrees = angle, pivot = Offset(cx, earCy)) {
+            // Subtle ear drop shadow
+            val shadowPath = earPath(earType, cx + if (isLeft) -s * 0.005f else s * 0.005f, earCy + s * 0.006f, earW, earH, 1.02f)
+            drawPath(shadowPath, Color.Black.copy(alpha = 0.12f))
+
+            // Outer ear with gradient
             val outer = earPath(earType, cx, earCy, earW, earH, 1f)
-            drawPath(outer, primary)
-            val inner = earPath(earType, cx, earCy, earW, earH, 0.6f)
-            drawPath(inner, Color(0xFFFFC0CB).copy(alpha = 0.25f))
+            drawPath(
+                path = outer,
+                brush = Brush.verticalGradient(
+                    colors = listOf(primary.lighten(0.12f), primary, primary.darken(0.10f)),
+                    startY = earCy - earH * 0.5f,
+                    endY = earCy + earH * 0.5f
+                )
+            )
+
+            // Inner ear layer
+            val inner = earPath(earType, cx, earCy, earW, earH, 0.62f)
+            drawPath(inner, Color(0xFFFFB2BF).copy(alpha = 0.30f))
         }
     }
 }
@@ -437,7 +1133,6 @@ private fun earPath(
                 quadraticTo(cx - sw * 0.6f, cy, cx - sw * 0.4f, cy - sh * 0.5f)
                 close()
             }
-            // iOS EarShape: .semiPrick, .round -> SemiPrickEarShape
             DogEarType.SEMI_PRICK, DogEarType.ROUND -> {
                 moveTo(cx - sw * 0.5f, cy + sh * 0.5f)
                 lineTo(cx - sw * 0.2f, cy - sh * 0.4f)
@@ -449,13 +1144,20 @@ private fun earPath(
     }
 }
 
-/** iOS `eyesView` + `eyeElement`; HStack spacing is always 0.20s. */
-private fun DrawScope.drawEyes(mood: IOSMood, s: Float, bY: Float, blink: Boolean) {
+/** Pixar-grade sparkling eyes with dual catchlights, warm amber iris glow, smile eyes, and sleepy lines. */
+private fun DrawScope.drawEyes(
+    mood: IOSMood,
+    s: Float,
+    bY: Float,
+    blink: Boolean,
+    isSmileEyes: Boolean,
+    isSleeping: Boolean
+) {
     val eyeD = when {
-        blink -> s * 0.07f
-        mood == IOSMood.VERY_THIRSTY -> s * 0.06f
-        mood == IOSMood.WAKING_UP || mood == IOSMood.ENERGIZING -> s * 0.07f
-        else -> s * 0.08f
+        blink || isSmileEyes || isSleeping -> s * 0.075f
+        mood == IOSMood.VERY_THIRSTY -> s * 0.065f
+        mood == IOSMood.WAKING_UP || mood == IOSMood.ENERGIZING -> s * 0.072f
+        else -> s * 0.084f
     }
     val spacing = s * 0.20f
     val leftCx = s * 0.5f - (eyeD + spacing) / 2f + eyeD / 2f
@@ -464,47 +1166,99 @@ private fun DrawScope.drawEyes(mood: IOSMood, s: Float, bY: Float, blink: Boolea
 
     listOf(leftCx, rightCx).forEach { cx ->
         if (blink) {
-            // Capsule 0.07s x 0.015s, black 0.8
-            drawRoundRect(
-                color = Color.Black.copy(alpha = 0.8f),
-                topLeft = Offset(cx - s * 0.035f, cy - s * 0.0075f),
-                size = Size(s * 0.07f, s * 0.015f),
-                cornerRadius = CornerRadius(s * 0.0075f)
+            val blinkPath = Path().apply {
+                moveTo(cx - s * 0.038f, cy)
+                quadraticTo(cx, cy + s * 0.022f, cx + s * 0.038f, cy)
+            }
+            drawPath(
+                path = blinkPath,
+                color = Color(0xFF1E1919),
+                style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
             )
             return@forEach
         }
+
+        if (isSmileEyes) {
+            val smilePath = Path().apply {
+                moveTo(cx - s * 0.038f, cy + s * 0.010f)
+                quadraticTo(cx, cy - s * 0.015f, cx + s * 0.038f, cy + s * 0.010f)
+            }
+            drawPath(
+                path = smilePath,
+                color = Color(0xFF1E1919),
+                style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
+            )
+            return@forEach
+        }
+
+        if (isSleeping) {
+            val sleepPath = Path().apply {
+                moveTo(cx - s * 0.035f, cy + s * 0.005f)
+                lineTo(cx + s * 0.035f, cy + s * 0.005f)
+            }
+            drawPath(
+                path = sleepPath,
+                color = Color(0xFF1E1919).copy(alpha = 0.8f),
+                style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
+            )
+            return@forEach
+        }
+
         when (mood) {
             IOSMood.VERY_THIRSTY -> {
                 drawOval(
-                    color = Color.Black.copy(alpha = 0.75f),
-                    topLeft = Offset(cx - s * 0.03f, cy - s * 0.025f),
-                    size = Size(s * 0.06f, s * 0.05f)
+                    color = Color(0xFF1B1818),
+                    topLeft = Offset(cx - eyeD * 0.48f, cy - eyeD * 0.42f),
+                    size = Size(eyeD * 0.96f, eyeD * 0.84f)
                 )
                 drawCircle(
-                    color = Color.White,
-                    radius = s * 0.01f,
-                    center = Offset(cx - 1.dp.toPx(), cy - 1.dp.toPx())
+                    color = Color.White.copy(alpha = 0.90f),
+                    radius = eyeD * 0.22f,
+                    center = Offset(cx - eyeD * 0.16f, cy - eyeD * 0.16f)
+                )
+                drawCircle(
+                    color = AppTheme.waterBlue.copy(alpha = 0.50f),
+                    radius = eyeD * 0.12f,
+                    center = Offset(cx + eyeD * 0.18f, cy + eyeD * 0.18f)
                 )
             }
             IOSMood.WAKING_UP, IOSMood.ENERGIZING -> {
-                drawCircle(color = Color(0xFF1F1A1A), radius = s * 0.035f, center = Offset(cx, cy))
+                val r = eyeD / 2f
+                drawCircle(color = Color(0xFF181515), radius = r, center = Offset(cx, cy))
+                drawCircle(
+                    color = Color(0xFF5D4037).copy(alpha = 0.45f),
+                    radius = r * 0.85f,
+                    center = Offset(cx, cy + r * 0.15f)
+                )
+                drawCircle(color = Color(0xFF181515), radius = r * 0.70f, center = Offset(cx, cy))
                 drawCircle(
                     color = Color.White,
-                    radius = s * 0.0125f,
-                    center = Offset(cx - s * 0.012f, cy - s * 0.012f)
+                    radius = r * 0.38f,
+                    center = Offset(cx - r * 0.32f, cy - r * 0.32f)
                 )
             }
             IOSMood.CHEERFUL, IOSMood.EXCITED, IOSMood.FULLY_HYDRATED -> {
-                drawCircle(color = Color(0xFF1F1A1A), radius = s * 0.04f, center = Offset(cx, cy))
+                val r = eyeD / 2f
+                drawCircle(color = Color(0xFF161313), radius = r, center = Offset(cx, cy))
+                drawOval(
+                    color = Color(0xFF6D4C41).copy(alpha = 0.55f),
+                    topLeft = Offset(cx - r * 0.70f, cy + r * 0.10f),
+                    size = Size(r * 1.4f, r * 0.75f)
+                )
                 drawCircle(
-                    color = Color.White,
-                    radius = s * 0.015f,
-                    center = Offset(cx - s * 0.015f, cy - s * 0.015f)
+                    color = Color(0xFF120F0F),
+                    radius = r * 0.68f,
+                    center = Offset(cx, cy)
                 )
                 drawCircle(
                     color = Color.White,
-                    radius = s * 0.006f,
-                    center = Offset(cx + s * 0.015f, cy + s * 0.015f)
+                    radius = r * 0.36f,
+                    center = Offset(cx - r * 0.32f, cy - r * 0.32f)
+                )
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.88f),
+                    radius = r * 0.16f,
+                    center = Offset(cx + r * 0.36f, cy + r * 0.32f)
                 )
             }
         }
@@ -539,7 +1293,6 @@ private fun DrawScope.drawMouth(mood: IOSMood, s: Float, bY: Float) {
             )
         }
         IOSMood.CHEERFUL, IOSMood.EXCITED, IOSMood.FULLY_HYDRATED -> {
-            // Circle().trim(from: 0, to: 0.5) -> filled bottom half disc, 0.09s diameter
             val d = s * 0.09f
             drawArc(
                 color = Color(0xFF661A1A),
@@ -549,7 +1302,6 @@ private fun DrawScope.drawMouth(mood: IOSMood, s: Float, bY: Float) {
                 topLeft = Offset(s * 0.50f - d / 2f, s * 0.49f + dy - d / 2f),
                 size = Size(d, d)
             )
-            // Tongue: 0.06s circle offset y +0.02s
             val td = s * 0.06f
             drawCircle(
                 color = Color(0xFFFA8CA6),
@@ -584,6 +1336,88 @@ private fun DrawScope.drawMoodOverlays(mood: IOSMood, s: Float) {
         }
         IOSMood.WAKING_UP, IOSMood.ENERGIZING -> Unit
     }
+}
+
+/** Puppet Overlays: Floating heart, Water burst, Sleepy Zzz, Greeting alert */
+private fun DrawScope.drawPuppetOverlays(
+    s: Float,
+    showFloatingHeart: Boolean,
+    heartOffsetY: Float,
+    heartOpacity: Float,
+    showWaterBurst: Boolean,
+    isSleeping: Boolean,
+    idleZOffset: Float,
+    idleZOpacity: Float,
+    showGreetingAlert: Boolean
+) {
+    if (showFloatingHeart && heartOpacity > 0.01f) {
+        val heartCenter = Offset(s * 0.70f, s * 0.22f + heartOffsetY)
+        drawHeart(
+            center = heartCenter,
+            box = s * 0.15f,
+            color = Color(0xFFFF4081).copy(alpha = heartOpacity.coerceIn(0f, 1f))
+        )
+    }
+
+    if (showWaterBurst) {
+        drawDrop(
+            center = Offset(s * 0.34f, s * 0.22f),
+            box = s * 0.13f,
+            color = AppTheme.waterBlue
+        )
+        drawSparkle(
+            center = Offset(s * 0.66f, s * 0.22f),
+            radius = s * 0.065f,
+            color = AppTheme.riceGold
+        )
+    }
+
+    if (isSleeping && idleZOpacity > 0.01f) {
+        drawZzz(
+            center = Offset(s * 0.74f, s * 0.22f + idleZOffset),
+            scale = s / 120.dp.toPx(),
+            alpha = idleZOpacity
+        )
+    }
+
+    if (showGreetingAlert) {
+        drawGreetingAlert(
+            center = Offset(s * 0.74f, s * 0.18f),
+            size = s * 0.18f
+        )
+    }
+}
+
+private fun DrawScope.drawZzz(center: Offset, scale: Float, alpha: Float) {
+    if (alpha <= 0.01f) return
+    val color = AppTheme.waterBlue.copy(alpha = 0.85f * alpha.coerceIn(0f, 1f))
+    drawZLetter(center = Offset(center.x - 12.dp.toPx() * scale, center.y + 6.dp.toPx() * scale), size = 10.dp.toPx() * scale, stroke = 2.dp.toPx() * scale, color = color)
+    drawZLetter(center = Offset(center.x, center.y), size = 15.dp.toPx() * scale, stroke = 2.5.dp.toPx() * scale, color = color)
+    drawZLetter(center = Offset(center.x + 14.dp.toPx() * scale, center.y - 8.dp.toPx() * scale), size = 20.dp.toPx() * scale, stroke = 3.dp.toPx() * scale, color = color)
+}
+
+private fun DrawScope.drawZLetter(center: Offset, size: Float, stroke: Float, color: Color) {
+    val half = size / 2f
+    val path = Path().apply {
+        moveTo(center.x - half, center.y - half)
+        lineTo(center.x + half, center.y - half)
+        lineTo(center.x - half, center.y + half)
+        lineTo(center.x + half, center.y + half)
+    }
+    drawPath(path, color = color, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
+private fun DrawScope.drawGreetingAlert(center: Offset, size: Float) {
+    drawCircle(
+        color = AppTheme.waterBlue,
+        radius = size / 2f,
+        center = center
+    )
+    drawDrop(
+        center = center,
+        box = size * 0.55f,
+        color = Color.White
+    )
 }
 
 private fun DrawScope.drawDrop(center: Offset, box: Float, color: Color) {
@@ -660,4 +1494,22 @@ private fun parseHexColor(hex: String?, fallback: Color): Color {
     } catch (_: Exception) {
         fallback
     }
+}
+
+private fun Color.lighten(factor: Float): Color {
+    return Color(
+        red = (red + (1f - red) * factor).coerceIn(0f, 1f),
+        green = (green + (1f - green) * factor).coerceIn(0f, 1f),
+        blue = (blue + (1f - blue) * factor).coerceIn(0f, 1f),
+        alpha = alpha
+    )
+}
+
+private fun Color.darken(factor: Float): Color {
+    return Color(
+        red = (red * (1f - factor)).coerceIn(0f, 1f),
+        green = (green * (1f - factor)).coerceIn(0f, 1f),
+        blue = (blue * (1f - factor)).coerceIn(0f, 1f),
+        alpha = alpha
+    )
 }

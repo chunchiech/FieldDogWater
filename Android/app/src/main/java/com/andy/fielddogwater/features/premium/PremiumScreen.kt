@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,14 +27,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.ShowChart
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Pets
-import androidx.compose.material.icons.filled.ShowChart
-import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -53,6 +58,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -60,6 +66,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.andy.fielddogwater.catalog.DogCatalog
@@ -238,10 +246,10 @@ fun PremiumScreen(
         // Header Hero with DogHeroHappy asset
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            val context = androidx.compose.ui.platform.LocalContext.current
-            val canLoadHero = androidx.compose.runtime.remember {
+            val context = LocalContext.current
+            val canLoadHero = remember {
                 try {
                     context.resources.openRawResource(R.drawable.dog_hero_happy).close()
                     true
@@ -255,14 +263,20 @@ fun PremiumScreen(
                         painter = painterResource(id = R.drawable.dog_hero_happy),
                         contentDescription = stringResource(R.string.premium_hero_content_desc),
                         modifier = Modifier
-                            .size(96.dp)
-                            .clip(RoundedCornerShape(22.dp))
+                            .size(104.dp)
+                            .shadow(
+                                elevation = 8.dp,
+                                shape = RoundedCornerShape(24.dp),
+                                ambientColor = Color(0xFFFF9800).copy(alpha = 0.35f),
+                                spotColor = Color(0xFFFF9800).copy(alpha = 0.35f)
+                            )
+                            .clip(RoundedCornerShape(24.dp))
                     )
                 } else {
                     DogVisualView(
                         dog = DogCatalog.littleWhiteDog,
                         mood = DogMood.FULLY_HYDRATED,
-                        size = 96.dp
+                        size = 104.dp
                     )
                 }
                 PremiumBadge(modifier = Modifier.padding(2.dp))
@@ -290,7 +304,7 @@ fun PremiumScreen(
             modifier = Modifier.fillMaxWidth(),
             cornerRadius = 22.dp
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 FeatureRow(
                     icon = Icons.Default.Pets,
                     title = stringResource(R.string.premium_feature_dogs_title),
@@ -307,7 +321,7 @@ fun PremiumScreen(
                     desc = stringResource(R.string.premium_feature_drinks_desc)
                 )
                 FeatureRow(
-                    icon = Icons.Default.ShowChart,
+                    icon = Icons.AutoMirrored.Filled.ShowChart,
                     title = stringResource(R.string.premium_feature_stats_title),
                     desc = stringResource(R.string.premium_feature_stats_desc)
                 )
@@ -338,6 +352,55 @@ fun PremiumScreen(
         }
 
         // Two-Choice Pricing Cards
+        val isEnglish = remember(context) {
+            context.resources.configuration.locales[0].language.startsWith("en")
+        }
+        val annualPriceSuffix = if (isEnglish) " / year" else " / 年"
+        val annualDisplayPrice = when {
+            state.annualPrice.isNotBlank() -> {
+                if (state.annualPrice.contains("/") || state.annualPrice.contains("年") || state.annualPrice.contains("year")) {
+                    state.annualPrice
+                } else {
+                    "${state.annualPrice}$annualPriceSuffix"
+                }
+            }
+            else -> stringResource(R.string.premium_price_annual_fallback)
+        }
+
+        val lifetimeDisplayPrice = if (state.lifetimePrice.isNotBlank()) state.lifetimePrice
+        else stringResource(R.string.premium_price_lifetime_fallback)
+
+        val lifetimeBadge = when {
+            state.isLifetime -> stringResource(R.string.premium_plan_lifetime_badge_owned)
+            else -> stringResource(R.string.premium_plan_lifetime_badge)
+        }
+
+        val lifetimeBullets = when {
+            state.isLifetime -> listOf(stringResource(R.string.premium_plan_lifetime_bullet3))
+            else -> listOf(
+                stringResource(R.string.premium_plan_lifetime_bullet1),
+                stringResource(R.string.premium_plan_lifetime_bullet2)
+            )
+        }
+
+        val annualBadge = when {
+            state.isLifetime -> ""
+            state.isAnnual -> stringResource(R.string.premium_plan_annual_badge_current)
+            else -> stringResource(R.string.premium_plan_annual_badge)
+        }
+
+        val annualBullets = when {
+            state.isAnnual -> listOf(stringResource(R.string.premium_plan_annual_bullet3))
+            else -> listOf(
+                stringResource(R.string.premium_plan_annual_bullet1),
+                if (state.annualPrice.isNotBlank()) {
+                    stringResource(R.string.premium_plan_annual_then_price, annualDisplayPrice)
+                } else {
+                    stringResource(R.string.premium_plan_annual_bullet2)
+                }
+            )
+        }
+
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // Plan 1: Lifetime PRO (🐕 Scheme A: One-time purchase)
             PricingCard(
@@ -345,13 +408,9 @@ fun PremiumScreen(
                 iconRes = R.drawable.ic_apple_dog_companion,
                 title = stringResource(R.string.premium_plan_lifetime_title),
                 subtitle = stringResource(R.string.premium_plan_lifetime_subtitle),
-                badge = if (state.isLifetime) stringResource(R.string.premium_plan_lifetime_badge_owned) else stringResource(R.string.premium_plan_lifetime_badge),
-                displayPrice = if (state.lifetimePrice.isNotBlank()) state.lifetimePrice
-                else stringResource(R.string.premium_price_lifetime_fallback),
-                bullets = listOf(
-                    stringResource(R.string.premium_plan_lifetime_bullet1),
-                    stringResource(R.string.premium_plan_lifetime_bullet2)
-                ),
+                badge = lifetimeBadge,
+                displayPrice = lifetimeDisplayPrice,
+                bullets = lifetimeBullets,
                 onClick = { selectedPlan = SelectedPlan.LIFETIME }
             )
 
@@ -377,21 +436,35 @@ fun PremiumScreen(
                 iconRes = R.drawable.ic_apple_rice_plant,
                 title = stringResource(R.string.premium_plan_annual_title),
                 subtitle = stringResource(R.string.premium_plan_annual_subtitle),
-                badge = if (state.isAnnual) stringResource(R.string.premium_plan_annual_badge_current) else stringResource(R.string.premium_plan_annual_badge_trial),
-                displayPrice = if (state.annualPrice.isNotBlank()) state.annualPrice else stringResource(R.string.premium_price_annual_fallback),
-                bullets = listOf(
-                    stringResource(R.string.premium_plan_annual_bullet1),
-                    stringResource(R.string.premium_plan_annual_bullet2)
-                ),
+                badge = annualBadge,
+                displayPrice = annualDisplayPrice,
+                bullets = annualBullets,
                 onClick = { selectedPlan = SelectedPlan.ANNUAL }
             )
         }
 
         // Primary Purchase Action Button
+        val isButtonEnabled = when {
+            state.isLifetime -> false
+            state.isAnnual && selectedPlan == SelectedPlan.ANNUAL -> false
+            state.isAnnual && selectedPlan == SelectedPlan.LIFETIME -> true
+            !state.isPremium -> true
+            else -> false
+        }
+
         val buttonText = when {
-            state.isPremium -> stringResource(R.string.premium_button_premium_active)
+            state.isLifetime -> stringResource(R.string.premium_button_premium_active)
+            state.isAnnual && selectedPlan == SelectedPlan.ANNUAL -> stringResource(R.string.premium_button_already_subscribed)
+            state.isAnnual && selectedPlan == SelectedPlan.LIFETIME -> stringResource(R.string.premium_button_upgrade_lifetime)
             selectedPlan == SelectedPlan.LIFETIME -> stringResource(R.string.premium_button_unlock_lifetime)
-            else -> stringResource(R.string.premium_button_start_trial)
+            else -> stringResource(R.string.premium_button_start_subscription)
+        }
+
+        val buttonIcon: ImageVector = when {
+            state.isLifetime || (state.isAnnual && selectedPlan == SelectedPlan.ANNUAL) -> Icons.Default.CheckCircle
+            state.isAnnual && selectedPlan == SelectedPlan.LIFETIME -> Icons.Default.AutoAwesome
+            selectedPlan == SelectedPlan.LIFETIME -> Icons.Default.AutoAwesome
+            else -> Icons.Default.PlayArrow
         }
 
         if (isPurchasing) {
@@ -408,8 +481,7 @@ fun PremiumScreen(
                 )
             }
         } else {
-            AppButton(
-                text = buttonText,
+            Button(
                 onClick = {
                     // [PURCHASE] button tapped — logged before every guard so a swallowed
                     // tap can never again look like a billing failure.
@@ -429,11 +501,85 @@ fun PremiumScreen(
                         viewModel.purchaseAnnual(act)
                     }
                 },
-                enabled = !state.isPremium,
+                enabled = isButtonEnabled,
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Transparent,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
+                ),
+                contentPadding = PaddingValues(0.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp)
-            )
+                    .shadow(
+                        elevation = if (isButtonEnabled) 6.dp else 0.dp,
+                        shape = RoundedCornerShape(18.dp),
+                        ambientColor = AppTheme.paddyGreen.copy(alpha = 0.35f),
+                        spotColor = AppTheme.paddyGreen.copy(alpha = 0.35f)
+                    )
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(
+                            if (isButtonEnabled) Modifier.background(AppTheme.paddyGradient)
+                            else Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = buttonIcon,
+                            contentDescription = null,
+                            tint = if (isButtonEnabled) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = buttonText,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isButtonEnabled) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            if (state.isAnnual) {
+                TextButton(
+                    onClick = {
+                        val playStoreIntent = Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse("https://play.google.com/store/account/subscriptions?sku=com.chunchieh.fielddogwater.annual&package=com.andy.fielddogwater")
+                        )
+                        try {
+                            context.startActivity(playStoreIntent)
+                        } catch (_: Exception) {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/account/subscriptions")))
+                        }
+                    }
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                            contentDescription = null,
+                            tint = AppTheme.paddyGreen,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.premium_button_manage_subscription),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = AppTheme.paddyGreen
+                        )
+                    }
+                }
+            }
 
             // Explicit loading / unavailable state: the button is never a dead tap.
             when {
@@ -474,15 +620,16 @@ fun PremiumScreen(
         Text(
             text = stringResource(R.string.premium_subscription_notice),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.outline,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
             textAlign = TextAlign.Center,
-            lineHeight = 16.sp
+            lineHeight = 16.sp,
+            modifier = Modifier.padding(horizontal = 8.dp)
         )
 
         // Footer links
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             TextButton(onClick = { showUnlockRulesDialog = true }) {
                 Row(
@@ -505,13 +652,14 @@ fun PremiumScreen(
             }
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = stringResource(R.string.premium_terms_of_service),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outline,
+                    textDecoration = TextDecoration.Underline,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
                     modifier = Modifier.clickable {
                         val browserIntent = Intent(
                             Intent.ACTION_VIEW,
@@ -520,11 +668,16 @@ fun PremiumScreen(
                         context.startActivity(browserIntent)
                     }
                 )
-                Text(text = "·", color = MaterialTheme.colorScheme.outline)
+                Text(
+                    text = "·",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                )
                 Text(
                     text = stringResource(R.string.premium_privacy_policy),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outline,
+                    textDecoration = TextDecoration.Underline,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
                     modifier = Modifier.clickable {
                         val browserIntent = Intent(
                             Intent.ACTION_VIEW,
@@ -536,7 +689,7 @@ fun PremiumScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(36.dp))
     }
 }
 
@@ -552,7 +705,10 @@ private fun FeatureRow(
         verticalAlignment = Alignment.Top
     ) {
         Box(
-            modifier = Modifier.width(24.dp),
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(AppTheme.freshSprout.copy(alpha = 0.20f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -609,81 +765,110 @@ private fun PricingCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            // Row 1: Icon + Title on left, Price + Checkmark on right
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Image(
-                    painter = painterResource(id = iconRes),
-                    contentDescription = null,
-                    modifier = Modifier.size(22.dp)
-                )
-
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    Image(
+                        painter = painterResource(id = iconRes),
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp)
+                    )
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Black,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        softWrap = false
                     )
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = displayPrice,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Black,
+                        color = if (isSelected) AppTheme.paddyGreen else MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+
+                    if (isSelected) {
+                        Icon(
+                            imageVector = Icons.Default.CheckCircle,
+                            contentDescription = null,
+                            tint = AppTheme.paddyGreen,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .border(
+                                    width = 1.5.dp,
+                                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                                    shape = CircleShape
+                                )
+                        )
+                    }
+                }
+            }
+
+            // Row 2: Subtitle & Badge (full width available)
+            if (subtitle.isNotBlank() || badge.isNotBlank()) {
+                Row(
+                    modifier = Modifier.padding(start = 34.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     if (subtitle.isNotBlank()) {
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = AppTheme.paddyGreen
+                            color = AppTheme.paddyGreen,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+
+                    if (badge.isNotBlank()) {
+                        Text(
+                            text = badge,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = AppTheme.paddyGreen,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(AppTheme.freshSprout.copy(alpha = 0.2f))
+                                .padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
                 }
-
-                if (badge.isNotBlank()) {
-                    Text(
-                        text = badge,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = AppTheme.paddyGreen,
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(AppTheme.freshSprout.copy(alpha = 0.2f))
-                            .padding(horizontal = 8.dp, vertical = 3.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.weight(1f))
-
-                Text(
-                    text = displayPrice,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Black,
-                    color = if (isSelected) AppTheme.paddyGreen else MaterialTheme.colorScheme.onSurface
-                )
-
-                if (isSelected) {
-                    Icon(
-                        imageVector = Icons.Default.CheckCircle,
-                        contentDescription = null,
-                        tint = AppTheme.paddyGreen,
-                        modifier = Modifier.size(20.dp)
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(20.dp)
-                            .border(
-                                width = 1.5.dp,
-                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                                shape = CircleShape
-                            )
-                    )
-                }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            // Row 3: Bullets (aligned with title & subtitle)
+            Column(
+                modifier = Modifier.padding(start = 34.dp, top = 2.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
                 bullets.forEach { bullet ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

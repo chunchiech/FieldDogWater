@@ -118,13 +118,13 @@ fun DogDetailDialog(
                         DogVisualView(
                             dog = dog,
                             mood = DogMood.EXCITED,
-                            size = 146.dp,
+                            size = 170.dp,
                             isAnimated = true
                         )
                     } else {
                         DogOutlineView(
                             dog = dog,
-                            size = 124.dp
+                            size = 148.dp
                         )
                     }
                 }

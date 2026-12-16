@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.andy.fielddogwater.R
 import com.andy.fielddogwater.domain.model.Dog
+import com.andy.fielddogwater.domain.model.DogInteractionManager
 import com.andy.fielddogwater.domain.model.HydrationSummary
 import com.andy.fielddogwater.domain.usecase.AddWaterRecordUseCase
 import com.andy.fielddogwater.domain.usecase.AdoptEncounteredDogUseCase
@@ -62,7 +63,8 @@ class HomeViewModel(
     private val manageCustomDrinksUseCase: ManageCustomDrinksUseCase? = null,
     private val recordCooldownManager: RecordCooldownManager? = null,
     private val achievementRepository: com.andy.fielddogwater.data.repository.AchievementRepository? = null,
-    val dogVoiceManager: com.andy.fielddogwater.voice.DogVoiceManager? = null
+    val dogVoiceManager: com.andy.fielddogwater.voice.DogVoiceManager? = null,
+    val dogInteractionManager: DogInteractionManager = DogInteractionManager.getInstance()
 ) : ViewModel() {
 
     val isCoolingDownState: StateFlow<Boolean> = (recordCooldownManager?.isCoolingDown
@@ -277,11 +279,15 @@ data class AchievementHint(
                 val dogName = companionDogState.value?.name
 
                 if (isGoalJustCompleted) {
+                    dogInteractionManager.triggerGoalCelebration()
                     dogVoiceManager?.speak(com.andy.fielddogwater.voice.DogVoiceEvent.WATER_GOAL_COMPLETED, dogName)
-                } else if (isQuickAdd) {
-                    dogVoiceManager?.speak(com.andy.fielddogwater.voice.DogVoiceEvent.QUICK_ADD_SUCCESS, dogName)
                 } else {
-                    dogVoiceManager?.speak(com.andy.fielddogwater.voice.DogVoiceEvent.WATER_RECORDED, dogName)
+                    dogInteractionManager.triggerDrinkingSuccess()
+                    if (isQuickAdd) {
+                        dogVoiceManager?.speak(com.andy.fielddogwater.voice.DogVoiceEvent.QUICK_ADD_SUCCESS, dogName)
+                    } else {
+                        dogVoiceManager?.speak(com.andy.fielddogwater.voice.DogVoiceEvent.WATER_RECORDED, dogName)
+                    }
                 }
             } catch (e: Exception) {
                 // Ignore cooldown or persistence error
@@ -300,6 +306,7 @@ data class AchievementHint(
     }
 
     fun onHydrationReminderTriggered() {
+        dogInteractionManager.triggerGreeting()
         val dogName = companionDogState.value?.name
         dogVoiceManager?.speak(com.andy.fielddogwater.voice.DogVoiceEvent.WATER_REMINDER, dogName)
     }

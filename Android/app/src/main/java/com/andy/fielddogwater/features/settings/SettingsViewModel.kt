@@ -339,6 +339,10 @@ class SettingsViewModel(
         dogVoiceManager?.testVoice(dogName)
     }
 
+    fun testVoiceLine(lineId: String): Boolean {
+        return dogVoiceManager?.testVoiceLine(lineId) ?: false
+    }
+
     fun stopVoice() {
         dogVoiceManager?.stop()
     }
