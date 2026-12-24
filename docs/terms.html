@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-title-zh="服務條款與使用者授權合約 (Terms of Service / EULA) - FieldDogWater" data-title-en="Terms of Service & EULA - FieldDogWater">服務條款與使用者授權合約 (Terms of Service / EULA) - FieldDogWater</title>
+  <meta name="description" content="FieldDogWater 官方服務條款與使用者授權協議 (EULA)。包含付費方案規範、健康免責聲明與智慧財產權宣告。Official Terms of Service for FieldDogWater.">
+  <meta name="theme-color" content="#2B8CEE">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var qLang = params.get('lang');
+        var sLang = localStorage.getItem('fdw_preferred_lang');
+        var lang = 'zh-Hant';
+        if (qLang === 'en' || qLang === 'zh-Hant') {
+          lang = qLang;
+        } else if (sLang === 'en' || sLang === 'zh-Hant') {
+          lang = sLang;
+        } else if (navigator.language && !navigator.language.toLowerCase().startsWith('zh')) {
+          lang = 'en';
+        }
+        document.documentElement.setAttribute('lang', lang);
+      } catch(e) {}
+    })();
+  </script>
+  <link rel="canonical" href="https://chunchiech.github.io/FieldDogWater/terms.html">
+  <meta property="og:title" content="服務條款｜FieldDogWater 田園犬喝水">
+  <meta property="og:description" content="FieldDogWater 田園犬喝水服務與使用條款說明。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://chunchiech.github.io/FieldDogWater/terms.html">
+  <meta property="og:image" content="https://chunchiech.github.io/fielddogwater-download/assets/images/app-icon.png">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+
+  <!-- Site Navigation Header -->
+  <header class="site-header">
+    <div class="container nav-container">
+      <a href="index.html" class="brand-link" aria-label="FieldDogWater">
+        <div class="brand-icon">💧</div>
+        <div class="brand-title-group">
+          <span class="brand-title">FieldDogWater</span>
+          <span class="brand-subtitle lang-zh">田園犬喝水 服務條款</span>
+          <span class="brand-subtitle lang-en">Terms of Service</span>
+        </div>
+      </a>
+      
+      <div class="nav-right-wrapper">
+        <nav aria-label="Main Navigation">
+          <ul class="nav-links">
+            <li><a href="index.html"><span class="lang-zh">首頁</span><span class="lang-en">Home</span></a></li>
+            <li><a href="index.html#features"><span class="lang-zh">功能介紹</span><span class="lang-en">Features</span></a></li>
+            <li><a href="index.html#faq"><span class="lang-zh">常見問題</span><span class="lang-en">FAQ</span></a></li>
+            <li><a href="index.html#support"><span class="lang-zh">技術支援</span><span class="lang-en">Support</span></a></li>
+            <li><a href="privacy.html"><span class="lang-zh">隱私權政策</span><span class="lang-en">Privacy</span></a></li>
+            <li><a href="terms.html" class="active"><span class="lang-zh">服務條款</span><span class="lang-en">Terms</span></a></li>
+          </ul>
+        </nav>
+
+        <!-- Language Switcher Toggle -->
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" data-lang="zh-Hant" onclick="setLanguage('zh-Hant')" aria-pressed="true">繁體中文</button>
+          <button type="button" class="lang-btn" data-lang="en" onclick="setLanguage('en')" aria-pressed="false">English</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Terms Content -->
+  <main class="legal-page">
+    <div class="container">
+      <div class="legal-header">
+        <div class="badge">
+          <span>📜</span>
+          <span class="lang-zh">法律規範與授權合約 · 透明條款保障</span>
+          <span class="lang-en">Legal Agreement & Standard EULA</span>
+        </div>
+        <h1 class="hero-title">
+          <span class="lang-zh">服務條款與授權協議</span>
+          <span class="lang-en">Terms of Service & EULA</span>
+        </h1>
+        <p class="legal-date">
+          <span class="lang-zh">最近修訂與生效日期：2026 年 10 月 27 日</span>
+          <span class="lang-en">Last Updated & Effective Date: October 27, 2026</span>
+        </p>
+      </div>
+
+      <div class="legal-content">
+        <!-- 核心導讀 Callout -->
+        <div class="callout green">
+          <p>
+            <strong class="lang-zh">歡迎使用 FieldDogWater：</strong>
+            <strong class="lang-en">Welcome to FieldDogWater:</strong>
+            <span class="lang-zh">
+              感謝您下載並使用《FieldDogWater 田園犬喝水》（以下簡稱「本 App」）。在您開始使用本 App 前，請詳閱本《服務條款與使用者授權合約》（以下簡稱「本合約」）。當您下載、安裝或使用本 App，即表示您已充分理解並同意接受本合約之所有約束。
+            </span>
+            <span class="lang-en">
+              Thank you for choosing FieldDogWater (the "App"). Please read these Terms of Service & End User License Agreement ("Agreement") carefully before using the App. By downloading, accessing, or using the App, you agree to be bound by these terms.
+            </span>
+          </p>
+        </div>
+
+        <!-- 1. 授權範圍 -->
+        <section class="legal-section">
+          <h2>
+            <span>1.</span>
+            <span class="lang-zh">使用者授權許可 (License Grant)</span>
+            <span class="lang-en">End User License Grant</span>
+          </h2>
+          <div class="lang-zh">
+            <p>
+              在您遵守本合約之前提下，開發團隊授予您一項個人的、非專屬的、不可轉讓的、可撤銷之有限授權，允許您於由您擁有或控制的 Apple 品牌硬體裝置（iPhone、iPad 或 Apple Watch）上下載、安裝並執行本 App，僅供個人非商業性用途使用。
+            </p>
+            <ul>
+              <li>您不得對本 App 進行反向工程、反組譯、反編譯、修改或創作衍生作品。</li>
+              <li>您不得將本 App 用於出租、轉授權、散佈或以任何形式提供給第三方營利使用。</li>
+            </ul>
+          </div>
+          <div class="lang-en">
+            <p>
+              Subject to your compliance with this Agreement, the developer grants you a personal, non-exclusive, non-transferable, revocable, limited license to download, install, and execute the App on Apple-branded devices (iPhone, iPad, Apple Watch) that you own or control, solely for your personal, non-commercial use.
+            </p>
+            <ul>
+              <li>You may not reverse engineer, decompile, disassemble, or attempt to derive the source code of the App.</li>
+              <li>You may not rent, lease, lend, sell, redistribute, or sublicense the App to any third parties.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 2. 健康與醫療免責聲明 -->
+        <section class="legal-section">
+          <h2>
+            <span>2.</span>
+            <span class="lang-zh">健康與醫療免責聲明 (Health Disclaimer)</span>
+            <span class="lang-en">Health & Medical Disclaimer</span>
+          </h2>
+          <div class="lang-zh">
+            <p>
+              FieldDogWater 是一款以台灣本土田園犬陪伴為主題的「日常飲水習慣養成與生活紀錄」工具。<strong>本 App 非醫療器材，不提供任何醫療診斷、醫療建議、治療或特定疾病管理</strong>。
+            </p>
+            <div class="callout amber">
+              <p>
+                <strong>重要提醒：</strong> App 內提供的目標估算器僅根據一般體重與活動量公式提供通用水分參考值。每位使用者的體質、病史、氣候環境及特殊健康狀況（例如心臟疾病、腎臟疾病或限水醫囑）各有不同。如有任何健康疑問或特殊醫療指引，請務必諮詢合格之專業醫師或營養師，切勿因 App 內數值而忽視專業醫療指示。
+              </p>
+            </div>
+          </div>
+          <div class="lang-en">
+            <p>
+              FieldDogWater is a mindfulness lifestyle habit tracker designed to encourage healthy hydration habits through companionship. <strong>The App is not a medical device and does not provide medical diagnoses, treatment, clinical advice, or specialized medical care</strong>.
+            </p>
+            <div class="callout amber">
+              <p>
+                <strong>Important Notice:</strong> Hydration targets calculated within the App are general estimates. Individual hydration needs vary depending on personal health, medical history, climate, and medical restrictions (such as renal or cardiovascular limitations). Always seek the guidance of a qualified medical professional regarding your hydration intake.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. FieldDog PRO 方案與內購條款 -->
+        <section class="legal-section">
+          <h2>
+            <span>3.</span>
+            <span class="lang-zh">FieldDog PRO 方案與內購條款 (Subscriptions & Purchases)</span>
+            <span class="lang-en">In-App Purchases & Subscriptions</span>
+          </h2>
+          <div class="lang-zh">
+            <p>FieldDogWater 的基礎飲水紀錄與同行小狗體驗永久免費。您可自由選擇購買「FieldDog PRO」方案，解鎖完整田園犬圖鑑、20+ 四季田野、歷史補記編輯與自訂飲品等全套進階功能：</p>
+
+            <div class="legal-table-wrapper">
+              <table class="legal-table">
+                <thead>
+                  <tr>
+                    <th>方案名稱</th>
+                    <th>類型</th>
+                    <th>權益與計費說明</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>FieldDog PRO 終生買斷 (Lifetime)</strong></td>
+                    <td>非消耗性 (Non-Consumable)</td>
+                    <td>一次性買斷付款（NT$ 390 早鳥優惠），終生永久使用所有目前與未來 PRO 內容</td>
+                  </tr>
+                  <tr>
+                    <td><strong>FieldDog PRO 年費 (Yearly / Annual)</strong></td>
+                    <td>自動續訂訂閱 (Auto-Renewable)</td>
+                    <td>附 3 天免費試用，按年自動扣款（NT$ 290/年 早鳥優惠），有效期間享有全套 PRO 功能</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <ul>
+              <li><strong>價格依據：</strong> 上述標價以台灣 App Store 顯示之早鳥價格為基準，實際結帳幣別與最終售價依使用者 Apple ID 所屬國家/地區之 App Store 標示及當地稅率為準。</li>
+              <li><strong>付款與計費：</strong> 確認購買時，費用將透過您的 Apple ID 帳號由 Apple 進行扣款。</li>
+              <li><strong>自動續訂規則：</strong> 自動續訂訂閱項目會在當前計費週期結束前 24 小時內自動扣款續約，除非您在當前週期結束至少 24 小時前取消自動續訂。</li>
+              <li><strong>管理與取消訂閱：</strong> 您可以隨時前往 iPhone「設定」> 點擊您的「Apple 帳號」>「訂閱項目」中管理或取消您的訂閱。取消後，您仍可使用 PRO 功能至當期計費結束。</li>
+              <li><strong>恢復購買：</strong> 若您更換新裝置或重新安裝 App，可在付費牆或設定中點擊「恢復購買 (Restore Purchases)」即刻還原您的有效權益。</li>
+              <li><strong>退款處理：</strong> 透過 App Store 購買的退款申請，將由 Apple 依適用政策及程序處理；提出申請不代表退款一定會獲准。如需申請退款，請前往 Apple 官方退款支援網站（<a href="https://reportaproblem.apple.com" target="_blank" rel="noopener noreferrer">reportaproblem.apple.com</a>）。</li>
+            </ul>
+          </div>
+          <div class="lang-en">
+            <p>Core hydration tracking in FieldDogWater is free. You may optionally purchase FieldDog PRO to unlock additional companions, 20+ seasonal fields, custom beverages, and advanced editing features:</p>
+            
+            <div class="legal-table-wrapper">
+              <table class="legal-table">
+                <thead>
+                  <tr>
+                    <th>Tier Name</th>
+                    <th>Purchase Type</th>
+                    <th>Benefits & Pricing</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>FieldDog PRO Lifetime</strong></td>
+                    <td>Non-Consumable Purchase</td>
+                    <td>One-time purchase (NT$ 390 Early Bird); lifetime permanent access to all PRO features</td>
+                  </tr>
+                  <tr>
+                    <td><strong>FieldDog PRO Yearly</strong></td>
+                    <td>Auto-Renewable Subscription</td>
+                    <td>3-day free trial, then NT$ 290 / year (Early Bird); full PRO access during subscription period</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <ul>
+              <li><strong>Pricing Basis:</strong> Listed prices reflect early bird tiers on the Taiwan App Store. Final prices and localized currencies are determined dynamically by Apple App Store based on your account region and local taxes.</li>
+              <li><strong>Billing & Payment:</strong> Payment will be charged to your Apple ID account upon purchase confirmation.</li>
+              <li><strong>Auto-Renewal:</strong> Subscriptions automatically renew unless auto-renew is turned off at least 24 hours prior to the end of the current billing cycle. Your account will be charged for renewal within 24 hours prior to the end of the current period.</li>
+              <li><strong>Managing & Cancelling:</strong> You can manage or cancel your subscriptions anytime by going to your iOS Device Settings > [Your Apple Account] > Subscriptions.</li>
+              <li><strong>Restore Purchases:</strong> If you switch devices or reinstall the App, tap "Restore Purchases" on the paywall screen to restore previously active entitlements without being charged again.</li>
+              <li><strong>Refund Policy:</strong> Refund requests for purchases made through the App Store are handled by Apple in accordance with its applicable policies. Submitting a request does not guarantee approval. To request a refund, please visit Apple's official support portal at <a href="https://reportaproblem.apple.com" target="_blank" rel="noopener noreferrer">reportaproblem.apple.com</a>.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 4. 智慧財產權 -->
+        <section class="legal-section">
+          <h2>
+            <span>4.</span>
+            <span class="lang-zh">智慧財產權宣告 (Intellectual Property)</span>
+            <span class="lang-en">Intellectual Property Rights</span>
+          </h2>
+          <div class="lang-zh">
+            <p>
+              本 App 的所有原創內容，包括但不限於原始碼、田園犬與田野美術插圖、向量動畫演算法、使用者介面設計、文字文案、商標標識及音效素材，其著作權與智慧財產權均屬開發團隊所有，受國際著作權法規與相關法令之保護。
+            </p>
+          </div>
+          <div class="lang-en">
+            <p>
+              All proprietary assets in the App, including but not limited to source code, puppy vector illustrations, dynamic scene rendering algorithms, user interface layouts, copy text, logos, and audio elements, are the exclusive intellectual property of the developer and protected by copyright and intellectual property laws.
+            </p>
+          </div>
+        </section>
+
+        <!-- 5. 免責保證與責任限制 -->
+        <section class="legal-section">
+          <h2>
+            <span>5.</span>
+            <span class="lang-zh">免責聲明與責任限制 (Limitation of Liability)</span>
+            <span class="lang-en">Disclaimer of Warranties & Limitation of Liability</span>
+          </h2>
+          <div class="lang-zh">
+            <p>
+              本 App 按「現狀 (AS IS)」與「可用性 (AS AVAILABLE)」原則提供。在適用法律允許的最大範圍內，開發團隊明確否認任何形式之明示或默示擔保。開發團隊對因使用或無法使用本 App 所引起的任何直接、間接、附隨或衍生性損失均不承擔賠償責任。
+            </p>
+          </div>
+          <div class="lang-en">
+            <p>
+              The App is provided on an "AS IS" and "AS AVAILABLE" basis without warranties of any kind. To the fullest extent permitted by applicable law, the developer expressly disclaims all warranties, express or implied. In no event shall the developer be liable for any direct, indirect, incidental, or consequential damages arising from the use or inability to use the App.
+            </p>
+          </div>
+        </section>
+
+        <!-- 6. 準據法與條款修訂 -->
+        <section class="legal-section">
+          <h2>
+            <span>6.</span>
+            <span class="lang-zh">準據法與條款變更 (Governing Law & Amendments)</span>
+            <span class="lang-en">Governing Law & Changes to Terms</span>
+          </h2>
+          <div class="lang-zh">
+            <p>
+              本合約之解釋與適用均以中華民國（台灣）法律為準據法。若因本合約引起任何爭議，雙方同意以台灣台北地方法院為第一審管轄法院。我們保留隨時修訂本條款之權利，修訂後之條款發布於此網頁時即刻生效。
+            </p>
+          </div>
+          <div class="lang-en">
+            <p>
+              These Terms shall be governed by and construed in accordance with the laws of Taiwan (Republic of China). Any disputes arising under these Terms shall be subject to the jurisdiction of the Taipei District Court. We reserve the right to modify these terms at any time by updating this web page.
+            </p>
+          </div>
+        </section>
+
+        <!-- 7. 聯絡方式 -->
+        <section class="legal-section">
+          <h2>
+            <span>7.</span>
+            <span class="lang-zh">聯絡我們 (Contact)</span>
+            <span class="lang-en">Contact Information</span>
+          </h2>
+          <div class="lang-zh">
+            <p>若您對本條款或 EULA 授權合約有任何疑問，歡迎聯絡開發團隊：</p>
+            <div class="email-box">
+              <span>法務聯絡信箱：</span>
+              <a href="mailto:chunchiech@gmail.com">chunchiech@gmail.com</a>
+            </div>
+          </div>
+          <div class="lang-en">
+            <p>If you have any questions regarding these Terms or our EULA, please reach out to our team:</p>
+            <div class="email-box">
+              <span>Legal & Support Contact:</span>
+              <a href="mailto:chunchiech@gmail.com">chunchiech@gmail.com</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <ul class="footer-links">
+        <li><a href="index.html"><span class="lang-zh">首頁</span><span class="lang-en">Home</span></a></li>
+        <li><a href="index.html#features"><span class="lang-zh">功能介紹</span><span class="lang-en">Features</span></a></li>
+        <li><a href="index.html#faq"><span class="lang-zh">常見問題</span><span class="lang-en">FAQ</span></a></li>
+        <li><a href="index.html#support"><span class="lang-zh">技術支援</span><span class="lang-en">Support</span></a></li>
+        <li><a href="privacy.html"><span class="lang-zh">隱私權政策</span><span class="lang-en">Privacy Policy</span></a></li>
+        <li><a href="terms.html" class="active"><span class="lang-zh">服務條款 (EULA)</span><span class="lang-en">Terms of Service</span></a></li>
+      </ul>
+      <p class="footer-copy">
+        &copy; 2026 FieldDogWater. All rights reserved. | <span class="lang-zh">田園犬喝水 官方網站</span><span class="lang-en">Official Website</span>
+      </p>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
